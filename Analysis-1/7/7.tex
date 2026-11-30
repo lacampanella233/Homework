@@ -5,6 +5,629 @@
 
 \begin{document}
 
+截止日期: 12.2. 每题 10 分, 共 100 分.
 
+\begin{problem}
+  设 $f(x)=\dfrac{\sin x}{x}$.
+  \begin{enumerate}
+    \item[(a)] 证明反常 Riemann 积分 $\int_1^{\infty}f(x)\d x$ 收敛.
+    \item[(b)] 证明 $f$ 在 $[1,\infty)$ 上不是 Lebesgue 可积的.
+  \end{enumerate}
+\end{problem}
+
+\begin{proof}
+  \paragraph{(a)} 令 $I_n=\int_1^{2n\pi}\frac{\sin t}{t}\d t$, $n\geq1$.
+  对每个 $k\geq1$, 在正、负半周上分别将分母放缩为相应区间的端点, 得
+  \[
+    \frac{2}{(2k+1)\pi}
+    \leq\int_{2k\pi}^{(2k+1)\pi}\frac{\sin t}{t}\d t
+    \leq\frac{2}{2k\pi},
+  \]
+  在负半周上 $\sin t\leq0$, 因此相应的估计为
+  \[
+    -\frac{2}{(2k+1)\pi}
+    \leq\int_{(2k+1)\pi}^{(2k+2)\pi}\frac{\sin t}{t}\d t
+    \leq-\frac{2}{(2k+2)\pi}.
+  \]
+  两式相加可得
+  \[
+    0\leq I_{k+1}-I_k
+    \leq\frac{1}{k\pi}-\frac{1}{(k+1)\pi}.
+  \]
+  因此 $\{I_n\}$ 单调递增, 且
+  \[
+    I_1\leq I_n
+    \leq I_1+\frac{1}{\pi}\left(1-\frac{1}{n}\right)
+    \leq I_1+\frac{1}{\pi},
+  \]
+  故存在有限极限 $L=\lim_{n\to\infty}I_n$.
+  对 $m>n$ 将上述差分估计求和, 再令 $m\to\infty$, 得
+  \[
+    0\leq L-I_n\leq\frac{1}{n\pi}.
+  \]
+
+  对一般的 $x\geq2\pi$, 取整数 $n\geq1$ 使 $2n\pi\leq x<2(n+1)\pi$.
+  则
+  \[
+    \left|\int_1^x\frac{\sin t}{t}\d t-I_n\right|
+    \leq\frac{1}{2n\pi}\int_{2n\pi}^x|\sin t|\d t
+    \leq\frac{1}{2n\pi}\int_{2n\pi}^{2(n+1)\pi}|\sin t|\d t
+    =\frac{2}{n\pi}.
+  \]
+  从而
+  \[
+    \left|\int_1^x\frac{\sin t}{t}\d t-L\right|
+    \leq\frac{3}{n\pi}\longrightarrow0
+    \quad (x\to\infty).
+  \]
+  这就证明了反常 Riemann 积分 $\int_1^\infty\frac{\sin t}{t}\d t$ 收敛.
+
+  \paragraph{(b)} $f$ 连续, 因而可测. 对每个 $k\geq1$, 有
+  \[
+    \int_{k\pi}^{(k+1)\pi}\frac{|\sin t|}{t}\d t
+    \geq\frac{1}{(k+1)\pi}\int_{k\pi}^{(k+1)\pi}|\sin t|\d t
+    =\frac{2}{(k+1)\pi}.
+  \]
+  因此, 对 $n\geq2$, 有
+  \[
+    \int_1^{n\pi}\frac{|\sin t|}{t}\d t
+    \geq\sum_{k=1}^{n-1}\int_{k\pi}^{(k+1)\pi}\frac{|\sin t|}{t}\d t
+    \geq\frac{2}{\pi}\sum_{k=1}^{n-1}\frac{1}{k+1}
+    \longrightarrow\infty,
+  \]
+  其中最后一步用到了调和级数的发散性.
+  由单调收敛定理及有界区间上 Riemann 积分与 Lebesgue 积分的一致性,
+  \[
+    \int_{[1,\infty)}|f|\d m
+    =\lim_{n\to\infty}\int_1^{n\pi}\frac{|\sin t|}{t}\d t
+    =\infty.
+  \]
+  故 $f$ 在 $[1,\infty)$ 上不是 Lebesgue 可积的.
+\end{proof}
+
+
+
+\begin{problem}
+  \begin{enumerate}
+    \item[(a)] 证明若 $f_n$ 在 $L^1$ 中收敛到 $f$, 则 $f_n$ 依测度收敛到 $f$.
+    \item[(b)] 是否可以构造函数列 $\{f_n\}$ 和函数 $f$, 使得 $f_n\to f$ 依测度成立, 但 $\{f_n\}$ 在 $L^1$ 中不收敛到 $f$?
+  \end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} 对于任意的 $\varepsilon>0$, 我们来证明 $m(\{x: \abs{f_n(x) - f(x)} > \varepsilon\}) \to 0$ ($n \to \infty$).
+
+	固定 $\varepsilon$, 记 $E_n = \{x: \abs{f_n(x) - f(x)} > \varepsilon\}$. 由于 $\{f_n\}$ 在 $L^1$ 中收敛到 $f$, 因此 $\int_{}^{}\abs{f_n - f} \to 0$ ($n \to \infty$). 则根据 $E_n$ 的定义,
+	\[ \abs{f_n - f} \ge \varepsilon \chi_{E_n}
+	\implies m(E_n) \le \varepsilon^{-1} \int \abs{f_n - f} \to 0. \quad (n \to \infty) \]
+
+	\paragraph{(b)} 取 $f=0$, $f_n = n \chi_{[0, 1/n]}$. 则 $\{f_n\}$ 依测度收敛于 $f$, 但是 $\|f_n-f\|_{L^1}=1$, 因此 $\{f_n\}$ 在 $L^1$ 中不收敛到 $f$.
+\end{solution}
+
+
+
+\begin{problem}
+  若可测的实值函数列 $\{f_n\}$ 对每个 $\epsilon>0$ 都满足
+  \[
+    m(\{x:|f_m(x)-f_n(x)|\geq\epsilon\})\to0
+    \quad\text{当 }m,n\to\infty,
+  \]
+  则称 $\{f_n\}$ 是依测度 Cauchy 列. 现设 $\{f_n\}$ 是依测度 Cauchy 列. 证明存在可测函数 $f$, 使得 $f_n\to f$ 依测度成立, 且存在子列 $\{f_{n_j}\}$ 几乎处处收敛到 $f$.
+\end{problem}
+
+\begin{proof}
+  由于 $\{f_n\}$ 是依测度 Cauchy 列, 可以取严格递增的正整数列 $\{N_k\}$, 使得对于任意的 $p,q>N_k$, 都有
+  \[
+    m(\{x:\abs{f_p(x)-f_q(x)}>2^{-k}\})<2^{-k}.
+  \]
+  取严格递增的正整数列 $\{n_k\}$, 使 $n_k>N_k$, 并记
+  \[
+    E_k=\{x:\abs{f_{n_k}(x)-f_{n_{k+1}}(x)}>2^{-k}\},
+    \qquad B_k=\bigcup_{j=k}^{\infty}E_j,
+    \qquad E=\bigcap_{k=1}^{\infty}B_k.
+  \]
+  则 $m(E_k)<2^{-k}$, 因此
+  \[
+    m(B_k)\leq\sum_{j=k}^{\infty}m(E_j)
+    \leq\sum_{j=k}^{\infty}2^{-j}=2^{1-k}.
+  \]
+  由于 $E\subset B_k$ 对每个 $k$ 都成立, 令 $k\to\infty$, 得 $m(E)=0$.
+
+  对于任意的 $x\notin E$, 存在 $K$, 使得 $x\notin B_K$.
+  因此, 对任意的 $l>k\geq K$, 有
+  \[
+    \abs{f_{n_l}(x)-f_{n_k}(x)}
+    \leq\sum_{j=k}^{l-1}\abs{f_{n_{j+1}}(x)-f_{n_j}(x)}
+    \leq\sum_{j=k}^{l-1}2^{-j}\leq2^{1-k}.
+  \]
+  故 $\{f_{n_k}(x)\}$ 是实数中的 Cauchy 列, 从而存在有限极限.
+  对 $x\notin E$, 定义 $f(x)=\lim_{k\to\infty}f_{n_k}(x)$; 对 $x\in E$, 定义 $f(x)=0$.
+  由于 $f_{n_k}\chi_{E^c}$ 都可测, 且在每一点收敛到 $f$, 因此 $f$ 可测.
+  又因为 $m(E)=0$, 所以 $f_{n_k}\to f$ 几乎处处成立.
+
+  此外, 对每个 $k$ 及每个 $x\notin B_k$, 在上面的估计中令 $l\to\infty$, 得
+  \[
+    \abs{f_{n_k}(x)-f(x)}\leq2^{1-k}.
+  \]
+  最后, 对于任意的 $\varepsilon,\eta>0$, 取 $k$ 使 $3\cdot2^{-k}<\min\{\varepsilon,\eta\}$.
+  当 $n>N_k$ 时, 若 $x\notin B_k$ 且 $\abs{f_n(x)-f_{n_k}(x)}\leq2^{-k}$, 则
+  \[
+    \abs{f_n(x)-f(x)}
+    \leq\abs{f_n(x)-f_{n_k}(x)}+\abs{f_{n_k}(x)-f(x)}
+    \leq2^{-k}+2^{1-k}<\varepsilon.
+  \]
+  因此
+  \[
+    \{x:\abs{f_n(x)-f(x)}\geq\varepsilon\}
+    \subset\{x:\abs{f_n(x)-f_{n_k}(x)}>2^{-k}\}\cup B_k,
+  \]
+  从而
+  \[
+    m(\{x:\abs{f_n(x)-f(x)}\geq\varepsilon\})
+    <2^{-k}+2^{1-k}=3\cdot2^{-k}<\eta.
+  \]
+  这就证明了 $f_n\to f$ 依测度成立.
+\end{proof}
+
+
+
+\begin{problem}
+  \begin{enumerate}
+    \item[(a)] 证明若 $f\in L^1$ 且 $g\in L^{\infty}$, 则 $fg\in L^1$, 且 $\|fg\|_{L^1}\leq\|f\|_{L^1}\|g\|_{L^{\infty}}$.
+    \item[(b)] 证明 $L^{\infty}$ 是 Banach 空间.
+  \end{enumerate}
+\end{problem}
+
+\begin{proof}
+  \paragraph{(a)} 由于 $f,g$ 都可测, 因此 $fg$ 可测.
+  由 $g\in L^\infty$, 可以取零测集 $E$, 使得
+  \[
+    \abs{g(x)}\leq\|g\|_{L^\infty}\qquad(x\in E^c).
+  \]
+  因而
+  \[
+    \int\abs{fg}
+    =\int_{E^c}\abs{f}\abs{g}
+    \leq\|g\|_{L^\infty}\int_{E^c}\abs{f}
+    =\|g\|_{L^\infty}\|f\|_{L^1}<\infty.
+  \]
+  故 $fg\in L^1$, 且 $\|fg\|_{L^1}\leq\|f\|_{L^1}\|g\|_{L^\infty}$.
+
+  \paragraph{(b)} 设 $\{f_n\}$ 是 $L^\infty$ 中的 Cauchy 列.
+  对每一对正整数 $m,n$, 由本质上确界的定义, 可以取零测集 $E_{m,n}$, 使得
+  \[
+    \abs{f_m(x)-f_n(x)}\leq\|f_m-f_n\|_{L^\infty}
+    \qquad(x\notin E_{m,n}).
+  \]
+  记 $E=\bigcup_{m,n\geq1}E_{m,n}$, 则 $m(E)=0$.
+  对每个 $x\notin E$, 上面的不等式对所有 $m,n$ 同时成立.
+  因此, 由 $\{f_n\}$ 在 $L^\infty$ 中是 Cauchy 列, 可知 $\{f_n(x)\}$ 是 Cauchy 列, 从而存在有限极限.
+  对 $x\notin E$, 定义 $f(x)=\lim_{n\to\infty}f_n(x)$; 对 $x\in E$, 定义 $f(x)=0$.
+  由于 $f_n\chi_{E^c}$ 都可测, 且在每一点收敛到 $f$, 因此 $f$ 可测.
+
+  对于任意的 $\varepsilon>0$, 取 $N$, 使得当 $m,n\geq N$ 时, 有
+  \[
+    \|f_m-f_n\|_{L^\infty}<\varepsilon.
+  \]
+  对 $x\notin E$ 及 $n\geq N$, 令 $m\to\infty$, 得
+  \[
+    \abs{f(x)-f_n(x)}\leq\varepsilon.
+  \]
+  特别地, 取 $n=N$, 则 $\abs{f}\leq\abs{f_N}+\varepsilon$ 几乎处处成立, 因而
+  \[
+    \|f\|_{L^\infty}\leq\|f_N\|_{L^\infty}+\varepsilon<\infty.
+  \]
+  故 $f\in L^\infty$. 同时, 对所有 $n\geq N$, 都有
+  \[
+    \|f-f_n\|_{L^\infty}\leq\varepsilon.
+  \]
+  因此 $f_n\to f$ 在 $L^\infty$ 中成立, 从而 $L^\infty$ 是 Banach 空间.
+\end{proof}
+
+
+
+\begin{problem}
+  补全步骤 2 中的细节, 完成 Fubini 定理的证明:
+
+  设 $f\in L^1(\mathbb{R}^{n_1}\times\mathbb{R}^{n_2})$. 则 (i) 对几乎处处的 $y\in\mathbb{R}^{n_2}$, 有 $f(\cdot,y)\in L^1(\mathbb{R}^{n_1})$; (ii) 函数
+  \[
+    \int_{\mathbb{R}^{n_1}}f(x,\cdot)\d x
+  \]
+  (几乎处处有定义) 属于 $L^1(\mathbb{R}^{n_2})$; (iii) 此外, 有恒等式
+  \[
+    \int_{\mathbb{R}^{n_2}}\left[\int_{\mathbb{R}^{n_1}}f(x,y)\d x\right]\d y
+    =\int_{\mathbb{R}^{n_1+n_2}}f.
+  \]
+  (可以使用步骤 1 中已经建立的结果.)
+\end{problem}
+
+\begin{proof}
+  记 $d=n_1+n_2$, 并用 $m_r$ 表示 $\mathbb{R}^r$ 中的 Lebesgue 测度.
+  设 $S$ 是满足 (i)(ii)(iii) 的所有 $L^1$ 函数构成的集合.
+  由步骤 1, $S$ 关于有限线性组合封闭; 若非负函数列 $\{h_j\}$ 单调递增并逐点收敛到 $h$, 且 $h_j\in S$, $h\in L^1$, 则 $h\in S$.
+  下面证明 $S=L^1$.
+
+  \paragraph{(1)} 先设 $Q=Q_1\times Q_2$ 是闭立方体, 其中 $Q_i\subset\mathbb{R}^{n_i}$.
+  由于 $\chi_Q(x,y)=\chi_{Q_1}(x)\chi_{Q_2}(y)$, 对每个 $y$, 都有
+  \[
+    \int_{\mathbb{R}^{n_1}}\chi_Q(x,y)\d x
+    =m_{n_1}(Q_1)\chi_{Q_2}(y).
+  \]
+  因此 (i)(ii) 成立, 且
+  \[
+    \int_{\mathbb{R}^{n_2}}\left[\int_{\mathbb{R}^{n_1}}\chi_Q(x,y)\d x\right]\d y
+    =m_{n_1}(Q_1)m_{n_2}(Q_2)
+    =m_d(Q)=\int_{\mathbb{R}^d}\chi_Q.
+  \]
+  故 $\chi_Q\in S$.
+
+  再设 $H\subset\partial Q$, 并记 $H_y=\{x:(x,y)\in H\}$.
+  由
+  \[
+    \partial Q=(\partial Q_1\times Q_2)\cup(Q_1\times\partial Q_2),
+  \]
+  可知当 $y\notin\partial Q_2$ 时, $H_y\subset\partial Q_1$.
+  因为 $m_{n_1}(\partial Q_1)=0$, 所以此时 $H_y$ 可测, 且 $m_{n_1}(H_y)=0$.
+  又因为 $m_{n_2}(\partial Q_2)=0$, 因此对几乎处处的 $y$, $\chi_H(\cdot,y)$ 可积, 且其积分为 $0$.
+  由 $m_d(H)=0$, 可知 (iii) 两边均为 $0$, 故 $\chi_H\in S$.
+
+  \paragraph{(2)} 先设 $U\subset\mathbb{R}^d$ 是有限测度的开集.
+  将 $U$ 写成可数个内部两两不交的闭立方体的并:
+  \[
+    U=\bigcup_{j=1}^{\infty}Q_j.
+  \]
+  令 $H_1=\varnothing$, 并对 $j\geq2$ 令
+  \[
+    H_j=Q_j\cap\bigcup_{i<j}Q_i,\qquad A_j=Q_j\setminus H_j.
+  \]
+  同时令 $A_1=Q_1$. 由于这些立方体的内部两两不交, 所以 $H_j\subset\partial Q_j$.
+  由 (1), $\chi_{Q_j},\chi_{H_j}\in S$, 因而 $\chi_{A_j}=\chi_{Q_j}-\chi_{H_j}\in S$.
+  又因为 $A_j$ 两两不交, 且其并为 $U$, 所以下面的部分和单调递增, 且
+  \[
+    \sum_{j=1}^{r}\chi_{A_j}\to\chi_U\qquad(r\to\infty).
+  \]
+  由 $m_d(U)<\infty$ 及步骤 1, 得 $\chi_U\in S$.
+
+  接着设 $A$ 是有限测度的 $G_\delta$ 集.
+  可以取递减的开集列 $\{U_j\}$, 使得
+  \[
+    A=\bigcap_{j=1}^{\infty}U_j,\qquad m_d(U_1)<\infty.
+  \]
+  这里可以先取包含 $A$ 的有限测度开集, 再与定义 $A$ 的开集逐次取交.
+  由已经证明的情形, $\chi_{U_j}\in S$, 从而 $\chi_{U_1}-\chi_{U_j}\in S$.
+  由于 $U_j$ 递减, 函数列 $\{\chi_{U_1}-\chi_{U_j}\}$ 非负且单调递增, 并且
+  \[
+    \chi_{U_1}-\chi_{U_j}\to\chi_{U_1}-\chi_A\in L^1.
+  \]
+  由步骤 1, 得 $\chi_{U_1}-\chi_A\in S$, 因此 $\chi_A\in S$.
+
+  再设 $N\subset\mathbb{R}^d$ 是零测集.
+  对每个 $j\geq1$, 取开集 $V_j\supset N$, 使 $m_d(V_j)<2^{-j}$.
+  则 $A=\bigcap_{j=1}^{\infty}V_j$ 是包含 $N$ 的 $G_\delta$ 集, 且 $m_d(A)=0$.
+  由上面的结论, $\chi_A\in S$, 因此
+  \[
+    \int_{\mathbb{R}^{n_2}}\left[\int_{\mathbb{R}^{n_1}}\chi_A(x,y)\d x\right]\d y
+    =m_d(A)=0.
+  \]
+  由于内层积分非负, 因此对几乎处处的 $y$, $A_y=\{x:(x,y)\in A\}$ 可测, 且 $m_{n_1}(A_y)=0$.
+  对这些 $y$, 由 $N_y\subset A_y$ 及 Lebesgue 测度的完备性, 得 $N_y$ 也可测, 且 $m_{n_1}(N_y)=0$.
+  所以 $\chi_N$ 满足 (i)(ii), 且 (iii) 两边均为 $0$, 故 $\chi_N\in S$.
+
+  现在设 $E\subset\mathbb{R}^d$ 是有限测度的 Lebesgue 可测集.
+  由外正则性, 可以取 $G_\delta$ 集 $A\supset E$, 使 $m_d(A\setminus E)=0$.
+  记 $H=A\setminus E$, 则 $m_d(A)=m_d(E)<\infty$, 且
+  \[
+    \chi_E=\chi_A-\chi_H\in S.
+  \]
+
+  最后, 设 $f\geq0$ 且 $f\in L^1$.
+  取单调递增的非负简单函数列 $\{s_j\}$, 使其逐点收敛到 $f$, 并写成
+  \[
+    s_j=\sum_{\ell=1}^{r_j}a_{j,\ell}\chi_{E_{j,\ell}},
+    \qquad a_{j,\ell}>0,
+  \]
+  其中 $E_{j,\ell}$ 是 $s_j$ 取相应正值的集合.
+  由于 $s_j\leq f$, 因此
+  \[
+    a_{j,\ell}m_d(E_{j,\ell})\leq\int_{\mathbb{R}^d}f<\infty.
+  \]
+  故每个 $E_{j,\ell}$ 都有有限测度, 从而 $\chi_{E_{j,\ell}}\in S$, 并由有限线性组合的封闭性得 $s_j\in S$.
+  再由步骤 1, 得 $f\in S$.
+  对一般的实值 $f\in L^1$, 分别对 $f^+,f^-$ 使用上述结论, 再由 $f=f^+-f^-$ 得 $f\in S$.
+  复值函数则分别处理实部和虚部. 因此 $S=L^1$, 即 Fubini 定理的三个结论均成立.
+\end{proof}
+
+
+
+\begin{problem}
+  设 $f\in L^1$. 对每个 $\alpha>0$, 令 $E_{\alpha}=\{x:|f(x)|>\alpha\}$. 证明
+  \[
+    \int|f|=\int_0^{\infty}m(E_{\alpha})\d \alpha.
+  \]
+\end{problem}
+
+\begin{proof}
+  设 $f$ 定义在 $\mathbb{R}^n$ 上, 并记
+  \[
+    E=\{(x,\alpha)\in\mathbb{R}^n\times[0,\infty):\abs{f(x)}>\alpha\}.
+  \]
+  先证明 $E$ 可测且测度有限.
+  取单调递增的非负简单函数列 $\{s_k\}$, 使其逐点收敛到 $\abs{f}$, 并写成
+  \[
+    s_k=\sum_{j=1}^{r_k}a_{k,j}\chi_{A_{k,j}},\qquad a_{k,j}>0,
+  \]
+  其中 $A_{k,j}$ 是 $s_k$ 取相应正值的集合, 因而对于固定的 $k$, 这些集合两两不交.
+  令
+  \[
+    D_k=\bigcup_{j=1}^{r_k}\bigl(A_{k,j}\times[0,a_{k,j})\bigr)
+    =\{(x,\alpha):0\leq\alpha<s_k(x)\}.
+  \]
+  则 $D_k$ 可测. 由可测直积的测度公式及 $s_k\leq\abs{f}$, 得
+  \[
+    m_{n+1}(D_k)
+    =\sum_{j=1}^{r_k}a_{k,j}m(A_{k,j})
+    =\int_{\mathbb{R}^n}s_k
+    \leq\|f\|_{L^1}.
+  \]
+  又因为 $s_k$ 单调递增且逐点收敛到 $\abs{f}$, 所以 $D_k\subset D_{k+1}$, 且 $E=\bigcup_{k=1}^{\infty}D_k$.
+  因此 $E$ 可测, 且
+  \[
+    m_{n+1}(E)=\lim_{k\to\infty}m_{n+1}(D_k)
+    \leq\|f\|_{L^1}<\infty.
+  \]
+  故 $\chi_E\in L^1(\mathbb{R}^n\times[0,\infty))$.
+  于是可以使用 Fubini 定理交换积分顺序, 得
+  \[
+    \begin{aligned}
+      \int_0^{\infty}m(E_\alpha)\d \alpha
+      &=\int_0^{\infty}\left[\int_{\mathbb{R}^n}\chi_E(x,\alpha)\d x\right]\d \alpha\\
+      &=\int_{\mathbb{R}^n}\left[\int_0^{\infty}\chi_E(x,\alpha)\d \alpha\right]\d x\\
+      &=\int_{\mathbb{R}^n}\abs{f(x)}\d x.
+    \end{aligned}
+  \]
+  这就证明了所需的等式.
+\end{proof}
+
+
+
+\begin{problem}
+  \begin{enumerate}
+    \item[(a)] 计算下列积分
+      \[
+        \int_0^1\int_y^1 x^{-3/2}\cos\frac{\pi y}{2x}\d x\d y.
+      \]
+    \item[(b)] 定义 $f(x,y):=0$ 当 $(x,y)=(0,0)$, 其余各点处 $f(x,y):=\dfrac{x^2-y^2}{(x^2+y^2)^2}$. 计算下列积分
+      \[
+        \int_0^1\left(\int_0^1 f(x,y)\d x\right)\d y,\qquad
+        \int_0^1\left(\int_0^1 f(x,y)\d y\right)\d x,
+      \]
+      并证明 $f$ 在 $[0,1]\times[0,1]$ 上不可积.
+  \end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} 记积分区域为 $A$. 注意到
+	\[ \int_{A}^{} \abs{x^{-3/2} \cos \frac{\pi y}{2x}} \d x \d y 
+	\le \int_{A}^{} x^{-3/2} \d x \d y < \infty, \]
+	因此题目中的函数在 $A$ 上可积. 由 Fubini 定理,
+	\begin{align*}
+		\int_{0}^{1} \d y \int_{y}^{1} \d x x^{-3/2} \cos \frac{\pi y}{2x}
+		&= \int_{x=0}^{1} \d x \int_{y=0}^{x} \d \frac{y}{x} \frac{1}{\sqrt{x}} \cos \left( \frac{\pi}{2} \frac{y}{x} \right) \\
+		&= \int_{x=0}^{1} \d x \frac{2}{\pi} \frac{1}{\sqrt{x}}
+		= \frac{4}{\pi}.
+	\end{align*}
+
+	\paragraph{(b)} 不难计算出
+	\[ \int_{0}^{1}\d y \int_{0}^{1}\d x f(x, y) = -\int_{0}^{1}\d y \frac{x}{x^2 + y^2} \Big|_{x=0}^{1} = -\frac{\pi}{4}, \]
+	并且
+	\[ \int_{0}^{1}\d x \int_{0}^{1}\d y f(x, y) = -\int_{0}^{1}\d x \int_{0}^{1}\d y f(y, x) = \frac{\pi}{4}. \]
+	两者并不相等. 因此 $f$ 在 $[0,1] \times [0,1]$ 中不可积.
+\end{solution}
+
+
+
+\begin{problem}
+  设 $F$ 是 $\mathbb{R}$ 中的闭集, 其补集具有有限测度. 用 $\delta(x)$ 表示 $x$ 到 $F$ 的距离, 即
+  \[
+    \delta(x):=\inf\{|x-y|:y\in F\}.
+  \]
+  考虑
+  \[
+    I(x)=\int_{\mathbb{R}}\frac{\delta(y)}{|x-y|^2}\d y.
+  \]
+  \begin{enumerate}
+    \item[(a)] 证明对每个 $x\notin F$, 都有 $I(x)=\infty$.
+    \item[(b)] 证明对几乎处处的 $x\in F$, 都有 $I(x)<\infty$.
+  \end{enumerate}
+\end{problem}
+
+\begin{proof}
+	\paragraph{(a)} 由 $F$ 是 $\R$ 中的闭集, 知 $F^c$ 是 $\R$ 中的开集. 因此, 存在 $\varepsilon > 0$, 使得 $(x - \varepsilon, x + \varepsilon) \subset F^c$. 
+
+	下面我们来证明: 
+	\[ \int_{x}^{x + \varepsilon/2} \frac{\delta(y)}{\abs{x - y}^2} \d y = \infty. \]
+	事实上, 对于任意的 $y \in [x - \varepsilon/2, x + \varepsilon/2]$, 显然有 $\delta(y) \ge \varepsilon/2$. 因此, 
+	\[ \int_{x}^{x + \varepsilon/2} \frac{\delta(y)}{(y - x)^2} \d y
+	\ge \frac{\varepsilon}{2} \int_{x}^{x + \varepsilon/2} \frac{1}{(y - x)^2}\d y = \frac{\varepsilon}{2} \left( - \frac{1}{y - x} \right) \Big|^{x + \varepsilon/2}_{x} = \infty. \]
+
+	\paragraph{(b)} 对每个 $x\in F$, 由于 $\delta(y)=0$ 对所有 $y\in F$ 成立, 因此
+	\[
+	  I(x)=\int_{F^c}\frac{\delta(y)}{\abs{x-y}^2}\d y.
+	\]
+	这里在 $y=x$ 处将被积函数定义为 $0$, 不影响积分.
+	对于任意的 $y\in F^c$, 由 $F$ 闭知 $\delta(y)>0$, 且对所有 $x\in F$, 都有 $\abs{x-y}\geq\delta(y)$.
+	因此
+	\[
+	  \int_F\frac{\delta(y)}{\abs{x-y}^2}\d x
+	  \leq\delta(y)\int_{\abs{x-y}\geq\delta(y)}\frac{1}{\abs{x-y}^2}\d x
+	  =\delta(y)\frac{2}{\delta(y)}=2.
+	\]
+
+	为了使用 Fubini 定理, 对每个正整数 $k$, 定义
+	\[
+	  G_k(x,y)=
+	  \begin{cases}
+	    \min\left\{k,\dfrac{\delta(y)}{\abs{x-y}^2}\right\},
+	      &x\in F\cap[-k,k],\ y\in F^c,\\
+	    0,&\text{其余情形}.
+	  \end{cases}
+	\]
+	由于 $\delta$ 连续, $G_k$ 可测, 且 $0\leq G_k\leq k$.
+	它在 $(F\cap[-k,k])\times F^c$ 之外为 $0$, 而该集合的测度不超过 $2k\,m(F^c)<\infty$, 因此 $G_k\in L^1(\mathbb{R}^2)$.
+	由 Fubini 定理及上面的估计,
+	\[
+	  \begin{aligned}
+	    \int_{\mathbb{R}}\left[\int_{\mathbb{R}}G_k(x,y)\d y\right]\d x
+	    &=\int_{F^c}\left[\int_{\mathbb{R}}G_k(x,y)\d x\right]\d y\\
+	    &\leq2m(F^c).
+	  \end{aligned}
+	\]
+	当 $k\to\infty$ 时, 对每个 $x\in F$, 内层积分单调递增并收敛到 $I(x)$; 对 $x\notin F$, 内层积分恒为 $0$.
+	因此, 对内层和外层积分依次使用单调收敛定理, 得
+	\[
+	  \int_F I(x)\d x
+	  =\lim_{k\to\infty}\int_{\mathbb{R}}\left[\int_{\mathbb{R}}G_k(x,y)\d y\right]\d x
+	  \leq2m(F^c)<\infty.
+	\]
+	故对几乎处处的 $x\in F$, 都有 $I(x)<\infty$.
+\end{proof}
+
+
+
+\begin{problem}
+  设 $\Omega_1,\Omega_2$ 是 $\mathbb{R}^n$ 中的区域, 且 $\varphi:\Omega_1\to\Omega_2$ 是 $C^1$ 微分同胚. 证明若 $E\subset\Omega_1$ 且 $m(E)=0$, 则 $m(\varphi(E))=0$.
+\end{problem}
+
+\begin{proof}
+	我们分步证明结论.
+
+	\paragraph{1.} 考虑一个闭立方体 $Q \subset \Omega_1$, 以及一个各边长均为 $a$ 的立方体 $Q' \subset Q$. 设其中心为 $p$. 由于 $Q$ 是紧集, 因此 $\left\|\d \varphi\right\|$ 在 $Q$ 上有上界, 设为 $A$. 则不难证明: 对于任意的 $x \in Q'$, 均有 $\abs{\varphi(x) - \varphi(p)} \le A \abs{x - p} \le A\sqrt{n} a/2$. 因此 $\varphi(Q')$ 可以被以 $\varphi(p)$ 为中心、各边长均为 $A \sqrt{n}a$ 的立方体覆盖. 由此知
+	\[ m(\varphi(Q')) \le (A \sqrt{n})^n m(Q'). \]
+
+	\paragraph{2.} 接下来考虑一个包含于 $Q$ 中的零测集 $E$. 根据零测集的定义, 对于任意的 $\varepsilon > 0$, 均存在可数个立方体 $Q'_j$, 使得
+	\[ E \subset \bigcup_{j} Q'_j, \quad \sum_{j}m(Q_j') < \varepsilon. \]
+	对于每个非空的 $Q\cap Q'_j$, 在其中取一点 $p_j$, 并记 $Q'_j$ 的边长为 $a_j$.
+	由 $Q$ 的凸性及导数的上界, 对每个 $x\in Q\cap Q'_j$, 有
+	\[
+	  \abs{\varphi(x)-\varphi(p_j)}\leq A\abs{x-p_j}\leq A\sqrt{n}a_j.
+	\]
+	因此 $\varphi(Q\cap Q'_j)$ 可以被边长为 $2A\sqrt{n}a_j$ 的立方体覆盖.
+	于是
+	\[
+	  m^*(\varphi(E))\leq\sum_j m^*(\varphi(Q\cap Q'_j))
+	  \leq(2A\sqrt{n})^n\sum_jm(Q'_j)<(2A\sqrt{n})^n\varepsilon.
+	\]
+	由于 $\varepsilon>0$ 是任意的, 因此 $\varphi(E)$ 是零测集.
+
+	\paragraph{3.} 熟知 $\Omega_1$ 可以写为可数个几乎不交的闭立方体的并: $\Omega_1 = \bigcup_jQ_j$. 对任意的零测集 $E \subset \Omega_1$, 根据前面的结论, 有 $m(\varphi(E \cap Q_j)) = 0$, 因此
+	\[ m(\varphi(E))
+	= m\left( \bigcup_j \varphi(E \cap Q_j) \right)
+	\le \sum_j m(\varphi(E \cap Q_j))
+	= 0. \]
+\end{proof}
+
+
+
+\begin{problem}
+  设 $\varphi:\Omega_1\to\Omega_2$ 是 $\mathbb{R}^n$ 中两个区域之间的 $C^1$ 微分同胚. 我们将在 11.27 的课堂上验证, 当 $E\subset\Omega_1$ 是闭立方体时, 不等式
+  \[
+    m(\varphi(E))\leq\int_E|\det(J_{\varphi}(x))|\d x
+  \]
+  成立. 你需要验证该不等式在下列情形下仍然成立:
+  \begin{enumerate}
+    \item[(a)] $E\subset\Omega_1$ 是开集;
+    \item[(b)] $E\subset\Omega_1$ 是 $G_{\delta}$ 集;
+    \item[(c)] $E\subset\Omega_1$ 是 Lebesgue 可测集.
+  \end{enumerate}
+
+  (这是换元公式证明中第 (ii) 部分的补充.)
+\end{problem}
+
+\begin{proof}
+	记
+	\[
+	  \nu(A)=\int_A\abs{\det(J_\varphi(x))}\d x,
+	\]
+	其中 $A\subset\Omega_1$ 为 Lebesgue 可测集.
+	由于被积函数非负且连续, $\nu$ 是 $\Omega_1$ 上的一个测度.
+	题目中已知: 对每个闭立方体 $Q\subset\Omega_1$, 都有 $m(\varphi(Q))\leq\nu(Q)$.
+
+	\paragraph{(a)} 将开集 $E$ 写为可数个内部两两不交的闭立方体的并:
+	\[
+	  E=\bigcup_{j=1}^{\infty}Q_j.
+	\]
+	这些立方体只可能在边界上相交, 而立方体的边界是零测集, 因此
+	\[
+	  \sum_{j=1}^{\infty}\nu(Q_j)=\nu(E).
+	\]
+	又因为 $\varphi(E)=\bigcup_{j=1}^{\infty}\varphi(Q_j)$, 所以
+	\[
+	  m(\varphi(E))
+	  \leq\sum_{j=1}^{\infty}m(\varphi(Q_j))
+	  \leq\sum_{j=1}^{\infty}\nu(Q_j)=\nu(E).
+	\]
+
+	\paragraph{(b)} 先取递增的有界开集列 $\{U_j\}$, 使得
+	\[
+	  \overline{U_j}\subset\Omega_1,\qquad
+	  \bigcup_{j=1}^{\infty}U_j=\Omega_1.
+	\]
+	具体地, 当 $\Omega_1=\mathbb{R}^n$ 时, 取 $U_j=\{x:\abs{x}<j\}$; 否则取
+	\[
+	  U_j=\left\{x\in\Omega_1:\abs{x}<j,\quad
+	  \operatorname{dist}(x,\Omega_1^c)>\frac1j\right\}.
+	\]
+	由距离函数的连续性, 这些集合是开集, 并且满足上述条件.
+	由于 $\overline{U_j}$ 紧且包含于 $\Omega_1$, $\varphi(\overline{U_j})$ 也紧, 因此
+	\[
+	  m(\varphi(U_j))\leq m(\varphi(\overline{U_j}))<\infty.
+	\]
+	同时, 由 $\abs{\det(J_\varphi)}$ 在 $\overline{U_j}$ 上有界, 得 $\nu(U_j)<\infty$.
+
+	设 $E=\bigcap_{k=1}^{\infty}V_k$, 其中 $V_k\subset\Omega_1$ 均为开集.
+	因为 $\varphi$ 是同胚, 它将开集映为开集; 又由单射性,
+	\[
+	  \varphi(E)=\bigcap_{k=1}^{\infty}\varphi(V_k).
+	\]
+	所以 $\varphi(E)$ 也是 $G_\delta$ 集, 因而可测.
+	固定 $j$, 令
+	\[
+	  W_{j,k}=U_j\cap\bigcap_{\ell=1}^kV_\ell.
+	\]
+	则 $W_{j,k}$ 是包含于 $U_j$ 的开集, 随 $k$ 递减, 且其交为 $E\cap U_j$.
+	由 (a), $m(\varphi(W_{j,k}))\leq\nu(W_{j,k})$.
+	又因为 $\varphi$ 单射, $\varphi(W_{j,k})$ 也随 $k$ 递减, 且其交为 $\varphi(E\cap U_j)$.
+	由于这些集合分别包含于 $\varphi(U_j)$ 和 $U_j$, 对测度 $m$ 和 $\nu$ 使用上连续性, 得
+	\[
+	  m(\varphi(E\cap U_j))
+	  =\lim_{k\to\infty}m(\varphi(W_{j,k}))
+	  \leq\lim_{k\to\infty}\nu(W_{j,k})
+	  =\nu(E\cap U_j).
+	\]
+	最后, $E\cap U_j$ 随 $j$ 递增, 且其并为 $E$.
+	再对两个测度使用下连续性, 得
+	\[
+	  m(\varphi(E))
+	  =\lim_{j\to\infty}m(\varphi(E\cap U_j))
+	  \leq\lim_{j\to\infty}\nu(E\cap U_j)
+	  =\nu(E).
+	\]
+
+	\paragraph{(c)} 先设 $N\subset\Omega_1$ 为零测集.
+	由第九题的结论, $m(\varphi(N))=0$; 同时 $\nu(N)=0$.
+	对一般的 Lebesgue 可测集 $E\subset\Omega_1$, 可以写成
+	\[
+	  E=A\setminus N,
+	\]
+	其中 $A\subset\Omega_1$ 是 $G_\delta$ 集, $N\subset A$ 为零测集.
+	由 $\varphi$ 的单射性, $\varphi(E)=\varphi(A)\setminus\varphi(N)$, 因而 $\varphi(E)$ 可测.
+	再由 (b) 及 $m(\varphi(N))=\nu(N)=0$, 得
+	\[
+	  m(\varphi(E))=m(\varphi(A))
+	  \leq\nu(A)=\nu(E)
+	  =\int_E\abs{\det(J_\varphi(x))}\d x.
+	\]
+	这就证明了所需的不等式.
+\end{proof}
 
 \end{document}
