@@ -77,6 +77,137 @@ class HomeworkTests(unittest.TestCase):
         self.assertIn('next: 4', result.stdout)
         self.assertEqual(git(self.root, 'status', '--porcelain'), '')
 
+    def test_import_session_help_lists_action_and_options(self):
+        result = self.ok('--help')
+        for option in ('ImportSession', '--session-file', '--overwrite'):
+            self.assertIn(option, result.stdout)
+        self.assertEqual(result.stderr, '')
+
+    def test_import_session_cli_preview_create_and_replace_is_read_only(self):
+        relative = Path('会话 data/session.json')
+        target = self.base / relative
+        # Session management must also preserve a dirty homework worktree.
+        user_file = self.root / 'user-notes.txt'
+        user_file.write_bytes(b'keep user notes')
+        refs = git(self.root, 'show-ref')
+        status = git(self.root, 'status', '--porcelain')
+
+        for existing, overwrite in ((False, False), (False, True), (True, True)):
+            with self.subTest(existing=existing, overwrite=overwrite):
+                if existing:
+                    target.parent.mkdir()
+                    target.write_bytes(b'keep fake session')
+                options = ['--overwrite'] if overwrite else []
+                result = self.ok('ImportSession', '--session-file', str(relative), *options)
+
+                self.assertIn(str(target), result.stdout)
+                operation = 'replace' if existing else 'create'
+                self.assertIn(f'Operation: {operation} session file', result.stdout)
+                self.assertIn('Preview only', result.stdout)
+                self.assertNotIn('Cookie header value:', result.stdout + result.stderr)
+                self.assertEqual(result.stderr, '')
+                if existing:
+                    self.assertEqual(target.read_bytes(), b'keep fake session')
+                    self.assertEqual(list(target.parent.iterdir()), [target])
+                else:
+                    self.assertFalse(target.parent.exists())
+
+        self.assertEqual(user_file.read_bytes(), b'keep user notes')
+        self.assertEqual(git(self.root, 'show-ref'), refs)
+        self.assertEqual(git(self.root, 'status', '--porcelain'), status)
+
+    def test_import_session_cli_rejects_bad_targets_and_missing_arguments(self):
+        existing = self.base / 'existing-session.json'
+        existing.write_bytes(b'keep fake session')
+        directory = self.base / 'session-directory'
+        directory.mkdir()
+        link = self.base / 'session-link'
+        link.symlink_to(existing)
+        refs = git(self.root, 'show-ref')
+        cases = [
+            ([], 1, 'requires --session-file'),
+            (['--session-file'], 2, 'expected one argument'),
+            (['--session-file', str(self.root / 'session.json')], 1, 'outside'),
+            (['--session-file', str(existing)], 1, '--overwrite'),
+            (['--session-file', str(directory)], 1, 'regular file'),
+            (['--session-file', str(link), '--overwrite'], 1, 'symbolic link'),
+        ]
+        for options, code, message in cases:
+            with self.subTest(options=options):
+                result = self.cli('ImportSession', *options, '--apply')
+                self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+                self.assertIn(message, result.stderr)
+                self.assertEqual(result.stdout, '')
+                self.assertNotIn('Traceback', result.stderr)
+
+        self.assertEqual(existing.read_bytes(), b'keep fake session')
+        self.assertTrue(link.is_symlink())
+        self.assertEqual(list(directory.iterdir()), [])
+        self.assertEqual(git(self.root, 'show-ref'), refs)
+        self.assertEqual(git(self.root, 'status', '--porcelain'), '')
+
+    def test_import_session_dispatcher_apply_and_overwrite_save_fake_input(self):
+        target = self.base / '会话 data' / 'session.json'
+        refs = git(self.root, 'show-ref')
+        for overwrite in (False, True):
+            with self.subTest(overwrite=overwrite):
+                session = dict(cookie_header=f'JSESSIONID=fake-cookie-{overwrite}',
+                               csrf_token=f'fake-token-{overwrite}')
+                argv = [str(ENTRY), 'ImportSession', '--repo-path', str(self.root),
+                        '--session-file', str(target), '--apply']
+                if overwrite:
+                    argv.append('--overwrite')
+                output, errors = io.StringIO(), io.StringIO()
+                # Run the real parser and dispatcher; only terminal input is replaced.
+                with patch.object(sys, 'argv', argv), patch(
+                    'actions.import_session.read_session_input', return_value=session
+                ) as read_input, contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
+                    result = homework_main()
+
+                self.assertEqual(result, 0, errors.getvalue())
+                read_input.assert_called_once_with()
+                self.assertEqual(json.loads(target.read_text(encoding='utf-8')), session)
+                self.assertEqual(list(target.parent.iterdir()), [target])
+                self.assertIn('saved locally', output.getvalue())
+                self.assertEqual(errors.getvalue(), '')
+                for value in session.values():
+                    self.assertNotIn(value, output.getvalue() + errors.getvalue())
+
+        self.assertEqual(git(self.root, 'show-ref'), refs)
+        self.assertEqual(git(self.root, 'status', '--porcelain'), '')
+
+    def test_import_session_dispatcher_errors_preserve_existing_file(self):
+        target = self.base / 'session.json'
+        target.write_bytes(b'keep old fake session')
+        session = dict(cookie_header='JSESSIONID=fake-cookie', csrf_token='fake-token')
+        argv = [str(ENTRY), 'ImportSession', '--repo-path', str(self.root),
+                '--session-file', str(target), '--apply', '--overwrite']
+        for stage, error, code in (
+            ('input', ValueError('Invalid fake input'), 1),
+            ('save', OSError('Simulated replace failure'), 1),
+            ('input', KeyboardInterrupt(), 130),
+        ):
+            with self.subTest(stage=stage, code=code):
+                target.write_bytes(b'keep old fake session')
+                output, errors = io.StringIO(), io.StringIO()
+                publish = patch('session_storage.Path.replace', side_effect=error) if stage == 'save' else contextlib.nullcontext()
+                with patch.object(sys, 'argv', argv), patch(
+                    'actions.import_session.read_session_input', return_value=session,
+                    side_effect=error if stage == 'input' else None,
+                ), publish, contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
+                    result = homework_main()
+
+                self.assertEqual(result, code)
+                self.assertIn('ERROR:' if code == 1 else 'Interrupted', errors.getvalue())
+                self.assertNotIn('Traceback', errors.getvalue())
+                self.assertNotIn('success', output.getvalue().lower())
+                self.assertEqual(target.read_bytes(), b'keep old fake session')
+                for value in session.values():
+                    self.assertNotIn(value, output.getvalue() + errors.getvalue())
+
+        self.assertCountEqual(self.base.iterdir(), [self.remote, self.root, target])
+        self.assertEqual(git(self.root, 'status', '--porcelain'), '')
+
     def test_default_repo_uses_program_location_outside_cwd(self):
         scripts = self.root / 'tools' / 'homework' / 'scripts'
         shutil.copytree(SCRIPTS, scripts)

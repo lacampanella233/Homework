@@ -1,6 +1,6 @@
 # Homework 自动化实践学习计划
 
-本计划由用户与 AI 讨论，并由 AI 辅助整理。最近核对日期：2026 年 11 月 23 日。它持续记录整体方向、实际进度和当前任务，每完成一步同步更新，再根据结果决定后续安排。
+本计划由用户与 AI 讨论，并由 AI 辅助整理。最近核对日期：2026 年 11 月 29 日。它持续记录整体方向、实际进度和当前任务，每完成一步同步更新，再根据结果决定后续安排。
 
 ## 计划的使用与更新
 
@@ -29,7 +29,7 @@
 | 0. 学习当前已有代码 | 当前阅读目标已完成 | 已理解入口、公共模块和部分 Action，其余 Action 按需要补读 |
 | 1. 本地调用 | 已完成 | VS Code 的 Homework Status Task 与终端输出一致 |
 | 2. 离线识别与映射 | 已完成（离线范围） | 2.7 跨 Action 场景已通过；完整 96 项测试通过 |
-| 3. 网络学堂只读读取 | 进行中 | 用户编写的会话输入函数已通过假输入测试；CLI、会话保存与正式读取尚未接通 |
+| 3. 网络学堂只读读取 | 进行中 | ImportSession CLI、创建/替换预览及离线测试已完成；下一步准备 Node 会话转换，正式读取尚未接通 |
 | 4. 附件归档 | 待开展 | 先用本地假文件验证，再接入实际下载 |
 | 5. 初始化与转录整合 | 待开展 | 对接现有 Manager 和 Problem Importer |
 | 6. 辅助提交 | 待开展 | 准备 PDF、人工提交和核验服务端状态 |
@@ -46,10 +46,11 @@
 - [Node 进程通信](tools/homework/scripts/learn_bridge.py)及[对应测试](tools/homework/tests/test_learn_bridge.py)：捕获独立的输出与诊断，校验 JSON 后复用字段转换；当前仅接假数据脚本，无 npm 依赖。
 - [Node 客户端目录](tools/homework/node/)：`package.json` 固定客户端 9.1.4，锁文件保留实际依赖版本；本地加载检查已通过，`node_modules` 被局部忽略。
 - [会话接口测试](tools/homework/node/session.test.mjs)：假 Cookie、假令牌与模拟 fetch 验证恢复、失效及令牌缺失；不访问真实账号。
-- [会话输入函数](tools/homework/scripts/actions/import_session.py)及[对应测试](tools/homework/tests/test_import_session.py)：用户编写输入函数，AI 按授权编写假输入测试；未注册为 CLI Action。
+- [会话导入模块](tools/homework/scripts/actions/import_session.py)及[对应测试](tools/homework/tests/test_import_session.py)：用户已实现并注册 ImportSession，AI 按用户标注补齐创建/替换预览；15 项输入与 Action 测试及 5 项新增 CLI 测试通过，手册和 Skill 已同步。
+- [会话路径检查与保存](tools/homework/scripts/session_storage.py)及[对应测试](tools/homework/tests/test_session_storage.py)：22 项存储测试通过，已由 ImportSession CLI 调用；仅用假数据验收，未用于真实会话。
 - [数据处理测试](tools/homework/tests/test_assignment_data.py)、[存储测试](tools/homework/tests/test_assignment_storage.py)、[CLI 与管理行为测试](tools/homework/tests/test_homework.py)。
 
-最近完整验证：2026-11-23，数据处理 14 项、存储 37 项、CLI 与管理行为 46 项、平台数据转换 5 项、进程通信 10 项、用户输入函数测试 7 项，共 119 项 Python 测试，以及 3 项 Node 会话接口测试，均通过且无跳过，退出码 `0`。当前验证用户重新编写的输入函数及失败处理，未恢复原先撤回的 CLI、存储或权限实现。
+最近验证：2026-11-29，15 项导入测试及 5 项新增 CLI 测试通过，完整 Python 154 项及 Node 3 项通过，无跳过，退出码均为 `0`。ImportSession CLI 已接通，当前验证范围仍为假数据、临时目录和隔离仓库，未采集真实会话或访问平台。
 
 ```sh
 python3 -B -m unittest discover -s tools/homework/tests -v
@@ -270,7 +271,7 @@ flowchart TD
 | 3.1 客户端调查与选择 | 已完成 | 已核对公开源码与许可证，用户选择 fork；真实兼容性仍待验证 |
 | 3.2 字段转换 | 已完成（约定输入范围） | 5 项新增测试通过，覆盖字段、顺序、输入保持、空列表和重复身份 |
 | 3.3 最小 Node/Python 进程通信 | 模拟链路与客户端依赖已验证；正式读取待接入 | 10 项通信测试通过；客户端 9.1.4 可导入并初始化；真实平台访问尚未开始 |
-| 3.4 一门真实课程只读验证 | 准备中；真实访问未开始 | 会话恢复接口的 3 项离线测试保留；本地输入和正式读取尚未实现，Chrome/代数-1 已选 |
+| 3.4 一门真实课程只读验证 | 准备中；真实访问未开始 | 会话恢复接口与本地 ImportSession CLI 已通过离线测试；Node 会话加载和正式读取待接，Chrome/代数-1 已选 |
 | 3.5 快照与比较衔接 | 待开展 | 明确首次基准及保存接口；完整读取、校验和比较成功后才推进基准，失败保留旧快照；不修改绑定 |
 | 3.6 阶段验收 | 待开展 | 模拟网络/会话/部分列表失败，核对旧快照保持；人工与官方网页逐项比对真实数据 |
 
@@ -356,25 +357,51 @@ flowchart TD
 
 ## 当前下一步
 
-**任务：3.4.4a 用户实现会话路径检查。状态：已说明最小保存方向和本步接口，路径检查尚未编写；输入函数已验收，保存和 CLI 尚未接入。**
+**任务：3.4.6a 准备 Node 会话转换。状态：待开始；先解释输入格式、模块职责与实现分工，不采集真实会话。**
 
 **当前环境检查**　用户安装后，已实际确认 `node --version` 为 `v26.13.1`，`command -v node` 为 `/opt/homebrew/bin/node`，满足所选库 Node >=22 的运行要求。
 
-**下一小步（用户实现，AI 审查与测试）**　新建 `tools/homework/scripts/session_storage.py`，编写 `validate_session_path(path: Path, repo_root: Path) -> Path` 和一句话 docstring。展开两条路径的 `~` 并解析绝对路径，拒绝目标文件本身为符号链接、解析后位于当前仓库内（含仓库根目录），以及已存在却不是普通文件的目标；失败抛 ValueError，成功返回规范化后的目标路径。不创建目录、不读写文件内容。目标链接的检查须在 resolve 前；父目录链接通过 resolve 后的归属检查处理。
+**下一小步（先讲清转换，沿用 Node 部分由 AI 主导的分工）**　现有 JSON 的 cookie_header 是浏览器请求头字符串，不能直接交给 CookieJar.fromJSON；后者接收库自身的序列化格式。下一轮先核对已安装 9.1.4 的 Cookie jar 接口和 node/session.test.mjs，解释如何把两字段记录转换成配置好 Cookie 和 CSRF token 的 Learn2018Helper。转换函数拟先接收解析后的普通对象，创建客户端时不主动发请求；具体导出名和错误接口在读源码后明确，再实现与测试。不扩充 Python 存储类型或引入通用认证框架。
 
-**职责边界**　外部尚不存在的目标或外部已有普通文件都可以通过此路径检查；返回只表示位置与类型合适，不授予覆盖权限，后续实际写入仍须独立控制覆盖。该检查只针对所传入的 Homework 仓库范围。测试由 AI 用临时目录与假文件编写；用户当前只实现路径逻辑。
+本步验证方向：假 Cookie header 中的多项 Cookie 与 token 能正确交给指定平台的客户端；无效输入不触发请求，错误不包含输入值；复用模拟 fetch 核对请求和失效行为。仅构造对象不代表服务端认证成功。真实 JSON 文件加载、Python/Node 路径交接与正式课程读取随后分别接通；读取真实凭据前重新核对存储选择和数据范围。
 
-**保存方向（本轮说明，实际写入接口与分工随后明确）**　JSON 沿用输入字典的 cookie_header、csrf_token 两项字符串；默认位置建议沿用仓库外 `~/Library/Application Support/Homework/session.json`。这是明文会话缓存，创建时应限制文件权限为 600，新建专用目录考虑 700，已有文件覆盖须显式授权，不为可重新获取的会话保留历史备份。已有 save_bindings 的同目录临时文件与清理思路可借用，但其绑定校验和直接替换行为不能原样用于会话；暂不改旧模块或抽取通用框架。路径检查之后再讨论权限、失败及覆盖的具体实现，由双方先明确分工；本轮不代写生产代码。
+**3.4.5b 验收结果（2026-11-29）**　用户已注册 ImportSession，并增加 type=Path 的 --session-file 和 store_true 的 --overwrite；AI 按用户明确标注，仅补充 run 中的创建/替换预览。新增 5 项 CLI 测试，复用隔离仓库：帮助信息；含中文与空格的相对路径、新建/替换预览及脏工作区保持；缺参和不合适路径；真实参数解析与分派下用假输入创建/覆盖；输入错误、发布失败及中断的退出码与旧文件保留。已有 Action 预览测试同步核对操作说明。15 项导入测试、5 项 CLI 测试及完整 Python 154 项、Node 3 项均通过，无跳过，退出码均为 `0`。
+
+程序 README 和 SKILL.md 已同步命令、覆盖授权及凭据边界。quick_validate.py 因缺少 PyYAML 未能运行，已用标准库检查 frontmatter、代码围栏和本地文件链接，未额外安装依赖。该验收只验证本地缓存，不收集真实会话、不访问网络或修改实际作业与 Git 状态。
+
+**3.4.5a 验证结果（2026-11-29）**　用户已修正 overwrite 的关键字调用，从 common 导入 Repository，补 run 的一句话 docstring，并明确本地保存成功提示。15 项导入测试全部通过，随后完整 Python 149 项与 Node 3 项通过，无跳过，退出码均为 `0`。该轮 AI 未修改业务实现或新增测试；当时缺少的创建/替换预览已在 3.4.5b 完成。测试只用假输入和临时目录，不验证真实平台认证。
+
+已验收的 ImportSession 参数约定及行为：
+
+- `args.session_file` 为 `Path` 或 `None`；缺少时抛出 `HomeworkError`。`args.overwrite`、`args.apply` 为布尔值。首版要求显式指定目标，不增加默认会话目录。
+- 先调用 `validate_session_path(args.session_file, repo.root)`；目标存在且未允许覆盖时，提示需要 `--overwrite` 并停止，在输入凭据前发现问题。
+- 展示规范化目标和创建/替换操作。复用 `common.preview(args)`；预览不索取输入、不创建目录或文件。
+- 执行时调用 `read_session_input()`，再调用 `save_session(path, session, repo.root, overwrite=args.overwrite)`；底层保留自己的校验与覆盖控制。
+- 仅在保存正常返回后报告本地保存成功；不输出会话内容，也不声称平台认证成功。异常沿用已有入口处理，不增加笼统的异常捕获。
+
+`--help` 已列出新 Action 和参数；给定仓库外路径的默认调用显示绝对路径、创建/替换操作及预览提示，不要求输入或创建目录。显式保存和失败路径已由隔离测试验证，不以真实凭据做开发测试。
+
+**3.4.4b 验收结果（2026-11-29）**　用户将规范化结果直接赋给 path，并用于检查、建目录、临时文件及发布；AI 未改业务实现。22 项会话存储测试全部通过，含 `~` 的路径回归、JSON、600/700 权限、默认不覆盖、显式覆盖、失败及中断清理，以及发布期间目标出现的保护。完整 Python 141 项与 Node 3 项通过，无跳过，退出码均为 `0`。测试只使用假值和临时目录，未访问真实会话。模块首行“尚不保存数据”的旧说明及 save_session 的一句话 docstring 可顺手完善，属于非阻塞的文档整理。
+
+**本步保存行为**　UTF-8 JSON；新建的直接父目录权限 700，已有目录权限不改变；临时文件使用 NamedTemporaryFile（仅创建用户可读写），最终文件继承其权限。未授权覆盖时，可先检查已有目标以便清楚报错，最终用 os.link(temp_path, path) 发布，确保写入期间出现目标也不覆盖；允许覆盖时使用 temp_path.replace(path)。finally 只清理本次创建的临时文件。写入或发布失败不报告成功，旧文件不因失败写入而被截断，不保留会话历史备份，不输出 session 内容。正常结束返回 None。
+
+**阶段边界**　CLI 已完成，下一步仅做离线会话转换，不采集真实会话或访问网络。本地 JSON 是针对个人本机误操作的简化存储方案，权限不等于加密，不能隔离同用户程序；长期真实会话是否采用该方案或系统钥匙串仍留待实际使用前选择。当前验收不授权本轮提前实现后续功能或写入真实会话。
+
+**3.4.4a 验收结果（2026-11-27）**　AI 按用户要求实现 `validate_session_path(path: Path, repo_root: Path) -> Path`，先展开 `~` 并检查目标链接，再 resolve 两条路径，拒绝当前仓库范围和已存在的非普通文件，成功返回绝对路径。不创建目录、不读写文件内容。新增 12 项临时目录测试，覆盖缺失及已有外部文件、相对路径、`~`、根目录及后代、`..`、相似名称目录、父目录/仓库别名、目标链接（含断链）、目录与特殊文件，核对既有内容不变。完整 Python 131 项及 Node 3 项通过，无跳过，退出码 `0`。
+
+**职责边界**　外部尚不存在的目标或外部已有普通文件都可以通过此路径检查；返回只表示位置与类型合适，不授予覆盖权限，后续实际写入仍须独立控制覆盖。该检查只针对所传入的 Homework 仓库范围，用于防误操作，不抵御检查后路径变化等恶意并发情形，也不替代权限或加密存储。测试仅使用临时目录与假文件。
+
+**已验收的文件方案**　JSON 沿用输入字典的 cookie_header、csrf_token 两项字符串；保存函数由用户实现，AI 负责测试。首版导入 Action 要求显式指定仓库外路径；`~/Library/Application Support/Homework/session.json` 仍只是候选位置。文件是明文会话缓存，不保留历史备份，不改已有绑定存储模块或抽取通用框架。离线保存验证不代表已经确定真实凭据的长期存储方式。
 
 **3.4.3 验收结果**　用户自行增加 warnings.catch_warnings/simplefilter 及异常转换，AI 未改实现。新增 4 个测试方法，分别在两次输入的位置模拟真实 warning、EOF 与 Ctrl-C，并检查正常返回、判空、告警、EOF 和中断后的警告过滤设置均恢复。验证了告警发生后不会继续到模拟明文回退；HomeworkError 保留异常原因且提示不含假输入；KeyboardInterrupt 原样传播。判空与 return 放在 with 内也正确，退出时会恢复设置。完整 Python 119 项和 Node 3 项通过且无跳过，退出码 `0`；这是模拟依赖的离线验证，未在真实终端采集凭据。
 
 **3.4.2 验收结果**　用户明确委托 AI 编写测试；新增 `test_import_session.py` 的 3 个 unittest 方法，以 patch/side_effect 提供假值，覆盖正常返回和去除首尾空白、Cookie 为空串/纯空白、CSRF token 为空串/纯空白，并断言异常信息不包含另一项假输入值。完整 Python 115 项与 Node 3 项通过，无跳过，退出码 `0`。没有修改用户函数。这些测试只验证数据处理与判空，不证明实际终端隐藏输入可用。
 
-**后续分工**　业务实现仍以用户先尝试为主；终端失败处理、文件权限与安全保存先解释方案，再确定由谁实现。常规测试按用户最新授权由 AI 编写运行。之后才接 CLI、Node 会话加载与正式读取，继续核对超时预算和真实平台 ID。实际采集会话留到读取入口就绪后，Agent 不读取真实 Cookie 或令牌内容。
+**后续分工**　Python 业务实现仍以用户先尝试为主；Node 网络与认证适配沿用 AI 主导的分工，先解释模块职责和关键风险。常规测试由 AI 编写运行。CLI 已接通，之后处理 Node 会话转换、文件加载与正式读取，继续核对超时预算和真实平台 ID。实际采集会话留到读取入口就绪后，Agent 不读取真实 Cookie 或令牌内容。
 
 **用户已提供的范围**　Chrome；首轮验证“代数-1”（本地目录为 `Algebra-1`）。“物理-1”有尚未下载的作业，保留为后续新增识别及阶段四附件下载的实际案例，不自动扩大为本轮下载、建作业或提交授权。
 
-本步学习重点是读懂当前 JavaScript 的 import、const、对象与循环，以及读取接口将使用的 async/await；参考 [MDN const](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Statements/const)、[MDN await](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Operators/await) 和 [Node ESM](https://nodejs.org/api/esm.html)，按实际遇到的语法查阅即可。
+本步学习重点是 Cookie header 与 Cookie jar 的区别，以及离线构造客户端和服务端验证的边界。JavaScript 语法按实际遇到的对象、函数和 import 查阅，不要求预先通读项目源码。
 
 ### 3.4 已核对的会话接口与候选流程
 
@@ -382,7 +409,7 @@ AI 核对已安装 9.1.4 的 request/auth/cookies 源码与对应版本 README�
 
 新增 `node/session.test.mjs`，用假数据并替换全局 fetch，验证三项行为：恢复 Cookie 和令牌后探测时两者均正确传出；服务端模拟 403 时返回 `NOT_LOGGED_IN` 且不进行密码登录；缺少令牌时返回 `NO_CREDENTIAL`，不把仅有 Cookie 当作可恢复会话。`npm --prefix tools/homework/node test` 的 3 项测试通过，无跳过，退出码 `0`。这些是客户端接口行为验证，不是服务器认证验证，也未新增生产环境会话加载代码。
 
-**保存方向，尚未实现**　首次由用户在官方网页手工登录，再在本机准备会话。建议采用上文的仓库外两字段 JSON 与私有权限；当前仅布置路径检查，实际写入接口尚未确定。初期不保存密码或配置 CredentialProvider，会话过期停止并要求重新人工认证；Node 错误只输出可识别的失败原因，不打印完整响应、Cookie 或 URL 查询串。尚未采集真实会话或访问平台。
+**真实接入方向，尚未验证**　首次由用户在官方网页手工登录，再在本机准备会话。ImportSession CLI、路径检查和保存已通过离线测试；Node 加载和真实会话恢复尚未接通。初期不保存密码或配置 CredentialProvider，会话过期停止并要求重新人工认证；Node 错误只输出可识别的失败原因，不打印完整响应、Cookie 或 URL 查询串。尚未采集真实会话或访问平台。
 
 已核对 [Chrome Network 官方说明](https://developer.chrome.com/docs/devtools/network/reference/#view-http-headers)：单条请求的 Headers 显示 Request Headers，Payload 显示可解码的查询参数。候选交接方式为手工获取成功的网络学堂请求中的 Cookie 与 `_csrf`，通过本地隐藏输入交给工具，在 Node 内构造 Cookie jar；不要求用户直接生成 tough-cookie 序列化数据。此方法仍需实际页面核对。Chrome 默认的脱敏 HAR 会省略 Cookie，不能误当作已包含认证数据；不以导出整份浏览记录作为本步前提。
 
@@ -466,7 +493,7 @@ python3 tools/homework/scripts/homework.py BindAssignment \
 
 确认预览后，使用相同目标参数加 `--apply` 执行；示例编号仅作说明，须按实际目标核对。
 
-**最近记录：2026-11-23**　核对已有 save_bindings，说明会话保存的最小方向并布置用户实现路径检查，尚未创建文件、代写实现或测试。当前路径检查与保存均未完成；最近完整基线仍为 Python 119 项、Node 3 项通过。本轮只更新计划，未运行新测试或接触真实凭据、平台、作业内容及 Git 历史。
+**最近记录：2026-11-29**　ImportSession CLI 注册检查通过，AI 按用户标注补齐两行创建/替换预览，新增 5 项 CLI 测试并补现有预览断言，同步手册、Skill 和计划。完整 Python 154 项与 Node 3 项通过，退出码均为 `0`。下一步为先讲解并准备 Node 离线会话转换；本轮保留已有修改，无真实凭据、平台访问、作业内容或 Git 写操作。
 
 Skill 的 `quick_validate.py` 因缺少 PyYAML 未能运行；已用标准库核对 frontmatter、代码围栏和本地链接，`git diff --check` 通过，未额外安装依赖。
 

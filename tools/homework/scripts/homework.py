@@ -14,6 +14,7 @@ ACTIONS = {
     'Finish': 'finish', 'Open': 'open',
     'CompareAssignments': 'compare_assignments',
     'BindAssignment': 'bind_assignment',
+    'ImportSession': 'import_session'
 }
 
 
@@ -44,6 +45,8 @@ def main():
     parser.add_argument('--bindings', type=Path)
     parser.add_argument('--course-id')
     parser.add_argument('--assignment-id')
+    parser.add_argument('--session-file', type=Path)
+    parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
     if args.action in ('Compile', 'Open', 'Status', 'CompareAssignments') and args.apply:
         parser.error(f'{args.action} does not accept --apply')

@@ -1,5 +1,7 @@
 import getpass, warnings
-from common import HomeworkError
+from common import HomeworkError, Repository, preview
+from argparse import Namespace
+from session_storage import validate_session_path, save_session
 
 
 def read_session_input() -> dict[str, str]:
@@ -21,3 +23,19 @@ def read_session_input() -> dict[str, str]:
         raise HomeworkError("Hidden input is unavailable.") from error
     except EOFError as error:
         raise HomeworkError("Session input ended before completion.") from error
+
+def run(repo: Repository, args: Namespace) -> None:
+    """Preview or save a browser session locally without displaying its values."""
+    if not args.session_file:
+        raise HomeworkError("ImportSession requires --session-file.")
+    path = validate_session_path(args.session_file, repo.root)
+    if path.exists() and not args.overwrite:
+        raise HomeworkError("The given file already exists, and --overwrite is not enabled.")
+    print(f"Target path: {path}.")
+    operation = "replace" if path.exists() else "create"
+    print(f"Operation: {operation} session file")
+    if preview(args):
+        return None
+    else:
+        save_session(path, read_session_input(), repo.root, overwrite=args.overwrite)
+        print("Session saved locally successfully.")

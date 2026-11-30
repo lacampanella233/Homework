@@ -1,6 +1,6 @@
 ---
 name: homework-manager
-description: "Manage this Homework Git and LaTeX repository on macOS: inspect status, compare local assignment snapshots, manage assignment bindings, create or compile homework, sync assignments, switch branches, finish and merge assignments, or open related tools. Use for repository management and assignment compilation, not for solving or editing assignment content."
+description: "Manage this Homework Git and LaTeX repository on macOS: inspect status, compare local assignment snapshots, manage assignment bindings, cache a browser session locally, create or compile homework, sync assignments, switch branches, finish and merge assignments, or open related tools. Use for repository management and assignment compilation, not for solving or editing assignment content."
 ---
 
 # Homework Manager
@@ -20,11 +20,12 @@ python3 tools/homework/scripts/homework.py --help
 
 ## Select and authorize an Action
 
-Read the [CLI manual](../../../tools/homework/README.md) for arguments and business behavior. Available Actions are `Status`, `CompareAssignments`, `BindAssignment`, `NewCourse`, `NewHomework`, `Compile`, `Sync`, `Switch`, `Finish`, and `Open`.
+Read the [CLI manual](../../../tools/homework/README.md) for arguments and business behavior. Available Actions are `Status`, `CompareAssignments`, `BindAssignment`, `ImportSession`, `NewCourse`, `NewHomework`, `Compile`, `Sync`, `Switch`, `Finish`, and `Open`.
 
 - `Status` and `CompareAssignments` are read-only and do not accept `--apply`.
-- `NewCourse`, `NewHomework`, `BindAssignment`, `Sync`, `Switch`, and `Finish` default to preview. Inspect exact paths, branches, overwrite notices and remote effects; add `--apply` only when authorized. A status, audit or plan request does not authorize applying it. Re-run `Status` between state-changing actions.
+- `NewCourse`, `NewHomework`, `BindAssignment`, `ImportSession`, `Sync`, `Switch`, and `Finish` default to preview. Inspect exact paths, branches, overwrite notices and remote effects; add `--apply` only when authorized. A status, audit or plan request does not authorize applying it. Re-run `Status` between state-changing actions.
 - `NewCourse` commits and pushes `main`; `NewHomework` creates, commits and pushes an assignment branch; `Sync` commits and pushes the current assignment. `BindAssignment` backs up and saves the confirmed relation without Git mutations.
+- `ImportSession --session-file <path>` previews an external local session cache; existing files also require `--overwrite`. Have the user enter real Cookie and CSRF values in their own local terminal. Never request them in chat, place them in arguments or logs, or read real session files into model context. Agent tests use fake values only. Local saving does not verify platform authentication or authorize network access.
 - `Finish --apply` pushes the assignment branch, merges into updated `main`, pushes `main`, then attempts remote and local branch cleanup. Require explicit authorization to finish/merge the named or current assignment, and especially verify the previewed branch.
 - `Compile` immediately runs `latexmk -xelatex`, accepts no `--apply`, and returns its exit code. Preserve source, PDF and logs; compilation success does not establish content correctness.
 - `Open` is only for a user request to open VS Code, Finder, GitHub or GitHub Desktop.

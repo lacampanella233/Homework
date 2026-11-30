@@ -1,6 +1,6 @@
 # Homework Manager：业务逻辑与 CLI 手册
 
-Homework Manager 提供本地作业管理命令：查询仓库、创建课程和作业、编译、同步与完成作业，以及比较离线作业快照、登记平台作业与本地作业的对应关系。
+Homework Manager 提供本地作业管理命令：查询仓库、创建课程和作业、编译、同步与完成作业，以及比较离线作业快照、登记平台作业与本地作业的对应关系、导入本地浏览器会话缓存。
 
 程序位于 `tools/homework/`，可直接从终端、VS Code Task 或未来插件调用；Skill 只指导 AI 如何使用同一个 CLI。程序、测试和依赖均在本目录维护。
 
@@ -21,7 +21,7 @@ python3 tools/homework/scripts/homework.py Status
 
 - 默认仓库根目录根据脚本位置确定，不依赖终端工作目录；在其他目录调用时需要写出脚本的正确路径。
 - `--repo-path <path>` 用于隔离测试或显式选择另一份 checkout，不会切换终端工作目录。
-- 快照、课程映射和绑定文件的相对路径，均相对于终端工作目录解析。
+- 快照、课程映射、绑定和会话文件的相对路径，均相对于终端工作目录解析。
 - 含空格的参数用引号包围，例如 `--bindings "/path/with spaces/bindings.json"`。
 - `--help` 展示统一参数列表；各 Action 适用的参数以本文对应条目为准。
 
@@ -232,7 +232,9 @@ npm --prefix tools/homework/node test
 
 正式读取脚本在浏览器会话交接方式明确后实现；首轮只核对用户选择的一门课程，失败不推进快照基准。Python 的 30 秒进程超时与客户端请求超时也将在这一步统一，避免合法请求尚未结束就被提前终止。
 
-当前用户选择 Chrome，先核对“代数-1”。拟从 Chrome Network 的单条成功请求中读取 Cookie 值及解码后的 `_csrf` 查询参数，通过本地隐藏输入工具交接，再构造 Cookie jar；具体工具尚未实现。浏览器提供这些值不代表服务端已接受复用，仍需实际核对。“物理-1”待下载作业作为后续识别与附件归档案例保留。
+当前用户选择 Chrome，先核对“代数-1”。拟从 Chrome Network 的单条成功请求中读取 Cookie 值及解码后的 `_csrf` 查询参数，通过本地隐藏输入工具交接，再构造 Cookie jar；本地 `ImportSession` CLI 已接入，Node 会话加载及真实读取尚未实现。浏览器提供这些值不代表服务端已接受复用，仍需实际核对。“物理-1”待下载作业作为后续识别与附件归档案例保留。
+
+会话存储位于 [session_storage.py](scripts/session_storage.py)：AI 辅助实现的 `validate_session_path` 展开 `~`、返回绝对路径，拒绝目标符号链接、当前仓库内的路径及已存在的非普通文件；检查本身不创建目录或读取内容。用户实现的 `save_session` 用私有临时文件保存 UTF-8 JSON，默认拒绝覆盖，只有 `overwrite=True` 才替换；失败时清理本次临时文件，不保留历史备份。通过 [ImportSession](#45-本地会话导入) 调用，当前仅用假数据验证，尚未用于真实会话。文件权限不等于加密，长期存储方式留待真实接入前确定。
 
 ## 3. JSON 数据约定
 
@@ -285,6 +287,7 @@ npm --prefix tools/homework/node test
 | `Status` | 显示仓库、分支、origin、课程及下一编号、配置和 Git 状态 | 只读，不接受 `--apply` |
 | `CompareAssignments --previous <path> --current <path> [--course-mapping <path>] [--bindings <path>]` | 比较快照并展示默认课程、具体绑定；所有提供的文件都会校验 | 只读，不接受 `--apply` |
 | `BindAssignment --current <path> --course-id <id> --assignment-id <id> --course <name> --number <n> --bindings <path>` | 确认一项平台作业到现有本地作业的绑定，六项参数均必填 | 默认预览，`--apply` 备份并保存 JSON；无 Git 写操作 |
+| `ImportSession --session-file <path> [--overwrite]` | 将隐藏输入的 Cookie 和 CSRF token 保存到仓库外的本地 JSON；不验证平台认证 | 默认预览，`--apply` 保存；已有文件另需 `--overwrite`；无网络或 Git 写操作 |
 | `NewCourse --course <name>` | 更新 `main`，创建课程 `.gitkeep`，提交并推送 `main` | 默认预览，`--apply` 执行 |
 | `NewHomework --course <name> [--number <n>] [--semester <text>] [--language auto\|zh\|en] [--display-course <text>] [--open]` | 更新 `main`，创建作业分支、模板及 PDF 放行规则，提交并推送新分支 | 默认预览，`--apply` 执行 |
 | `Compile [--course <name>] [--number <n>]` | 在目标目录运行 `latexmk -xelatex`，生成 PDF 和日志 | 立即执行，不接受 `--apply` |
@@ -356,6 +359,22 @@ python3 tools/homework/scripts/homework.py BindAssignment \
 
 第一条只读；第二条默认预览。确认后给第二条加 `--apply`，成功后重新运行第一条即可查询保存的绑定。以后持续使用同一份绑定文件，不用当前快照重建它。
 
+### 4.5 本地会话导入
+
+用户编写了 CLI 注册、隐藏输入与保存流程，创建/替换预览及测试由 AI 辅助补充。先指定仓库外位置预览；以下路径为占位示例：
+
+```sh
+python3 tools/homework/scripts/homework.py ImportSession \
+  --session-file "/path/to/private/session.json"
+```
+
+- 默认显示规范化目标、创建或替换操作及预览提示，不读取输入、不创建目录。目标已存在时，预览和执行都需要 `--overwrite`。
+- 确认后在同一命令上加 `--apply`，在自己的本地终端分别隐藏输入 Cookie header 值和 CSRF token；已有文件还需显式加 `--overwrite`。输入为空、隐藏输入不可用或输入中断时停止。
+- 保存为 UTF-8 JSON 对象：`{"cookie_header": "...", "csrf_token": "..."}`，两个字段均为去除首尾空白后的非空字符串。新文件权限为 600，新建的直接父目录权限为 700；已有目录权限不改变。无历史备份，替换会丢弃旧缓存。
+- 成功只表示本地文件保存完成。命令不访问网络或验证会话，不改变作业内容、Git 状态或绑定记录。
+
+真实 Cookie 和令牌只由用户在本机输入，不放入命令参数、日志或 AI 对话。当前开发验收只用假值和临时目录；真实会话采集在 Node 读取入口准备好后单独进行。
+
 ## 5. 输出与失败处理
 
 目前 CLI 输出供人阅读的文本，没有 `--json` 接口。
@@ -380,6 +399,7 @@ Git 操作分多步执行，不承诺失败时全部回到操作前：例如提�
 | [actions/](scripts/actions/) | 各 Action 的步骤安排和输出 |
 | [assignment_data.py](scripts/assignment_data.py) | 快照比较、课程映射、绑定唯一性与新增绑定 |
 | [assignment_storage.py](scripts/assignment_storage.py) | JSON 读取、校验、备份和保存 |
+| [session_storage.py](scripts/session_storage.py) | 会话目标路径检查与保存，由 ImportSession 调用；仅经过离线验证 |
 | [learn_data.py](scripts/learn_data.py) | 将所选网络学堂客户端的记录转换为内部作业格式 |
 | [learn_bridge.py](scripts/learn_bridge.py) | 启动短时 Node 进程，校验 JSON 输出后调用字段转换；当前用假数据验证 |
 | [node/](node/) | 固定版本的客户端依赖、锁文件和本地加载检查；真实读取尚未接通 |
