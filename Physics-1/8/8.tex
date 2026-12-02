@@ -1,0 +1,205 @@
+\documentclass{article}
+\usepackage[en]{homework}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\definecolor{diagramaccent}{RGB}{43,83,124}
+\tikzset{
+  homework diagram/.style={
+    text=black, line width=.7pt, line cap=round, line join=round,
+    >={Stealth[length=2.2mm,width=1.5mm]}, font=\normalfont\small
+  },
+  diagram dashed/.style={dash pattern=on 3pt off 2pt},
+  diagram trajectory/.style={draw=diagramaccent, line width=.9pt},
+  diagram vector/.style={draw=diagramaccent, line width=.9pt, ->},
+  diagram guide/.style={draw=black!55, line width=.45pt},
+  diagram dimension/.style={
+    diagram guide, <->, >={Stealth[length=1.6mm,width=1.1mm]}
+  },
+  diagram body/.style={draw=black!75, fill=black!8, line width=.7pt},
+  diagram point/.style={draw=black!75, fill=shadecolor, line width=.7pt}
+}
+
+\config{Physics-1}{2026 Fall}{8}
+
+\begin{document}
+
+\begin{problem}
+A tank is filled with water to a height $H$. A hole is punched in one of the walls at a depth $h$ below the water surface as shown in the picture below.
+\begin{enumerate}
+  \item[a)] Show that the distance $x$ from the foot of the wall at which the stream strikes the floor is given by $x=2\sqrt{h(H-h)}$.
+  \item[b)] Could a hole be punched at another depth so that this second stream would have the same range? If so, at what depth?
+  \item[c)] At what depth should the hole be placed to make the emerging stream strike the ground at the maximum distance from the base of the tank? What is this maximum distance?
+\end{enumerate}
+\begin{center}
+  \input{water-tank.tikz}
+\end{center}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} Consider a small part of the liquid with mass $\d m$ ejected from the small hole. The loss of the gravitational potential energy is given by $g h \d m$, which is completely converted to the kinetic energy $\d m v^2/2$. Therefore
+	\[ \frac{\d m v^2}{2} = gh \d m \implies v = \sqrt{2gh}. \]
+	Suppose it takes time $t$ for the small part of the liquid to strike the floor, then $x = vt$, and $H-h = gt^2/2$. Therefore
+	\[ x = vt = \sqrt{2gh} \sqrt{\frac{2(H-h)}{g}} = 2\sqrt{h(H-h)}. \]
+
+	\paragraph{(b)} Suppose another hole is punched at a depth $h'$. For the two streams to have the same range, we have
+	\[ h'(H-h') = h(H-h) \implies (h'-h)(H-h'-h)=0. \]
+	Therefore, the other depth is $h'=H-h$. If $h=H/2$, the two depths coincide, so there is no other depth with the same range.
+
+	\paragraph{(c)} Since
+	\[ h(H-h)=\frac{H^2}{4}-\left(h-\frac{H}{2}\right)^2 \leq \frac{H^2}{4}, \]
+	the range is maximized when $h=H/2$. Therefore, the hole should be placed at a depth $H/2$ below the water surface, and the maximum distance is
+	\[ x_{\max}=2\sqrt{\frac{H^2}{4}}=H. \]
+\end{solution}
+
+
+
+\begin{problem}
+A cubical block of wood, $10\ \mathrm{cm}$ on a side, floats at the interface between oil and water with its lower surface $1.5\ \mathrm{cm}$ below the interface.
+
+The density of the oil is $790\ \mathrm{kg/m^3}$ and the density of water is $1000\ \mathrm{kg/m^3}$.
+\begin{enumerate}
+  \item[(a)] What is the pressure at the upper face of the block?
+  \item[(b)] What is the pressure at the lower face of the block?
+  \item[(c)] What are the mass and density of the block?
+\end{enumerate}
+\begin{center}
+  \input{oil-water-block.tikz}
+\end{center}
+\end{problem}
+
+\begin{solution}
+	Denote the side length of the wood block by $L = 10\,\mathrm{cm}$, the depth of water and oil by $H = 10\,\mathrm{cm}$, and the depth the wood block immersed into the water by $h = 1.5\,\mathrm{cm}$, and the density of the oil and water by $\rho_1 = 790\,\mathrm{kg/m^3}$ and  $\rho_2 = 1000\,\mathrm{kg/m^3}$ respectively. Take $g=9.8\,\mathrm{m/s^2}$.
+
+	\paragraph{(a)}
+	\[ p_1 = \rho_1 g (H + h - L) = 790\times 9.8\times 0.015 = 116.13\,\mathrm{Pa}. \]
+	\paragraph{(b)}
+	\[ p_2 = \rho_1 g H + \rho_2 g h = 790\times 9.8\times 0.10 + 1000\times 9.8\times 0.015 = 921.2\,\mathrm{Pa}. \]
+	\paragraph{(c)} Since the wood block keeps stationary in the liquid, we have
+	\[ m = \frac{(p_2-p_1)L^2}{g} = \frac{(921.2-116.13)\times (0.10)^2}{9.8} = 0.8215\,\mathrm{kg}. \]
+	Therefore, the density of the wood block is
+	\[ \rho = \frac{m}{L^3} = \frac{0.8215}{(0.10)^3} = 821.5\,\mathrm{kg/m^3}. \]
+\end{solution}
+
+
+
+\begin{problem}
+An incompressible fluid with zero viscosity flows through a pipe of varying radius (shown in cross-section). The speed is $v_1$ and the pressure is $P_1$ at point P, while the speed is $v_2$ and the pressure is $P_2$ at point Q.
+\begin{enumerate}
+  \item[(a)] Find the relation between $v_1$ and $v_2$, and compare $P_1$ and $P_2$.
+  \item[(b)] Now, you start moving to the right at speed $v_2$ and look at this system. Then, the water on the right part is at rest, $v'_2=0$, and the water on the left part is moving to the left at speed $v'_1=v_2-v_1$. According to Bernoulli's equation, the pressure on the left part is now lower than the pressure on the right part. But the pressure should be the same for all inertial reference frames! What is wrong with the above argument?
+\end{enumerate}
+\begin{center}
+  \input{varying-radius-pipe.tikz}
+\end{center}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} Denote the density of the fluid by $\rho$. Since the fluid is incompressible, the volume flow rate is conserved. Therefore
+	\[ \pi(2R)^2v_1=\pi R^2v_2 \implies v_2=4v_1. \]
+	Since the two points are at the same height, from Bernoulli's equation,
+	\[ P_1+\frac{1}{2}\rho v_1^2=P_2+\frac{1}{2}\rho v_2^2. \]
+	Therefore, the pressure difference is
+	\[ P_1-P_2=\frac{1}{2}\rho(v_2^2-v_1^2)=\frac{15}{2}\rho v_1^2>0, \]
+	so $P_1>P_2$.
+
+	\paragraph{(b)} In the new reference frame, the pipe is moving to the left. Since the velocity varies along the pipe, the velocity at a fixed point in this frame changes with time as the varying-radius part of the pipe passes by. Therefore, the flow is not steady in this frame, and Bernoulli's equation in the form used in (a) cannot be applied. The argument neglects the time dependence of the flow, so its conclusion about the pressure difference is incorrect.
+\end{solution}
+
+
+
+\begin{problem}
+Divergence's Theorem.
+
+Consider a small block of dimensions $\delta x,\delta y,\delta z$.
+
+Consider a vector field $\bo{F}=(F_x(x,y,z),F_y(x,y,z),F_z(x,y,z))$.
+
+In this infinitesimal (very small) block, compute the sum $\sum_i\bo{F}\cdot\delta\bo{A}_i$, where $\delta\bo{A}_i$ for $1\leq i\leq 6$ are the 6 surfaces of this block. The direction of $\delta\bo{A}_i$ is chosen to be the normal of the surface pointing outwards.
+\begin{center}
+  \input{infinitesimal-block.tikz}
+\end{center}
+Now consider an arbitrary 3d manifold, that can be broken up into these small blocks.
+\begin{center}
+  \input{partitioned-manifold.tikz}
+\end{center}
+By summing up the contributions of each block, finally obtain
+\[
+  \int_M\nabla\cdot\bo{F}\,d^3x
+  =\int_{\partial M}\bo{F}\cdot d\bo{A}
+\]
+\end{problem}
+
+\begin{solution}
+	The sum $\sum_{i}^{}\bo{F} \cdot \delta \bo{A}_i$ is actually
+	\[ \sum_{i}^{}\bo{F} \cdot \delta \bo{A}_i = \sum_{x, y, z}^{}[F_x(x + \delta x, y, z) - F_x(x, y, z)] \delta y \delta z \approx \nabla \cdot \bo{F}\ \delta x \delta y \delta z. \]
+
+	When the 3D manifold is broken up into small blocks, the corresponding infinitesimal normal vector of the two overlapping serfaces of two adjacent small block is of equal norm but opposite direction, so the total contribution of the two surfaces is $\bo{F} \cdot \delta \bo{A}_1 + \bo{F} \cdot \delta \bo{A}_2 = 0$. Labeling all the small block in $M$ as $1,2,\dots,N$, and denote the $i$-th surface of $n$-th block by $A_i^{(n)}$, and the volume of the $n$-th block by $\delta V_n$. The argument above gives
+	\[ \sum_{n=1}^{N} \sum_{\substack{i=1 \\ A_i^{(n)} \mathrm{inside}}}^{6} \bo{F} \cdot \delta \bo{A}_i^{(n)} = 0. \]
+	Therefore,
+	\begin{align*}
+		\int_{\partial M}^{} \bo{F} \cdot \d \bo{A}
+		&\approx \sum_{n=1}^{N} \sum_{\substack{i=1 \\ A_i^{(n)} \subset \partial M}}^{6} \bo{F} \cdot \delta \bo{A}_i^{(n)} 
+		= \sum_{n=1}^{N} \sum_{i=1}^{6} \bo{F} \cdot \delta \bo{A}_i^{(n)} \\
+		&\approx \sum_{n=1}^{N} (\nabla \cdot \bo{F}) \delta V_n
+		\approx \int_{M}^{} \nabla \cdot \bo{F} \d^3 x.
+	\end{align*}
+\end{solution}
+
+
+
+\begin{problem}
+Flushing toilet -- terrible approximation. But the solution shows up in many places (such as magnetic fields as you will see next term)
+
+Approximate the toilet by a cylinder. Water is circling the central axis swirling down (say anti-clockwise).
+
+We assume that the fluid is incompressible. Therefore the velocity of the fluid at different points $\bo{v}$ should satisfy $\nabla\cdot\bo{v}=0$.
+\begin{enumerate}
+  \item[a)] We assume that this is a laminar flow (which is most likely wrong ;P)
+
+  The flow is roughly circular. By considering conservation of angular momentum as it flows down the cylinder with decreasing radius, obtain the speed $|\bo{v}(r)|$ of the flow as a function of $r$.
+  \item[b)] Check that the solution (ie direction of v is in a circle and $r$ dependence as obtained in (a)) show that this satisfies $\nabla\cdot\bo{v}=0$.
+
+  Compute also the vorticity of this flow $\nabla\times\bo{v}$. Note that this is NOT vanishing. Can you see that?
+  \item[c)] We would like to compute the shape of the boundary (shown in the black line) of this fluid as it flows down.
+
+  With another terrible approximation: assuming that this has reached a steady state and we can use Bernoulli equation. i.e. at the boundary of the fluid, pressure is the atmospheric pressure. At different heights $h$, the radius of the swirl at the boundary is $r(h)$. Solve for $r(h)$ using the Bernoulli equation.
+  \item[d)] Comment on the places where our approximations are terrible. What property a fluid should have so that this approximation is better?
+\end{enumerate}
+\begin{center}
+  \input{swirling-fluid.tikz}
+\end{center}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} Neglect the radial and vertical components of the velocity, and denote the azimuthal component by $v_\theta$. Since there is no torque about the central axis, the angular momentum per unit mass of a fluid element is conserved. Therefore
+	\[ rv_\theta=C \implies \bo{v}(r)=\frac{C}{r}\bo{e}_\theta, \qquad |\bo{v}(r)|=\frac{C}{r}. \]
+
+	\paragraph{(b)} In cylindrical coordinates $(r,\theta,z)$, we have $v_r=v_z=0$ and $v_\theta=C/r$. Therefore, for $r>0$,
+	\[ \nabla\cdot\bo{v}=\frac{1}{r}\frac{\partial(rv_r)}{\partial r}+\frac{1}{r}\frac{\partial v_\theta}{\partial\theta}+\frac{\partial v_z}{\partial z}=0. \]
+	The curl is given by
+	\begin{align*}
+		\nabla\times\bo{v}
+		&=\left(\frac{1}{r}\frac{\partial v_z}{\partial\theta}-\frac{\partial v_\theta}{\partial z}\right)\bo{e}_r
+		+\left(\frac{\partial v_r}{\partial z}-\frac{\partial v_z}{\partial r}\right)\bo{e}_\theta
+		+\frac{1}{r}\left(\frac{\partial(rv_\theta)}{\partial r}-\frac{\partial v_r}{\partial\theta}\right)\bo{e}_z \\
+		&=\frac{1}{r}\frac{\partial C}{\partial r}\bo{e}_z=\bo{0}.
+	\end{align*}
+	However, the circulation around a circle enclosing the axis is
+	\[ \oint\bo{v}\cdot\d\bo{l}=\int_0^{2\pi}\frac{C}{r}r\,\d\theta=2\pi C\neq 0. \]
+	The water moves around the axis, but the calculation above shows that its curl is zero wherever $r>0$. At $r=0$, the formula $C/r$ is not defined, so we cannot use this calculation there. The nonzero circulation does not contradict the zero curl: a disk bounded by this circle contains the axis, where the velocity formula fails, so Stokes' theorem does not apply. Thus the claim in the question needs this qualification; the curl is zero in the water outside the central air cavity.
+
+	\paragraph{(c)} Denote the density of the water by $\rho$, and measure the height $h$ upwards. At the free surface, the pressure is the atmospheric pressure $p_0$. Using Bernoulli's equation and the velocity obtained in (a), we have
+	\[ \frac{p_0}{\rho}+\frac{C^2}{2r^2}+gh=B, \]
+	where $B$ is constant in this irrotational steady-flow approximation. Setting $h_\infty=(B-p_0/\rho)/g$, we obtain
+	\[ h=h_\infty-\frac{C^2}{2gr^2}, \qquad r(h)=\frac{C}{\sqrt{2g(h_\infty-h)}}. \]
+	The constants must be determined from the flow and a reference point on the surface. For example, if $r=r_0$ at $h=h_0$, then
+	\[ r(h)=\left(\frac{1}{r_0^2}+\frac{2g(h_0-h)}{C^2}\right)^{-1/2}. \]
+	Therefore, the radius of the free surface decreases as the height decreases. Water occupies the region outside this funnel-shaped surface, while the central cavity contains air.
+
+\paragraph{(d)} The approximation neglects radial and vertical motion, viscosity, and possible turbulence or time dependence in the draining flow. It is better for a fluid with small viscosity in a nearly steady flow with weak turbulence, when the azimuthal velocity dominates and wall effects are negligible.
+\end{solution}
+
+
+
+\end{document}
