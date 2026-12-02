@@ -1,0 +1,11 @@
+\begin{tikzpicture}[homework diagram]
+  \filldraw[draw=black!75,fill=diagramaccent!12]
+    (0,.85) -- (.30,1.14) -- (1.90,1.14) -- (1.60,.85) -- cycle;
+  \filldraw[draw=black!75,fill=diagramaccent!24]
+    (1.60,0) -- (1.90,.29) -- (1.90,1.14) -- (1.60,.85) -- cycle;
+  \filldraw[draw=black!75,fill=diagramaccent!18]
+    (0,0) rectangle (1.60,.85);
+  \node[below=4pt] at (.80,0) {$\delta x$};
+  \node[left=5pt] at (0,.43) {$\delta y$};
+  \node[above left=2pt] at (.15,1.0) {$\delta z$};
+\end{tikzpicture}

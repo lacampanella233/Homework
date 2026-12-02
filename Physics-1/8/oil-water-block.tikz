@@ -1,0 +1,17 @@
+\begin{tikzpicture}[homework diagram]
+  \fill[black!4] (-1.9,0) rectangle (1.9,1.6);
+  \fill[diagramaccent!9] (-1.9,-1.6) rectangle (1.9,0);
+  \draw[black!75] (-1.9,1.96) -- (-1.9,-1.6) -- (1.9,-1.6) -- (1.9,1.96);
+  \draw[diagram guide] (-1.9,1.6) -- (1.9,1.6);
+  \draw[diagram guide] (-1.9,0) -- (-.8,0) (.8,0) -- (1.9,0);
+  % 15 percent of the cube's height lies below the interface.
+  \draw[diagram body,fill=shadecolor] (-.8,-.24) rectangle (.8,1.36);
+  \node at (0,.60) {Wood};
+  \node at (1.29,1.05) {Oil};
+  \node at (.45,-.98) {Water};
+  \draw[diagram guide] (-1.28,-.24) -- (-.8,-.24);
+  \draw[diagram dimension,>={Stealth[length=.8mm,width=.7mm]}]
+    (-1.15,-.24) -- node[left=3pt,font=\normalfont\scriptsize] {$1.5\ \mathrm{cm}$} (-1.15,0);
+  \draw[diagram dimension] (2.18,0) -- node[right=4pt] {$10\ \mathrm{cm}$} (2.18,1.6);
+  \draw[diagram dimension] (2.18,-1.6) -- node[right=4pt] {$10\ \mathrm{cm}$} (2.18,0);
+\end{tikzpicture}

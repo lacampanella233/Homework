@@ -1,0 +1,30 @@
+\begin{tikzpicture}[homework diagram]
+  \draw[black!75] (-3.28,.28)
+    .. controls (-3.02,.72) and (-2.35,1.12) .. (-1.80,1.18)
+    .. controls (-.88,1.29) and (-.52,1.00) .. (.35,1.04)
+    .. controls (1.15,1.12) and (1.35,1.10) .. (2.05,.79)
+    .. controls (2.83,.47) and (3.38,.14) .. (3.30,-.40)
+    .. controls (3.25,-.91) and (2.95,-.96) .. (2.35,-1.13)
+    .. controls (1.35,-1.43) and (.50,-1.76) .. (-.35,-1.66)
+    .. controls (-1.20,-1.61) and (-2.52,-1.21) .. (-2.91,-.91)
+    .. controls (-3.20,-.70) and (-3.18,-.23) .. cycle;
+  % The boundary direction arrow and labels are present in the source.
+  \draw[black!75,->] (-1.29,1.20) -- (-.87,1.18);
+  \node at (1.66,-1.09) {$M$};
+  \node[above right] (boundarylabel) at (3.50,1.00) {$\partial M$};
+  \draw[diagram guide,->] (boundarylabel.south west) -- (2.97,.62);
+  \node at (-2.58,-.23) {$\cdots\cdots$};
+  \node at (3.06,-.23) {$\cdots\cdots$};
+  \foreach \row in {0,1} {
+    \foreach \col in {0,1} {
+      \begin{scope}[shift={({-1.64+1.27*\col},{-1.17+.69*\row})}]
+        \filldraw[draw=black!75,fill=diagramaccent!12]
+          (0,.64) -- (.22,.85) -- (1.43,.85) -- (1.21,.64) -- cycle;
+        \filldraw[draw=black!75,fill=diagramaccent!24]
+          (1.21,0) -- (1.43,.21) -- (1.43,.85) -- (1.21,.64) -- cycle;
+        \filldraw[draw=black!75,fill=diagramaccent!18]
+          (0,0) rectangle (1.21,.64);
+      \end{scope}
+    }
+  }
+\end{tikzpicture}

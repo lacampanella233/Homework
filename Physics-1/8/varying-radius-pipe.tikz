@@ -1,0 +1,13 @@
+\begin{tikzpicture}[homework diagram]
+  % The two sections have radii in the source's ratio 2:1.
+  \draw[black!75] (-3.0,.8) -- (-.45,.8) -- (.50,.4) -- (2.8,.4);
+  \draw[black!75] (-3.0,-.8) -- (-.45,-.8) -- (.50,-.4) -- (2.8,-.4);
+  \fill (-1.90,0) circle[radius=1.6pt];
+  \node[right=5pt] at (-1.90,0) {$P$};
+  \fill (1.65,0) circle[radius=1.6pt];
+  \node[left=6pt] at (1.65,0) {$Q$};
+  \draw[diagram vector,line width=1.3pt] (-3.8,0) -- (-2.45,0);
+  \draw[diagram vector,line width=1.3pt] (2.10,0) -- (3.50,0);
+  \node[below=7pt] at (-2.20,-.8) {radius $2R$};
+  \node[below=7pt] at (2.12,-.4) {radius $R$};
+\end{tikzpicture}

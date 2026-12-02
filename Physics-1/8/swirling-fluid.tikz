@@ -1,0 +1,70 @@
+\begin{tikzpicture}[homework diagram,scale=.90]
+  % Qualitative surface only: no solution for r(h) is prescribed.
+  % All circles share the projection (x,y)=(r cos(phi),h+.2r sin(phi)).
+  % Their envelope, rather than their rightmost points, is the silhouette.
+  \pgfmathsetmacro{\funnelangle}{asin(.2*3.3/2.3)}
+
+  % Transparent cylinder; the pale blue exterior of the funnel is liquid.
+  \fill[diagramaccent!7] (-2.55,2.5) -- (-2.55,0)
+    arc[start angle=180,end angle=360,x radius=2.55,y radius=.51]
+    -- (2.55,2.5)
+    arc[start angle=0,end angle=180,x radius=2.55,y radius=.51];
+  \draw[diagram guide,diagram dashed] (-2.55,0)
+    arc[start angle=180,end angle=0,x radius=2.55,y radius=.51];
+  \draw[black!75] (-2.55,2.5) -- (-2.55,0)
+    arc[start angle=180,end angle=360,x radius=2.55,y radius=.51]
+    -- (2.55,2.5);
+  \draw[black!75] (0,2.5) ellipse[x radius=2.55,y radius=.51];
+
+  % The unfilled-looking funnel separates the liquid from the central air.
+  \fill[shadecolor]
+    plot[domain=0:1,samples=61,variable=\t]
+      ({-(.24+1.65*\t^2)*sqrt(1-(.2*3.3*\t/2.3)^2)},
+       {.2+2.3*\t-.04*(.24+1.65*\t^2)*3.3*\t/2.3})
+    arc[start angle={180+\funnelangle},end angle={-\funnelangle},
+        x radius=1.89,y radius=.378]
+    plot[domain=1:0,samples=61,variable=\t]
+      ({(.24+1.65*\t^2)*sqrt(1-(.2*3.3*\t/2.3)^2)},
+       {.2+2.3*\t-.04*(.24+1.65*\t^2)*3.3*\t/2.3})
+    arc[start angle=0,end angle=-180,x radius=.24,y radius=.048]
+    -- cycle;
+
+  % Circular streamlines decrease in radius as their height decreases.
+  \foreach \level in {0,.22,.42,.62,.82,1} {
+    \pgfmathsetmacro{\ringradius}{.24+1.65*\level^2}
+    \pgfmathsetmacro{\ringheight}{.2+2.3*\level}
+    \draw[diagram trajectory] (0,\ringheight)
+      ellipse[x radius=\ringradius,y radius={.2*\ringradius}];
+  }
+  % Increasing azimuth is anticlockwise when viewed from above.
+  \foreach \level in {.42,.62,1} {
+    \pgfmathsetmacro{\ringradius}{.24+1.65*\level^2}
+    \pgfmathsetmacro{\ringheight}{.2+2.3*\level}
+    \draw[diagram vector,>={Stealth[length=1.5mm,width=1.1mm]}]
+      ({\ringradius*cos(225)},{\ringheight+.2*\ringradius*sin(225)})
+      arc[start angle=225,end angle=315,
+          x radius=\ringradius,y radius={.2*\ringradius}];
+  }
+
+  % Symmetric black silhouettes are tangent to the projected circles.
+  \foreach \side in {-1,1} {
+    \draw[black,line width=1.05pt]
+      plot[domain=0:1,samples=61,variable=\t]
+        ({\side*(.24+1.65*\t^2)*sqrt(1-(.2*3.3*\t/2.3)^2)},
+         {.2+2.3*\t-.04*(.24+1.65*\t^2)*3.3*\t/2.3});
+  }
+
+  % Height is measured from the cylinder base; the radius lies in a
+  % horizontal section, from the symmetry axis to the free surface.
+  \draw[diagram guide,diagram dashed] (0,0) -- (0,3.23)
+    node[above] {axis};
+  \pgfmathsetmacro{\sectionheight}{.2+2.3*.62}
+  \pgfmathsetmacro{\sectionradius}{.24+1.65*.62^2}
+  \draw[diagram guide,diagram dashed]
+    (-3.12,0) -- (0,0) (-3.12,\sectionheight) -- (0,\sectionheight);
+  \draw[diagram dimension] (-2.98,0)
+    -- node[left=4pt] {$h$} (-2.98,\sectionheight);
+  \draw[diagram dimension] (0,\sectionheight)
+    -- node[above=2pt,fill=shadecolor,inner sep=1pt] {$r(h)$}
+       (\sectionradius,\sectionheight);
+\end{tikzpicture}

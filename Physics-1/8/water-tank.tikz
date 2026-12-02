@@ -1,0 +1,16 @@
+\begin{tikzpicture}[homework diagram]
+  % The water surface, hole, and floor define H, h, and the range x.
+  \fill[black!5] (-2.0,0) rectangle (0,2.8);
+  \draw[diagram guide] (-2.0,2.8) -- (0,2.8);
+  \draw[black!75,line width=1.5pt] (-2.0,2.98) -- (-2.0,0) -- (0,0)
+    -- (0,1.72) (0,1.88) -- (0,2.98);
+  \draw[diagram trajectory] (0,1.8)
+    .. controls (.75,1.8) and (1.55,1.2) .. (2.35,0);
+  \draw[diagram vector] (.43,1.99) -- (1.23,1.99)
+    node[midway,above=3pt] {$\bo{v}$};
+  \draw[diagram dimension] (-1.45,0) -- node[fill=shadecolor,inner sep=1.5pt] {$H$} (-1.45,2.8);
+  \draw[diagram guide] (-.75,1.8) -- (0,1.8);
+  \draw[diagram dimension] (-.60,1.8) -- node[fill=shadecolor,inner sep=1.5pt] {$h$} (-.60,2.8);
+  \draw[diagram guide] (0,-.13) -- (0,-.66) (2.35,-.13) -- (2.35,-.66);
+  \draw[diagram dimension] (0,-.51) -- node[fill=shadecolor,inner sep=1.5pt] {$x$} (2.35,-.51);
+\end{tikzpicture}
