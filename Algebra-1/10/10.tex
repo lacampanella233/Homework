@@ -5,6 +5,359 @@
 
 \begin{document}
 
+{\heiti 我承诺, 本次作业没有使用大语言模型.}
 
+\paragraph{约定.} 第 8(e) 题和第 9 题选做, 其余必做. 环均为交换含幺环, 环同态保持单位元, 整环满足 $1\neq 0$. 可以使用课堂已证的结论及前面习题的结果. 记 $k$ 为域, $T$ 为不定元.
+
+\section*{习题}
+
+\begin{problem}
+在 $\Q[T]$ 中取 $I=(T^2)$, $J=(T(T-1))$.
+\begin{enumerate}
+  \item[(a)] 求 $I+J$ 与 $I\cap J$ 的首一生成元. 给定 $a,b,c,d\in\Q$, 求同时满足
+  \[
+    F\equiv a+bT\pmod I,\qquad F\equiv c+dT\pmod J
+  \]
+  的 $F\in\Q[T]$ 存在的充要条件.
+  \item[(b)] 取两个余式分别为 $1+2T$ 与 $1+4T$. 求次数小于 $3$ 的解, 并写出全部解.
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} 我们来证明: $I+J = (T)$, $I \cap J = (T^2(T-1))$. 
+
+	事实上, 由于 $(T^2) \subset (T)$, $(T(T-1)) \subset (T)$, 因此 $I+J \subset (T)$; 反之, 由于 $T = T^2 - T(T-1) \in I + J$, 故 $(T) \subset I+J$. 因此 $I+J = (T)$. 
+
+	由于 $(T^2(T-1)) \subset (T^2)$, $(T^2(T-1)) \subset (T(T-1))$, 故 $(T^2(T-1)) \subset I \cap J$; 反之, 对任意的 $F \in I \cap J$, 由 $T^2 \mid F$, $T(T-1) \mid F$ 知 $T^2(T-1) \mid F$, 故 $F \in (T^2(T-1))$, 即 $I \cap J \subset (T^2(T-1))$. 故 $I \cap J = (T^2(T-1))$. 
+
+	所要求的充要条件为 $a = c$. 事实上, 若存在满足上述条件的 $F \in \Q[T]$, 则由 $F \equiv a + bT \mod I$ 知 $F \equiv a \mod (T)$, 由 $F \equiv c + dT \mod J$ 知 $F \equiv c \mod (T)$, 因此 $a=c$; 反之, 若 $a = c$, 则取
+	\[ F = a + bT + (d-b)T^2. \]
+	由于
+	\begin{gather*}
+		F - (a+bT) = (d-b)T^2 \in I,\\
+		F - (c+dT) = (d-b)T(T-1) \in J,
+	\end{gather*}
+	故 $F$ 满足上述条件. 因此所要求的充要条件为 $a = c$.
+
+	\paragraph{(b)} 在 (a) 的构造中取 $a=c=1$, $b=2$, $d=4$, 得到一个次数小于 $3$ 的解
+	\[ F_0 = 1 + 2T + (4-2)T^2 = 1 + 2T + 2T^2. \]
+	由于 $F_0$ 满足两条同余关系, $F$ 也满足这两条同余关系当且仅当 $F-F_0 \in I \cap J$. 由 (a) 知 $I \cap J = (T^2(T-1))$, 故全部解为
+	\[ F = 1 + 2T + 2T^2 + T^2(T-1)H, \qquad H \in \Q[T]. \]
+	若 $H \neq 0$, 则 $T^2(T-1)H$ 的次数至少为 $3$, 因此 $F$ 的次数也至少为 $3$. 故 $F_0$ 是唯一的次数小于 $3$ 的解.
+\end{solution}
+
+
+
+\begin{problem}
+若整环 $D$ 上有函数 $\delta:D\setminus\{0\}\to\Z_{\geq 0}$, 使得对每个 $a\in D$ 和每个 $0\neq b\in D$, 存在 $q,r\in D$ 满足
+\[
+  a=bq+r,\qquad r=0\ \text{ 或 }\ \delta(r)<\delta(b),
+\]
+则称 $D$ 为欧几里得整环(ED). 证明每个欧几里得整环都是主理想整环(PID). 再证明在任一 ED 中反复带余除法必终止, 并说明当 $a,b$ 不全为零时, 怎样由这些除法等式得到 $ua+vb=\gcd(a,b)$(最大公因子取到相伴为止).
+\end{problem}
+
+\begin{proof}
+	若环 $R$ 是 ED, 考虑其内的任意一个理想 $I$, 我们将证明 $I$ 为主理想, 从而证明 $R$ 为 PID. 
+	
+	若 $I = (0_R)$, 则 $I$ 已是主理想. 以下设 $I \neq (0_R)$. 由于 $\{\delta(i): i \in I \setminus \{0_R\}\}$ 是 $\Z_{\ge 0}$ 的非空子集, 因此存在最小元, 设为 $\delta(i_0)$, 其中 $i_0 \in I \setminus \{0_R\}$. 我们来证明 $I = (i_0)$.
+
+	由于 $i_0 \in I$, 有 $(i_0) \subseteq I$. 反之, 假设 $I \neq (i_0)$, 则存在 $x \in I \setminus (i_0)$. 对 $x$ 除以 $i_0$ 作带余除法, 得到 $x = i_0q + r$, 其中 $r = 0_R$ 或 $\delta(r) < \delta(i_0)$. 若 $r = 0_R$, 则 $x = i_0q \in (i_0)$, 与 $x \notin (i_0)$ 矛盾. 因此 $r \neq 0_R$, 且 $r = x-i_0q \in I$. 于是 $\delta(r) < \delta(i_0)$, 与 $\delta(i_0)$ 的最小性矛盾. 故 $I = (i_0)$, 从而 $R$ 为 PID.
+
+	设 $a,b \in R$ 不全为零. 若 $b = 0_R$, 则 $a$ 就是 $a,b$ 的一个最大公因子, 且 $a = 1_Ra + 0_Rb$. 以下设 $b \neq 0_R$, 记 $r_0 = a$, $r_1 = b$. 每当 $r_i \neq 0_R$ 时, 对 $r_{i-1}$ 除以 $r_i$ 作带余除法, 得到
+	\[ r_{i-1} = q_i r_i + r_{i+1}, \]
+	其中 $r_{i+1} = 0_R$ 或 $\delta(r_{i+1}) < \delta(r_i)$. 若这个过程不终止, 则得到无穷严格递减的非负整数列
+	\[ \delta(r_1) > \delta(r_2) > \delta(r_3) > \cdots, \]
+	矛盾. 因此带余除法必在有限步后终止. 设最后一个非零余数为 $r_n$, 则 $r_{n+1} = 0_R$, 且 $r_{n-1} = q_n r_n$.
+
+	我们来证明 $r_n$ 是 $a,b$ 的一个最大公因子. 由于 $r_n \mid r_{n-1}$, 再由各步等式 $r_{i-1} = q_i r_i + r_{i+1}$ 依次向前可知 $r_n$ 整除所有的 $r_i$, 特别地, $r_n \mid a$, $r_n \mid b$. 反之, 若 $c \mid a$, $c \mid b$, 则由 $r_{i+1} = r_{i-1} - q_i r_i$ 依次向后可知 $c$ 整除所有的 $r_i$, 故 $c \mid r_n$. 因此 $r_n$ 是 $a,b$ 的一个最大公因子.
+
+	最后, 与 $\Z$ 中的欧几里得算法一样, 从 $r_n$ 出发, 反复利用 $r_{i+1} = r_{i-1} - q_i r_i$ 回代, 将各个余数写成前两个余数的线性组合, 直到得到
+	\[ r_n = ua + vb, \qquad u,v \in R. \]
+	取 $\gcd(a,b) = r_n$, 即得所求等式. 若取与 $r_n$ 相伴的另一个最大公因子, 则将上式两边乘以相应的单位即可.
+\end{proof}
+
+
+
+\begin{problem}
+设 $D=\Z[i]=\{a+bi:a,b\in\Z\}$. 对 $z=a+bi$ 定义 $N(z)=a^2+b^2$.
+\begin{enumerate}
+  \item[(a)] 证明 $N$ 是 $D$ 的一个欧几里得函数, 并求 $D$ 的所有单位.
+  \item[(b)] 在 $D$ 中对 $13+9i$ 和 $7+3i$ 作欧几里得算法. 写出各步的商与余数, 求出一个最大公因子 $d$. 再求 $u,v\in\Z[i]$, 使 $d=u(13+9i)+v(7+3i)$. 这个等式称为 $d$ 的一个 B\'ezout 表达式.
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} 先来求 $D$ 的所有单位. 由于 $N(a)N(b) = N(ab)$, 因此对于任意的单位 $e$, 均有 $N(e) \mid 1$. 由此不难知道 $D$ 的所有单位为 $\pm 1$, $\pm i$.
+
+	再来证明 $N$ 为 $D$ 的一个欧几里得函数. 对任意的 $z_1,z_2 \in D$, 其中 $z_2 \neq 0$, 将 $z_1/z_2$ 写成 $x+yi$, 其中 $x,y \in \R$. 分别取距 $x,y$ 最近的整数 $m,n$, 则 $\abs{x-m} \le \frac12$, $\abs{y-n} \le \frac12$. 记 $q=m+ni \in D$, $w=(x-m)+(y-n)i$, 则
+	\begin{gather*}
+		\frac{z_1}{z_2} = q+w, \quad
+		\abs{w}^2 = (x-m)^2+(y-n)^2 \le \frac12 < 1.
+	\end{gather*}
+	令 $r=z_1-z_2q=z_2w$, 则 $r \in D$, 且 $z_1=z_2q+r$. 由于
+	\[ N(r) = \abs{r}^2 = \abs{z_2}^2\abs{w}^2 \le \frac12 N(z_2) < N(z_2), \]
+	故上述构造给出了所要求的带余除法, 从而 $N$ 为 $D$ 的一个欧几里得函数.
+
+	\paragraph{(b)} 依次作带余除法, 得到
+	\begin{gather*}
+		13+9i = 2(7+3i)+(-1+3i),\\
+		7+3i = (-2i)(-1+3i)+(1+i),\\
+		-1+3i = (1+2i)(1+i).
+	\end{gather*}
+	各步的商分别为 $2$, $-2i$, $1+2i$, 余数分别为 $-1+3i$, $1+i$, $0$. 由于 $N(7+3i)=58$, $N(-1+3i)=10$, $N(1+i)=2$, 非零余数的范数严格递减. 因此最后一个非零余数 $d=1+i$ 是所求的一个最大公因子.
+
+	将前两步的等式回代, 得到
+	\begin{align*}
+		d &= (7+3i)+2i(-1+3i)\\
+		  &= (7+3i)+2i\bigl((13+9i)-2(7+3i)\bigr)\\
+		  &= 2i(13+9i)+(1-4i)(7+3i).
+	\end{align*}
+	故可取 $u=2i$, $v=1-4i$.
+\end{solution}
+
+
+
+\begin{problem}
+设 $D$ 为整环. 称 $D$ 满足主理想升链条件, 若每个升链 $(d_1)\subseteq(d_2)\subseteq\cdots$ 都从某一项起稳定. 证明下列两个条件等价:
+\begin{enumerate}
+  \item[(a)] $D$ 是 PID.
+  \item[(b)] $D$ 满足主理想升链条件, 且对任意 $a,b\in D$, 由 $a,b$ 生成的理想 $(a,b)=\{ra+sb\mid r,s\in D\}$ 都是主理想.
+\end{enumerate}
+再证明每个唯一分解整环(UFD)都满足主理想升链条件.
+\end{problem}
+
+\begin{proof}
+	先来证明 (a) 和 (b) 等价.
+
+	``$\implies$'': 由 PID 的定义, 第二个条件显然满足. 
+	考虑任意一个升链 $(d_1) \subseteq (d_2) \subseteq \cdots$, 记
+	\[ I = \bigcup_{i=1}^{\infty}(d_i). \]
+	不难知道 $I$ 是 $D$ 的一个理想: 显然 $0 \in I$; 对任意的 $x,y \in I$, 存在 $m,n$ 使 $x \in (d_m)$, $y \in (d_n)$. 取 $k=\max\{m,n\}$, 则 $x,y \in (d_k)$, 因此 $x-y \in (d_k) \subseteq I$. 再对任意的 $r \in D$, 有 $rx \in (d_m) \subseteq I$. 故 $I$ 为理想.
+
+	由于 $D$ 是 PID, 存在 $d \in D$ 使 $I=(d)$. 又因为 $d \in I$, 存在 $N$ 使 $d \in (d_N)$, 因此 $(d) \subseteq (d_N)$. 对任意的 $i \ge N$, 均有
+	\[ (d) \subseteq (d_N) \subseteq (d_i) \subseteq I=(d), \]
+	故 $(d_i)=(d)$ 对所有的 $i \ge N$ 成立. 因此该升链从第 $N$ 项起稳定, 即 $D$ 满足主理想升链条件. 综上, (a) 推出 (b).
+
+	``$\impliedby$'': 采用反证法: 如果 $I$ 不是主理想, 我们来构造一个无限长的主理想严格升链. 任选 $a_1 \in I$, 有 $I \neq (a_1)$ 知存在 $a_2 \in I \setminus (a_1)$. 则根据条件, $(a_1, a_2)$ 也为主理想, 且和 $I$ 和 $(a_1)$ 均不相等, 因此存在 $a_3 \in I \setminus (a_1, a_2)$. 反复操作可以取出一列 $a_1, a_2, a_3, \dots$, 且根据条件, 对于任意的 $n$, $(a_1, a_2, \dots, a_n)$ 均为主理想, 且
+	\[ (a_1) \subsetneqq (a_1, a_2) \subsetneqq (a_1, a_2, a_3) \subsetneqq \dots \subset I.  \]
+	这是一条主理想严格升链, 与主理想升链条件矛盾.
+
+	接下来证明每一个 UFD 都满足主理想升链条件. 对于非零元素 $a$, 其可唯一分解为 $a = up_1p_2 \dots p_k$, 其中 $u$ 为单位, $p_i$ 均为不可约元. 记 $\Omega(a) = k$, 为其唯一分解表示中不可约元因子的个数. 对于一条主理想升链 $(d_1) \subseteq (d_2) \subseteq (d_3) \subseteq \dots$, 若所有理想均为零理想, 则该链已稳定. 否则从第一个非零理想起考虑, 重新编号后可设所有 $d_n$ 均非零. 由 $d_{n+1} \mid d_n$ 知 $\Omega(d_n) \ge \Omega(d_{n+1})$, 且 $\Omega(d_n) = \Omega(d_{n+1})$ 当且仅当 $d_n$ 与 $d_{n+1}$ 相伴, 即 $(d_n)=(d_{n+1})$. 则 $\Omega(d_1) \ge \Omega(d_2) \ge \Omega(d_3) \ge \dots$ 为非严格递减的自然数序列, 因此 $\Omega(d_n)$ 最终常值, 从而 $(d_n)$ 最终常值, 即该升链最终稳定.
+\end{proof}
+
+
+
+\begin{problem}
+在 $k[T]$ 中, 令 $A=k[T^2,T^3]$ 为包含 $k,T^2,T^3$ 的最小子环.
+\begin{enumerate}
+  \item[(a)] 证明 $A$ 恰由一次项系数为零的多项式组成. 证明包含映射 $A\hookrightarrow k(T)$ 诱导域同构 $\operatorname{Frac}(A)\cong k(T)$, 其中 $k(T)=\operatorname{Frac}(k[T])$.
+  \item[(b)] 求 $A^\times$, 判断 $T^2$ 和 $T^3$ 在 $A$ 中是否不可约, 并据此判断 $A$ 是否为 UFD.
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} 显然 $A$ 中的所有多项式的一次项系数均为 $0$; 对于任意的 $n \ge 2$, $n$ 一定可以被写为 $n = 2k$ ($k \ge 1$) 或 $n = 2k + 3$ ($k \ge 0$), 因此 $T^n \in A$, 故所有一次项系数为 $0$ 的多项式均在 $A$ 中. 因此 $A$ 恰好由这些多项式组成.
+
+	由于 $A$ 是整环 $k[T]$ 的子环, 因此 $A$ 也是整环. 包含映射 $A \hookrightarrow k(T)$ 诱导映射
+	\[ \varphi: \operatorname{Frac}(A) \to k(T), \qquad \frac{f}{g} \mapsto \frac{f}{g}, \quad f,g \in A,\ g \neq 0. \]
+	若 $f/g=f'/g'$ 在 $\operatorname{Frac}(A)$ 中成立, 则 $fg'=f'g$, 因此它们在 $k(T)$ 中也相等, 故 $\varphi$ 是良定义的. 分式的运算法则说明 $\varphi$ 是保幺环同态. 又因为 $\varphi(f/g)=0$ 当且仅当 $f=0$, 故 $\varphi$ 为单射.
+
+	再来证明 $\varphi$ 为满射. 其像是 $k(T)$ 的一个子域, 包含 $k$, 且由于 $T^2,T^3 \in A$, 有
+	\[ T = \varphi\left(\frac{T^3}{T^2}\right) \in \im\varphi. \]
+	因此 $\im\varphi$ 包含 $k[T]$, 进而包含任意的分式 $f/g$, 其中 $f,g \in k[T]$, $g \neq 0$. 故 $\im\varphi=k(T)$, 从而 $\varphi$ 为域同构.
+
+	\paragraph{(b)} 若 $f \in A^\times$, 则存在 $g \in A$ 使 $fg=1$. 由 $\deg f+\deg g=0$ 知 $f$ 为非零常数. 反之, 每个非零常数的逆仍在 $k \subseteq A$ 中, 故
+	\[ A^\times = k^\times = k \setminus \{0\}. \]
+	由 (a) 知 $A$ 中不存在次数为 $1$ 的多项式, 因此每个非零非单位的次数均至少为 $2$. 若 $T^2$ 或 $T^3$ 可以写成两个非单位的乘积, 则其次数至少为 $2+2=4$, 矛盾. 又因为 $T^2,T^3$ 均为非零非单位, 故它们在 $A$ 中均不可约.
+
+	但是
+	\[ T^6 = (T^2)^3 = (T^3)^2 \]
+	给出了 $T^6$ 的两个不可约分解. 由于 $A$ 的单位均为非零常数, 相伴元素的次数相等, 因此 $T^2$ 与 $T^3$ 不相伴. 上述两个分解不能通过调整因子的顺序及乘以单位互相得到, 与唯一分解性矛盾. 故 $A$ 不是 UFD.
+\end{solution}
+
+
+
+\begin{problem}
+取 $B=\Z[1/6]=\{m/6^r:m\in\Z,\ r\in\Z_{\geq 0}\}\subseteq\Q$.
+\begin{enumerate}
+  \item[(a)] 写出 $B$ 的所有单位. 证明每个非零理想 $J\subseteq B$ 都唯一写成 $J=nB$, 其中 $n$ 是与 $6$ 互素的正整数.
+  \item[(b)] 求 $B$ 中的理想 $(14/9,35/12)$ 对应的 $n$, 并确定其商环的同构类型.
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} 由于 $1/2=3/6$, $1/3=2/6$ 均在 $B$ 中, 因此 $\pm 2^\alpha 3^\beta$ 对任意的 $\alpha,\beta \in \Z$ 均为 $B$ 的单位. 反之, 若 $m/6^r$ 为单位, 则存在 $m'/6^s \in B$ 使 $mm'=6^{r+s}$. 由整数的唯一分解知 $m$ 的素因子只能为 $2$ 或 $3$, 故
+	\[ B^\times = \{\pm 2^\alpha 3^\beta: \alpha,\beta \in \Z\}. \]
+
+	对于一个非零的理想 $J \subseteq B$, 任取其中的一个非零元素 $a=m/6^r$. 将 $m$ 写为 $m=\varepsilon 2^u3^v m_0$, 其中 $\varepsilon \in \{\pm1\}$, $u,v \ge 0$, $m_0$ 为与 $6$ 互素的正整数. 由于 $a$ 与 $m_0$ 相伴, 有 $m_0 \in J$. 因此集合
+	\[ S=\{n \in J \cap \Z_{>0}: \gcd(n,6)=1\} \]
+	非空. 取 $n$ 为 $S$ 的最小元, 我们来证明 $J=nB$.
+
+	由于 $n \in J$, 有 $nB \subseteq J$. 反之, 对任意的 $a=m/6^r \in J$, 有 $m=6^ra \in J$. 在 $\Z$ 中作带余除法, 得到 $m=nq+s$, 其中 $0 \le s<n$. 则 $s=m-nq \in J$. 若 $s>0$, 将 $s$ 写为 $s=2^u3^v s_0$, 其中 $s_0$ 为与 $6$ 互素的正整数. 由于 $2^u3^v$ 为 $B$ 的单位, 有 $s_0 \in J$, 故 $s_0 \in S$. 但是 $s_0 \le s<n$, 与 $n$ 的最小性矛盾. 因此 $s=0$, 即 $n \mid m$, 从而 $a=n(q/6^r) \in nB$. 故 $J=nB$.
+
+	最后来证明唯一性. 若 $J=nB=n'B$, 其中 $n,n'$ 均为与 $6$ 互素的正整数, 则 $n,n'$ 相伴, 因此 $n/n'=\pm2^\alpha3^\beta$. 由于 $n,n'$ 均不含素因子 $2,3$, 比较两边的素因子指数知 $\alpha=\beta=0$. 再由 $n,n'>0$ 知 $n/n'=1$, 故 $n=n'$.
+
+	\paragraph{(b)} 由于 $14/9=7\cdot(2/9)$, 且 $2/9$ 是 $B$ 的单位, 有 $(14/9)=7B$. 又因为 $35/12=7\cdot(5/12)\in 7B$, 故 $J=(14/9,35/12)=7B$, 因此 $n=7$.
+
+	由于 $[6]$ 在 $\Z/7\Z$ 中可逆, 按模 $7$ 约化给出满环同态
+	\[ \varphi:B\to\Z/7\Z, \qquad m/6^r\mapsto [m][6]^{-r}. \]
+	由 $\varphi(m/6^r)=0$ 当且仅当 $7\mid m$, 知 $\ker\varphi=7B=J$. 故
+	\[ B/J\cong\Z/7\Z=\F_7. \]
+\end{solution}
+
+
+
+\begin{problem}
+设 $a(X),b(X)\in k[X]$, $a(X)\neq 0$. 证明 $a(X)Y+b(X)$ 在 $k[X,Y]$ 中不可约, 当且仅当 $a,b$ 在 $k[X]$ 中互素. 这里互素是指没有正次数的多项式同时整除 $a$ 和 $b$. 将最大公因子的首项系数归一为 $1$ 后, 这个条件就写成 $\gcd(a,b)=1$. 对
+\[
+  P(X,Y)=(X^2-1)Y+X+2,
+\]
+分别判断它在 $\Q[X,Y]$ 与 $\F_3[X,Y]$ 中是否不可约. 可约时, 写出完整的不可约分解.
+\end{problem}
+
+\begin{solution}
+	将 $k[X,Y]$ 视为 $k[X][Y]$, 则 $a(X)Y + b(X)$ 是其中的一次多项式.
+
+	``$\implies$'': 若 $a, b$ 在 $k[X]$ 中不互素, 则存在 $d, \tilde{a}, \tilde{b} \in k[X]$, 其中 $\deg d>0$, 使得 $a = d\tilde{a}, b = d\tilde{b}$. 则
+	\[ a(X)Y + b(X) = d(X) (\tilde{a}(X) Y + \tilde{b}(X)), \]
+	与 $a(X)Y + b(X)$ 不可约矛盾.
+
+	``$\impliedby$'': 由于 $a(X)Y + b(X)$ 是 $k[X][Y]$ 中的一次多项式, 因此只能分解为一个关于 $Y$ 一次的多项式 $\tilde{a}(X)Y + \tilde{b}(X)$ 和一个关于 $Y$ 零次的多项式 $d(X)$ 的乘积. 对比 $Y$ 的系数得出 $a = d\tilde{a}$, $b = d\tilde{b}$, 结合 $a, b$ 互素, 知 $d$ 只能是常数. 由此知 $a(X)Y + b(X)$ 是既约的.
+
+	在 $\Q[X]$ 中, 由于
+	\[ X^2-1=(X-2)(X+2)+3, \]
+	有 $\gcd(X^2-1,X+2)=1$, 因此由上述结论知 $P(X,Y)$ 在 $\Q[X,Y]$ 中既约.
+
+	在 $\F_3[X]$ 中, 有 $X+2=X-1$, 因此
+	\[ P(X,Y)=(X-1)\bigl((X+1)Y+1\bigr). \]
+	两个因子均为非单位, 故 $P(X,Y)$ 在 $\F_3[X,Y]$ 中不是既约的. 其中 $X-1$ 为一次多项式, 因此既约. 又因为 $\gcd(X+1,1)=1$, 由上述结论知 $(X+1)Y+1$ 也既约. 故上式即为完整的不可约分解.
+\end{solution}
+
+
+
+\begin{problem}
+设 $R$ 是交换含幺环(允许零环), $S\subseteq R$ 含 $1$ 且对乘法封闭. 在 $R\times S$ 上规定
+\[
+  (a,s)\sim(b,t)\quad\Longleftrightarrow\quad
+  \text{存在 }u\in S\text{ 使 }u(at-bs)=0.
+\]
+\begin{enumerate}
+  \item[(a)] 验证自反性, 对称性和传递性. 记商集为 $S^{-1}R$, 等价类 $[(a,s)]$ 为 $a/s$. 若 $R$ 是整环且 $0\notin S$, 说明此关系如何简化.
+  \item[(b)] 在等价类上定义
+  \[
+    \frac{a}{s}+\frac{b}{t}=\frac{at+bs}{st},\qquad
+    \frac{a}{s}\cdot\frac{b}{t}=\frac{ab}{st}.
+  \]
+  证明加, 乘与代表元的选取无关. 写出零元, 幺元与加法逆元, 验证环公理. 所得交换含幺环称为 $R$ 在 $S$ 处的局部化.
+  \item[(c)] 证明 $j:R\to S^{-1}R$, $a\mapsto a/1$ 是环同态. 求每个 $j(s)$($s\in S$)的乘法逆元, 并证明 $a\in\ker j$ 当且仅当存在 $u\in S$ 使 $ua=0$.
+  \item[(d)] 证明 $(S^{-1}R,j)$ 满足下述泛性质: 对任意交换含幺环 $B$ 和任意满足 $f(S)\subseteq B^\times$ 的保幺环同态 $f:R\to B$, 存在唯一的保幺环同态 $\widetilde{f}:S^{-1}R\to B$ 使得 $\widetilde{f}\circ j=f$.
+
+  验证公式 $\widetilde{f}(a/s)=f(a)f(s)^{-1}$ 与代表元的选取无关, 给出满足 $\widetilde{f}\circ j=f$ 的保幺环同态. 再证明每个满足 $g\circ j=f$ 的保幺环同态 $g:S^{-1}R\to B$ 都等于 $\widetilde{f}$.
+  \item[(e)] ({\heiti 选做}) 举例说明 $j:R\to S^{-1}R$ 可以不是单射, 并在例中给出 $\ker j$ 的一个非零元.
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} 对任意的 $(a,s) \in R\times S$, 取 $u=1 \in S$, 则 $u(as-as)=0$, 故 $(a,s)\sim(a,s)$, 即自反性成立.
+
+	若 $(a,s)\sim(b,t)$, 则存在 $u \in S$ 使 $u(at-bs)=0$. 于是 $u(bs-at)=-u(at-bs)=0$, 故 $(b,t)\sim(a,s)$, 即对称性成立.
+
+	若 $(a,s)\sim(b,t)$, $(b,t)\sim(c,r)$, 则存在 $u,v \in S$ 使
+	\[ u(at-bs)=0, \qquad v(br-ct)=0. \]
+	由于 $S$ 对乘法封闭, 有 $uvt \in S$. 又因为
+	\[ uvt(ar-cs)=uv\bigl(r(at-bs)+s(br-ct)\bigr)=0, \]
+	故 $(a,s)\sim(c,r)$, 即传递性成立. 因此 $\sim$ 是等价关系.
+
+	若 $R$ 为整环, 且 $0 \notin S$, 则关系可以简化为
+	\[ (a,s) \sim (b,t) \quad \Longleftrightarrow \quad  at-bs = 0. \]
+
+	\paragraph{(b)} 先来证明加、乘与代表元的选取无关. 若 $a/s=a'/s'$, $b/t=b'/t'$, 则存在 $u,v\in S$ 使
+	\[ u(as'-a's)=0, \qquad v(bt'-b't)=0. \]
+	由于
+	\begin{align*}
+		(at+bs)s't'-(a't'+b's')st
+		&=tt'(as'-a's)+ss'(bt'-b't),\\
+		ab s't'-a'b'st
+		&=bt'(as'-a's)+a's(bt'-b't),
+	\end{align*}
+	上述两个差乘以 $uv\in S$ 后均为零. 故
+	\[ \frac{at+bs}{st}=\frac{a't'+b's'}{s't'}, \qquad \frac{ab}{st}=\frac{a'b'}{s't'}, \]
+	因此加法和乘法均为良定义的.
+
+	零元为 $0/1$, 幺元为 $1/1$, $a/s$ 的加法逆元为 $(-a)/s$. 事实上,
+	\begin{gather*}
+		\frac as+\frac01=\frac as, \qquad \frac as\cdot\frac11=\frac as,\\
+		\frac as+\frac{-a}s=\frac0{s^2}=\frac01.
+	\end{gather*}
+	由 $R$ 的加法和乘法交换律, 直接得到
+	\[ \frac as+\frac bt=\frac bt+\frac as, \qquad \frac as\cdot\frac bt=\frac bt\cdot\frac as. \]
+	对于任意的 $a/s,b/t,c/r\in S^{-1}R$, 有
+	\begin{gather*}
+		\left(\frac as+\frac bt\right)+\frac cr
+		=\frac{atr+bsr+cst}{str}
+		=\frac as+\left(\frac bt+\frac cr\right),\\
+		\left(\frac as\cdot\frac bt\right)\cdot\frac cr
+		=\frac{abc}{str}
+		=\frac as\cdot\left(\frac bt\cdot\frac cr\right),
+	\end{gather*}
+	故加法和乘法均满足结合律. 最后, 由等价关系的定义知 $sx/(sd)=x/d$ 对任意的 $x\in R$, $s,d\in S$ 成立, 因此
+	\begin{align*}
+		\frac as\cdot\frac bt+\frac as\cdot\frac cr
+		&=\frac{ab sr+ac st}{s^2tr}\\
+		&=\frac{a(br+ct)}{str}
+		=\frac as\cdot\left(\frac bt+\frac cr\right).
+	\end{align*}
+	故分配律成立, 另一侧的分配律由乘法交换律得到. 综上, 上述运算使 $S^{-1}R$ 成为交换含幺环.
+
+	\paragraph{(c)} 根据 $a/1 + b/1 = (a+b)/1$, $(a/1) \cdot (b/1) = ab/1$, 以及 $j(1)=1/1=1$, 不难知道 $j$ 为保幺环同态. 对 $s \in S$, $1/s \in S^{-1}R$, 并且 $j(s) \cdot (1/s) = (s/1) \cdot (1/s) = 1$, 因此 $1/s$ 即为 $j(s)$ 的乘法逆元.
+
+	对于任意的 $a \in R$, 由核的定义和等价关系的定义知
+	\begin{align*}
+		a \in \ker j
+		&\Longleftrightarrow \frac a1=\frac01\\
+		&\Longleftrightarrow (a,1)\sim(0,1)\\
+		&\Longleftrightarrow \text{存在 }u\in S\text{ 使 }u(a\cdot1-0\cdot1)=0\\
+		&\Longleftrightarrow \text{存在 }u\in S\text{ 使 }ua=0.
+	\end{align*}
+
+	\paragraph{(d)} 构造 $\tilde{f}$ 如下: 
+	\[ \tilde{f}: S^{-1}R \to B, \quad 
+	a/s \mapsto f(a)f(s)^{-1}. \]
+	(由 $f(s) \in B^\times$ 知 $f(s)^{-1}$ 有定义. ) 
+
+	先来验证良定义. 若 $a/s=b/t$, 则存在 $u\in S$ 使 $u(at-bs)=0$. 对此等式作用 $f$, 得到
+	\[ f(u)\bigl(f(a)f(t)-f(b)f(s)\bigr)=0. \]
+	由于 $f(u)$ 为单位, 有 $f(a)f(t)=f(b)f(s)$. 再乘以 $f(s)^{-1}f(t)^{-1}$, 得到 $f(a)f(s)^{-1}=f(b)f(t)^{-1}$, 因此 $\tilde{f}$ 与代表元的选取无关.
+
+	再来验证 $\tilde{f}$ 满足要求. 对任意的 $a/s,b/t\in S^{-1}R$, 有
+	\begin{align*}
+		\tilde{f}\left(\frac as+\frac bt\right)
+		&=f(at+bs)f(st)^{-1}\\
+		&=\bigl(f(a)f(t)+f(b)f(s)\bigr)f(s)^{-1}f(t)^{-1}\\
+		&=\tilde{f}(a/s)+\tilde{f}(b/t),\\
+		\tilde{f}\left(\frac as\cdot\frac bt\right)
+		&=f(ab)f(st)^{-1}\\
+		&=f(a)f(b)f(s)^{-1}f(t)^{-1}\\
+		&=\tilde{f}(a/s)\tilde{f}(b/t).
+	\end{align*}
+	又因为 $\tilde{f}(1/1)=f(1)f(1)^{-1}=1$, 故 $\tilde{f}$ 是保幺环同态. 对任意的 $a\in R$, 有 $\tilde{f}(j(a))=\tilde{f}(a/1)=f(a)$, 因此 $\tilde{f}\circ j=f$.
+
+	最后来验证唯一性. 若保幺环同态 $g:S^{-1}R\to B$ 满足 $g\circ j=f$, 则由 $a/s=j(a)j(s)^{-1}$ 以及保幺环同态保持单位的逆, 得到
+	\[ g(a/s)=g(j(a))g(j(s))^{-1}=f(a)f(s)^{-1}=\tilde{f}(a/s). \]
+	故 $g=\tilde{f}$, 唯一性成立.
+\end{solution}
+
+
+
+\begin{problem}
+({\heiti 选做}) 回到第 $5$ 题的 $A=k[T^2,T^3]$. 在分式域 $k(T)$ 中, $T$ 虽然不属于 $A$, 却是首一多项式 $Y^2-T^2\in A[Y]$ 的根. 还有哪些分式也满足这样的首一方程?
+
+一般地, 设 $D$ 是整环, $K$ 是它的分式域. 若 $z\in K$ 是某个正次数首一多项式 $f(Y)\in D[Y]$ 的根, 就称 $z$ 在 $D$ 上整. 所有这样的 $z$ 组成的集合称为 $D$ 在 $K$ 中的整闭包.
+\begin{enumerate}
+  \item[(a)] 设 $D$ 是 UFD. 证明 $D$ 在其分式域中的整闭包恰为 $D$.
+  \item[(b)] 对任意 $h(T)\in k[T]$, 构造一个以 $h(T)$ 为根的首一二次多项式 $F(Y)\in A[Y]$. 据此确定 $A$ 在 $k(T)$ 中的整闭包, 并证明你的结论.
+\end{enumerate}
+延伸阅读见 \textit{The Stacks Project} 中关于整元素(Tag \texttt{00GI})和整闭包(Tag \texttt{00GP})的定义.
+\end{problem}
 
 \end{document}
