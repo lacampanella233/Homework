@@ -1,5 +1,7 @@
 // AI-assisted offline example; no client dependency or network access.
-const courseId = process.argv[2];
+// Match the real reader's path + course ID contract; never read the session.
+if (process.argv.length !== 4) process.exit(2);
+const courseId = process.argv[3];
 console.error(`Reading mock homework for ${courseId}`);
 process.stdout.write(JSON.stringify([
   {

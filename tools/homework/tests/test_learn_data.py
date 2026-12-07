@@ -7,7 +7,7 @@ from pathlib import Path
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
-from learn_data import normalize_homeworks
+from learn_data import normalize_homeworks, validate_course_list
 
 
 class NormalizeHomeworksTests(unittest.TestCase):
@@ -60,3 +60,97 @@ class NormalizeHomeworksTests(unittest.TestCase):
             normalize_homeworks("course_1", homeworks)
 
         self.assertEqual(homeworks, original)
+
+
+class ValidateCourseListTests(unittest.TestCase):
+    def setUp(self):
+        self.data = {
+            "semester_id": "semester_demo",
+            "courses": [{"course_id": "course_a", "english_name": "Algebra I"}],
+        }
+
+    def test_valid_input_preserves_order_names_and_extra_fields(self):
+        self.data["note"] = {"source": "fake"}
+        self.data["courses"].extend([
+            {"course_id": "course_b", "english_name": "Algebra I", "extra": [1]},
+            {"course_id": "course_c", "english_name": ""},
+        ])
+        original = deepcopy(self.data)
+
+        self.assertIsNone(validate_course_list(self.data))
+
+        self.assertEqual(self.data, original)
+
+    def test_empty_courses_is_valid_and_keeps_semester(self):
+        data = {"semester_id": "semester_demo", "courses": []}
+        original = deepcopy(data)
+
+        self.assertIsNone(validate_course_list(data))
+        self.assertEqual(data, original)
+
+    def test_non_dictionary_response_is_rejected(self):
+        for data in (None, [], "semester_demo", 12, True):
+            with self.subTest(data=data):
+                with self.assertRaisesRegex(ValueError, "dictionary"):
+                    validate_course_list(data)
+
+    def test_missing_or_invalid_top_level_fields_are_rejected(self):
+        cases = [({}, "semester_id"), ({"semester_id": "semester_demo"}, "courses")]
+        for value in (None, 12, True, []):
+            cases.append((dict(self.data, semester_id=value), "semester_id"))
+        for value in (None, {}, "courses", (), True):
+            cases.append((dict(self.data, courses=value), "courses"))
+        for data, field in cases:
+            with self.subTest(data=data):
+                original = deepcopy(data)
+                with self.assertRaisesRegex(ValueError, field):
+                    validate_course_list(data)
+                self.assertEqual(data, original)
+
+    def test_non_dictionary_course_identifies_its_position(self):
+        for course in (None, [], "course_b", 12, True):
+            with self.subTest(course=course):
+                data = deepcopy(self.data)
+                data["courses"].append(course)
+                original = deepcopy(data)
+                with self.assertRaisesRegex(ValueError, "index 1"):
+                    validate_course_list(data)
+                self.assertEqual(data, original)
+
+    def test_missing_or_invalid_course_fields_identify_position_and_field(self):
+        cases = [({}, "course_id"), ({"course_id": "course_b"}, "english_name")]
+        for field in ("course_id", "english_name"):
+            for value in (None, 12, True, [], {}):
+                course = {"course_id": "course_b", "english_name": "Physics I", field: value}
+                cases.append((course, field))
+        for course, field in cases:
+            with self.subTest(course=course):
+                data = deepcopy(self.data)
+                data["courses"].append(course)
+                original = deepcopy(data)
+                with self.assertRaisesRegex(ValueError, f"index 1.*{field}"):
+                    validate_course_list(data)
+                self.assertEqual(data, original)
+
+    def test_empty_or_whitespace_ids_are_rejected(self):
+        for field in ("semester_id", "course_id"):
+            for value in ("", " ", "\t\n"):
+                with self.subTest(field=field, value=value):
+                    data = deepcopy(self.data)
+                    if field == "semester_id":
+                        data[field] = value
+                    else:
+                        data["courses"][0][field] = value
+                    original = deepcopy(data)
+                    with self.assertRaisesRegex(ValueError, field):
+                        validate_course_list(data)
+                    self.assertEqual(data, original)
+
+    def test_repeated_id_is_rejected_even_when_names_differ(self):
+        self.data["courses"].append({"course_id": "course_a", "english_name": "Other name"})
+        original = deepcopy(self.data)
+
+        with self.assertRaisesRegex(ValueError, "course_id.*index 1"):
+            validate_course_list(self.data)
+
+        self.assertEqual(self.data, original)

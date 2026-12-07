@@ -14,7 +14,11 @@ ACTIONS = {
     'Finish': 'finish', 'Open': 'open',
     'CompareAssignments': 'compare_assignments',
     'BindAssignment': 'bind_assignment',
-    'ImportSession': 'import_session'
+    'ImportSession': 'import_session',
+    'ReadCourses': 'read_courses',
+    'ReadHomeworks': 'read_homeworks',
+    'Login': 'login',
+    'ForgetLogin': 'forget_login',
 }
 
 
@@ -46,10 +50,15 @@ def main():
     parser.add_argument('--course-id')
     parser.add_argument('--assignment-id')
     parser.add_argument('--session-file', type=Path)
-    parser.add_argument("--overwrite", action="store_true")
+    parser.add_argument('--overwrite', action='store_true')
+    parser.add_argument('--output', type=Path)
     args = parser.parse_args()
-    if args.action in ('Compile', 'Open', 'Status', 'CompareAssignments') and args.apply:
+    if args.action in ('Compile', 'Open', 'Status', 'CompareAssignments', 'ReadCourses', 'ReadHomeworks') and args.apply:
         parser.error(f'{args.action} does not accept --apply')
+    if args.action not in ('ReadHomeworks') and args.output:
+        parser.error(f'{args.action} does not accept --output')
+    if args.action == 'ReadHomeworks' and not args.output and (args.apply or args.overwrite):
+        parser.error('ReadHomeworks does not accept --apply or --overwrite when --output is missing')
     try:
         repo = Repository(args.repo_path)
         action = importlib.import_module('actions.' + ACTIONS[args.action])

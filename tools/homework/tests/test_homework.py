@@ -77,11 +77,230 @@ class HomeworkTests(unittest.TestCase):
         self.assertIn('next: 4', result.stdout)
         self.assertEqual(git(self.root, 'status', '--porcelain'), '')
 
+    def test_read_courses_help_lists_the_action(self):
+        result = self.ok('--help')
+        self.assertIn('ReadCourses', result.stdout)
+        self.assertIn('--session-file', result.stdout)
+
+    def test_read_courses_rejects_apply_before_reading(self):
+        result = self.cli('ReadCourses', '--session-file', str(self.base / 'unused.json'), '--apply')
+        self.assertEqual(result.returncode, 2)
+        self.assertIn('ReadCourses does not accept --apply', result.stderr)
+        self.assertEqual(result.stdout, '')
+
+    def test_read_courses_cli_missing_or_unsuitable_session_fails_read_only(self):
+        directory = self.base / 'session-directory'
+        directory.mkdir()
+        refs = git(self.root, 'show-ref')
+        for options in (
+            ['--session-file', str(self.root / 'session.json')],
+            ['--session-file', str(directory)],
+            ['--session-file', str(self.base / 'missing-session.json')],
+        ):
+            with self.subTest(options=options):
+                # Missing sessions fail before the Node client can make any request.
+                result = self.cli('ReadCourses', *options)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn('ERROR:', result.stderr)
+                self.assertNotIn('Traceback', result.stderr)
+                self.assertEqual(result.stdout, '')
+        self.assertEqual(list(directory.iterdir()), [])
+        self.assertEqual(git(self.root, 'show-ref'), refs)
+        self.assertEqual(git(self.root, 'status', '--porcelain'), '')
+
+    def test_read_courses_dispatcher_displays_fake_data_and_preserves_dirty_repo(self):
+        session = self.write_json('会话 cache.json', {
+            'cookie_header': 'fake-private-cookie', 'csrf_token': 'fake-private-token',
+        })
+        user_file = self.root / 'user-notes.txt'
+        user_file.write_bytes(b'keep user notes')
+        original = session.read_bytes()
+        refs, status = git(self.root, 'show-ref'), git(self.root, 'status', '--porcelain')
+        data = {'semester_id': 'semester_demo', 'courses': [
+            {'course_id': 'course_a', 'english_name': 'Algebra I'},
+            {'course_id': 'course_b', 'english_name': ''},
+        ]}
+        argv = [str(ENTRY), 'ReadCourses', '--session-file', str(session), '--repo-path', str(self.root)]
+        output, errors = io.StringIO(), io.StringIO()
+        with patch.object(sys, 'argv', argv), patch(
+            'actions.read_courses.read_node_courses', return_value=data
+        ) as reader, contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
+            result = homework_main()
+
+        self.assertEqual(result, 0)
+        reader.assert_called_once_with(session, SCRIPTS.parent / 'node' / 'read-courses.mjs')
+        for value in ('semester_demo', 'course_a', 'course_b', 'Algebra I', '2 in total'):
+            self.assertIn(value, output.getvalue())
+        self.assertEqual(errors.getvalue(), '')
+        self.assertNotIn('fake-private', output.getvalue())
+        self.assertEqual(session.read_bytes(), original)
+        self.assertEqual(user_file.read_bytes(), b'keep user notes')
+        self.assertEqual(git(self.root, 'show-ref'), refs)
+        self.assertEqual(git(self.root, 'status', '--porcelain'), status)
+
+    def test_read_courses_dispatcher_failure_and_interrupt_have_no_partial_output(self):
+        session = self.write_json('fake-session.json', {})
+        argv = [str(ENTRY), 'ReadCourses', '--session-file', str(session), '--repo-path', str(self.root)]
+        for error, code in ((HomeworkError('Reader failed'), 1), (ValueError('Invalid course data'), 1),
+                            (KeyboardInterrupt(), 130)):
+            with self.subTest(error=type(error).__name__):
+                output, errors = io.StringIO(), io.StringIO()
+                with patch.object(sys, 'argv', argv), patch(
+                    'actions.read_courses.read_node_courses', side_effect=error
+                ), contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
+                    result = homework_main()
+                self.assertEqual(result, code)
+                self.assertEqual(output.getvalue(), '')
+                self.assertIn('ERROR:' if code == 1 else 'Interrupted', errors.getvalue())
+        self.assertEqual(session.read_text(encoding='utf-8'), '{}')
+        self.assertEqual(git(self.root, 'status', '--porcelain'), '')
+
+    def test_read_homeworks_help_lists_action_and_options(self):
+        result = self.ok('--help')
+        for value in ('ReadHomeworks', '--session-file', '--course-id'):
+            self.assertIn(value, result.stdout)
+        self.assertEqual(result.stderr, '')
+
+    def test_read_homeworks_rejects_apply_before_reading(self):
+        result = self.cli('ReadHomeworks', '--session-file', str(self.base / 'unused.json'),
+                          '--course-id', 'course_a', '--apply')
+        self.assertEqual(result.returncode, 2)
+        self.assertIn('ReadHomeworks does not accept --apply', result.stderr)
+        self.assertEqual(result.stdout, '')
+        self.assertEqual(git(self.root, 'status', '--porcelain'), '')
+
+    def test_read_homeworks_cli_missing_arguments_and_unsafe_paths_fail_read_only(self):
+        directory = self.base / 'session-directory'
+        directory.mkdir()
+        link = self.base / 'session-link'
+        link.symlink_to(self.base / 'missing-session.json')
+        session_options = ['--session-file', str(self.base / 'unused.json')]
+        refs = git(self.root, 'show-ref')
+        cases = [
+            ([], 'course-id'),
+            (session_options, 'course-id'),
+            ([*session_options, '--course-id', ' \t'], 'course-id'),
+        ]
+        for target in (self.root / 'session.json', directory, link, self.base / 'missing-session.json'):
+            cases.append((['--session-file', str(target), '--course-id', 'course_a'], 'ERROR:'))
+        for options, message in cases:
+            with self.subTest(options=options):
+                # Missing files fail while loading, before any authenticated request.
+                result = self.cli('ReadHomeworks', *options)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(message, result.stderr)
+                self.assertIn('ERROR:', result.stderr)
+                self.assertNotIn('Traceback', result.stderr)
+                self.assertEqual(result.stdout, '')
+        self.assertTrue(link.is_symlink())
+        self.assertEqual(list(directory.iterdir()), [])
+        self.assertFalse((self.base / 'missing-session.json').exists())
+        self.assertEqual(git(self.root, 'show-ref'), refs)
+        self.assertEqual(git(self.root, 'status', '--porcelain'), '')
+
+    def test_read_homeworks_dispatcher_displays_fake_data_and_preserves_dirty_repo(self):
+        session = self.write_json('会话 cache.json', {
+            'cookie_header': 'fake-private-cookie', 'csrf_token': 'fake-private-token',
+        })
+        user_file = self.root / 'user-notes.txt'
+        user_file.write_bytes(b'keep user notes')
+        original = session.read_bytes()
+        refs, status = git(self.root, 'show-ref'), git(self.root, 'status', '--porcelain')
+        data = [
+            {'course_id': 'course_a', 'assignment_id': 'hw_1', 'title': '代数 ε-δ',
+             'due_at': '2026-12-08T23:59:00+08:00'},
+            {'course_id': 'course_a', 'assignment_id': 'hw_2', 'title': '代数 ε-δ', 'due_at': ''},
+        ]
+        argv = [str(ENTRY), 'ReadHomeworks', '--session-file', os.path.relpath(session),
+                '--course-id', 'course_a', '--repo-path', str(self.root)]
+        for assignments in (data, []):
+            with self.subTest(count=len(assignments)):
+                output, errors = io.StringIO(), io.StringIO()
+                with patch.object(sys, 'argv', argv), patch(
+                    'actions.read_homeworks.read_node_homeworks', return_value=assignments
+                ) as reader, contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
+                    result = homework_main()
+                self.assertEqual(result, 0)
+                reader.assert_called_once_with('course_a', session, SCRIPTS.parent / 'node' / 'read-homeworks.mjs')
+                self.assertIn('course_id: course_a', output.getvalue())
+                self.assertIn(f'assignments: {len(assignments)} in total', output.getvalue())
+                if assignments:
+                    for value in ('assignment_id: hw_1', 'assignment_id: hw_2',
+                                  'due_at: 2026-12-08T23:59:00+08:00', 'due_at: (not given)'):
+                        self.assertIn(value, output.getvalue())
+                    self.assertEqual(output.getvalue().count('title: 代数 ε-δ'), 2)
+                self.assertEqual(errors.getvalue(), '')
+                self.assertNotIn('fake-private', output.getvalue())
+        self.assertEqual(session.read_bytes(), original)
+        self.assertEqual(user_file.read_bytes(), b'keep user notes')
+        self.assertEqual(git(self.root, 'show-ref'), refs)
+        self.assertEqual(git(self.root, 'status', '--porcelain'), status)
+
+    def test_read_homeworks_dispatcher_failure_and_interrupt_have_no_partial_output(self):
+        session = self.write_json('fake-session.json', {})
+        refs = git(self.root, 'show-ref')
+        argv = [str(ENTRY), 'ReadHomeworks', '--session-file', str(session),
+                '--course-id', 'course_a', '--repo-path', str(self.root)]
+        for error, code in ((HomeworkError('Reader failed'), 1), (ValueError('Invalid data'), 1),
+                            (OSError('Read failed'), 1), (KeyboardInterrupt(), 130)):
+            with self.subTest(error=type(error).__name__):
+                output, errors = io.StringIO(), io.StringIO()
+                with patch.object(sys, 'argv', argv), patch(
+                    'actions.read_homeworks.read_node_homeworks', side_effect=error
+                ), contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
+                    result = homework_main()
+                self.assertEqual(result, code)
+                self.assertEqual(output.getvalue(), '')
+                self.assertIn('ERROR:' if code == 1 else 'Interrupted', errors.getvalue())
+                self.assertNotIn('Traceback', errors.getvalue())
+        self.assertEqual(session.read_text(encoding='utf-8'), '{}')
+        self.assertEqual(git(self.root, 'show-ref'), refs)
+        self.assertEqual(git(self.root, 'status', '--porcelain'), '')
+
     def test_import_session_help_lists_action_and_options(self):
         result = self.ok('--help')
         for option in ('ImportSession', '--session-file', '--overwrite'):
             self.assertIn(option, result.stdout)
         self.assertEqual(result.stderr, '')
+
+    def test_saved_login_commands_help_and_previews_do_not_access_keychain(self):
+        result = self.ok('--help')
+        self.assertIn('Login', result.stdout)
+        self.assertIn('ForgetLogin', result.stdout)
+        for action in ('Login', 'ForgetLogin'):
+            result = self.ok(action)
+            self.assertIn('Preview only', result.stdout)
+            self.assertEqual(result.stderr, '')
+        self.assertEqual(git(self.root, 'status', '--porcelain'), '')
+
+    def test_default_read_dispatch_uses_saved_login_without_a_session_path(self):
+        refs = git(self.root, 'show-ref')
+        for action, module, options, data, expected in (
+            ('ReadCourses', 'read_courses', [], {'semester_id': 'semester_1', 'courses': []}, ('courses',)),
+            ('ReadHomeworks', 'read_homeworks', ['--course-id', 'course_1'], [], ('homeworks', 'course_1')),
+        ):
+            with self.subTest(action=action):
+                argv = [str(ENTRY), action, *options, '--repo-path', str(self.root)]
+                output = io.StringIO()
+                with patch.object(sys, 'argv', argv), patch(
+                    f'actions.{module}.read_saved', return_value=data
+                ) as saved, contextlib.redirect_stdout(output):
+                    self.assertEqual(homework_main(), 0)
+                saved.assert_called_once_with(*expected)
+                self.assertIn('0 in total', output.getvalue())
+        self.assertEqual(git(self.root, 'show-ref'), refs)
+        self.assertEqual(git(self.root, 'status', '--porcelain'), '')
+
+    def test_saved_login_failure_is_a_safe_cli_error_without_partial_output(self):
+        argv = [str(ENTRY), 'ReadCourses', '--repo-path', str(self.root)]
+        output, errors = io.StringIO(), io.StringIO()
+        with patch.object(sys, 'argv', argv), patch('actions.read_courses.read_saved',
+            side_effect=HomeworkError('No saved login; run Login --apply')
+        ), contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
+            self.assertEqual(homework_main(), 1)
+        self.assertEqual(output.getvalue(), '')
+        self.assertIn('ERROR: No saved login', errors.getvalue())
+        self.assertNotIn('Traceback', errors.getvalue())
 
     def test_import_session_cli_preview_create_and_replace_is_read_only(self):
         relative = Path('会话 data/session.json')

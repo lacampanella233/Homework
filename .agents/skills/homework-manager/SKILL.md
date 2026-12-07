@@ -1,6 +1,6 @@
 ---
 name: homework-manager
-description: "Manage this Homework Git and LaTeX repository on macOS: inspect status, compare local assignment snapshots, manage assignment bindings, cache a browser session locally, create or compile homework, sync assignments, switch branches, finish and merge assignments, or open related tools. Use for repository management and assignment compilation, not for solving or editing assignment content."
+description: "Manage this Homework Git and LaTeX repository on macOS: inspect status, compare local assignment snapshots, manage assignment bindings, manage a Keychain login or local browser-session cache, read platform courses and homework lists, create or compile homework, sync assignments, switch branches, finish and merge assignments, or open related tools. Use for repository management and assignment compilation, not for solving or editing assignment content."
 ---
 
 # Homework Manager
@@ -20,9 +20,12 @@ python3 tools/homework/scripts/homework.py --help
 
 ## Select and authorize an Action
 
-Read the [CLI manual](../../../tools/homework/README.md) for arguments and business behavior. Available Actions are `Status`, `CompareAssignments`, `BindAssignment`, `ImportSession`, `NewCourse`, `NewHomework`, `Compile`, `Sync`, `Switch`, `Finish`, and `Open`.
+Read the [CLI manual](../../../tools/homework/README.md) for arguments and business behavior. Available Actions are `Status`, `CompareAssignments`, `BindAssignment`, `ImportSession`, `Login`, `ForgetLogin`, `ReadCourses`, `ReadHomeworks`, `NewCourse`, `NewHomework`, `Compile`, `Sync`, `Switch`, `Finish`, and `Open`.
 
 - `Status` and `CompareAssignments` are read-only and do not accept `--apply`.
+- `ReadCourses [--session-file <path>]` and `ReadHomeworks --course-id <id> [--session-file <path>]` immediately query platform data and reject `--apply`. Use only for the user's requested platform/course scope, never in routine status or code audits. Omitted `--session-file` uses the saved Keychain login, may reauthenticate through the SDK, and updates the cached session in Keychain; an explicit path selects the older manual-session mode without password login. Never open session files or extract Keychain secrets into agent context. Homework queries use platform IDs and do not fetch individual details, download, save snapshots, alter bindings or mutate Git. Consult the automation plan for real verification and list-completeness limits.
+- `Login` previews setup; `Login --apply` is for the user to run in their own local terminal. It collects account/password/trusted browser fingerprint with hidden input, verifies login and stores one local Keychain item; replacing an existing login requires `--overwrite`. Never ask for these values in chat, command arguments or logs, or run real credential collection as an agent. `ForgetLogin` previews removal of only this program's Keychain item; apply only when the user requests that removal. Neither action clears browser sessions or removes manual session files.
+- A saved login rejected for credentials or device trust is blocked across later read commands until the user successfully reruns `Login --apply --overwrite`. Do not bypass the block or add login retries; a changed password or untrusted device requires user intervention. Tests use fake credentials and mock Keychain operations, not the user's item.
 - `NewCourse`, `NewHomework`, `BindAssignment`, `ImportSession`, `Sync`, `Switch`, and `Finish` default to preview. Inspect exact paths, branches, overwrite notices and remote effects; add `--apply` only when authorized. A status, audit or plan request does not authorize applying it. Re-run `Status` between state-changing actions.
 - `NewCourse` commits and pushes `main`; `NewHomework` creates, commits and pushes an assignment branch; `Sync` commits and pushes the current assignment. `BindAssignment` backs up and saves the confirmed relation without Git mutations.
 - `ImportSession --session-file <path>` previews an external local session cache; existing files also require `--overwrite`. Have the user enter real Cookie and CSRF values in their own local terminal. Never request them in chat, place them in arguments or logs, or read real session files into model context. Agent tests use fake values only. Local saving does not verify platform authentication or authorize network access.
