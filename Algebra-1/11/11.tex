@@ -1,0 +1,371 @@
+\documentclass{article}
+\usepackage[zh]{homework}
+\usepackage{tikz}
+
+\config{Algebra-1}{2026 秋季}{11}
+
+\begin{document}
+
+我承诺, 本次作业的完成没有使用大语言模型.
+
+\paragraph{约定.} 除另有说明外, $R$ 为主理想整环(PID). 矩阵表示关系时, 每一行是一条关系. 可以使用课堂上已证的结论以及前面习题的结果. 第 4 题请直接用理想升链条件和 B\'ezout 等式证明. 第 8 题为选做题.
+
+\section*{习题}
+
+\begin{problem}
+第二次作业第 14(c) 题证明了: 若有限集合 $I,J$ 上的自由群同构, 则 $|I|=|J|$. 现在设 $A$ 是非零交换含幺环. 对任意集合 $S$, 记 $F_S=A^{(S)}=\bigoplus_{s\in S}A$, 标准基记为 $(e_s)_{s\in S}$. 证明对任意集合 $S,T$ 都有
+\[
+  F_S\cong F_T\text{ (作为 $A$-模)}\qquad\Longleftrightarrow\qquad |S|=|T|.
+\]
+\begin{enumerate}
+  \item[(a)] 回忆第七次作业第 3(b)--(d) 题对自由阿贝尔群的构造. 把系数由 $\Z$ 换成 $A$, 说明给定任意 $A$-模 $M$ 和集合映射 $u:S\to M$, 有唯一的 $A$-线性映射 $F_S\to M$ 将 $e_s$ 送到 $u(s)$. 据此说明双射 $S\to T$ 如何给出同构 $F_S\to F_T$.
+  \item[(b)] 取 $A$ 的一个极大理想 $\mathfrak m$(每个非零交换含幺环都至少有一个极大理想), 令 $k=A/\mathfrak m$. 对任意 $k$-向量空间 $V$, 用第九次作业第 4(b) 题和 (a) 写出双射
+  \[
+    \Hom_k(F_S/\mathfrak mF_S,V)\cong\Hom_A(F_S,V)\cong\operatorname{Map}(S,V),
+  \]
+  其中最右端是所有集合映射 $S\to V$. 用第二次作业第 12(a) 题的自由对象判据, 说明 $(e_s+\mathfrak mF_S)_{s\in S}$ 是商空间的一组 $k$-基. 若 $F_S\cong F_T$, 证明此同构诱导两个商空间的同构, 再利用向量空间的任意两组基等势, 推出 $|S|=|T|$.
+  \item[(c)] 回忆第九次作业第 2 题: 有限生成的自由模有一组有限基. 由 (b) 说明在本题的环 $A$ 上这组基的长度唯一. 再设 $R$ 是 PID, $v_1,\ldots,v_n$ 生成 $R^n$. 将它们看作分式域 $K$ 上的向量, 证明它们是 $R^n$ 的一组基.
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} 对任意的 $f \in F_S \subset A^S$, 根据 $F_S$ 的定义, 知 $f$ 	可以被唯一展开为 $f = \sum_{i=1}^{n}a_i e_{s_i}$, 其中 $a_i \neq 0$. 则定义
+	\[ \tilde{u}: F_S \to M, \quad f \mapsto \sum_{i=1}^{n}a_i u(s_i). \]
+	不难验证 $\tilde{u} \in \Hom_{A}(F_S, M)$, 并且 $\tilde{u}$ 在标准基上的限制即为 $u$. 由于标准基 $\{e_s\}_{s \in S}$ 生成 $F_S$, 故这样的 $\tilde{u}$ 是唯一的. 
+
+	对于一个双射 $\Phi: S \to T$, 定义 $u: S \to F_T, s \mapsto e_{\Phi(s)}$. 根据上面的结论, $u$ 唯一对应 $\tilde{\Phi}: F_S \to F_T, e_{s} \mapsto e_{\Phi(s)}$. 
+
+	我们来证明 $\tilde{\Phi}$ 为同构. 事实上, 对双射 $\Phi^{-1}: T \to S$ 作同样的构造, 得到 $A$-线性映射 $\widetilde{\Phi^{-1}}: F_T \to F_S, e_t \mapsto e_{\Phi^{-1}(t)}$. 对任意的 $s \in S$, $t \in T$, 均有
+	\begin{gather*}
+		(\widetilde{\Phi^{-1}} \circ \tilde{\Phi})(e_s) = e_{\Phi^{-1}(\Phi(s))} = e_s,\\
+		(\tilde{\Phi} \circ \widetilde{\Phi^{-1}})(e_t) = e_{\Phi(\Phi^{-1}(t))} = e_t.
+	\end{gather*}
+	由于标准基分别生成 $F_S$ 和 $F_T$, 故 $\widetilde{\Phi^{-1}} \circ \tilde{\Phi} = \id_{F_S}$, $\tilde{\Phi} \circ \widetilde{\Phi^{-1}} = \id_{F_T}$. 因此 $\tilde{\Phi}$ 为同构, 其逆即为 $\widetilde{\Phi^{-1}}$.
+
+	\paragraph{(b)} 为了方便起见, 在这里重述一遍第九次作业的 4(b): 
+
+	对于环 $R$, $R$ 的双边理想 $I$ 以及 $M \in R-\mathbf{Mod}$, 以及 $N \in R/I-\mathbf{Mod}$, 有
+	\[ \Hom_{R/I}(M/IM, N) \cong \Hom_{R}(M, N). \]
+	直接使用此结果, 就得到了第一个同构. 使用 (a) 中的结果, 就得到了第二个同构.
+
+	我们来证明 $(e_s+\mathfrak mF_S)_{s\in S}$ 是商空间的一组 $k$-基. 记 $W=F_S/\mathfrak mF_S$, $b_s=e_s+\mathfrak mF_S$. 上述两个双射的复合将 $h\in\Hom_k(W,V)$ 送到映射 $s\mapsto h(b_s)$. 因此对于任意的 $k$-向量空间 $V$ 以及集合映射 $u:S\to V$, 均存在唯一的 $k$-线性映射 $h:W\to V$, 使得对任意的 $s\in S$ 都有 $h(b_s)=u(s)$.
+
+	先来证明这组向量生成 $W$. 对任意的 $f+\mathfrak mF_S\in W$, 将 $f$ 展开为 $f=\sum_{i=1}^n a_i e_{s_i}$, 其中 $a_i\in A$. 则
+	\[ f+\mathfrak mF_S=\sum_{i=1}^n(a_i+\mathfrak m)b_{s_i}. \]
+	由于 $a_i+\mathfrak m\in k$, 故 $(b_s)_{s\in S}$ 生成 $W$.
+
+	再来证明这组向量线性无关. 设 $s_1,\ldots,s_n\in S$ 两两不同, 且有 $\sum_{i=1}^n c_i b_{s_i}=0$, 其中 $c_i\in k$. 对任意的 $j\in\{1,\ldots,n\}$, 定义 $u_j:S\to k$, 令 $u_j(s_j)=1$, 对其余的 $s\in S$ 令 $u_j(s)=0$. 根据上面的结论, 存在 $k$-线性映射 $h_j:W\to k$, 使得 $h_j(b_s)=u_j(s)$. 于是
+	\[ 0=h_j\left(\sum_{i=1}^n c_i b_{s_i}\right)=\sum_{i=1}^n c_i u_j(s_i)=c_j. \]
+	因此所有的 $c_i$ 均为零, 故 $(b_s)_{s\in S}$ 线性无关. 综上, $(e_s+\mathfrak mF_S)_{s\in S}$ 是商空间的一组 $k$-基.
+
+	若存在同构 $\Phi: F_S \xrightarrow{\sim} F_T$, 则不难证明
+	\[ F_S/\mathfrak{m}F_S \to F_T/\mathfrak{m}F_T, \quad 
+	f + \mathfrak{m}F_S \mapsto \Phi(f) + \mathfrak{m}F_T \]
+	也是同构. 因此 $\dim F_S/\mathfrak{m}F_S = \dim F_T/\mathfrak{m}F_T$. 结合上面的结论, 有 $\abs{S} = \abs{T}$.
+
+	\paragraph{(c)} 若 $A^n \cong A^m$, 则由 (b) 的结论, 显然有 $n = m$, 因此基的长度唯一.
+
+	设 $v_1, \dots, v_n$ 生成 $R^n$, 记 $K$ 为 $R$ 的分式域. 由于 $R^n$ 的标准基均可写成这些向量的 $R$-线性组合, 因此 $v_1, \dots, v_n$ 也生成 $K^n$. 由 $\dim_K K^n=n$, 知它们是 $K^n$ 的一组基, 从而在 $K$ 上线性无关. 由于 $R\subseteq K$, 它们在 $R$ 上也线性无关. 结合生成性, 知 $v_1, \dots, v_n$ 是 $R^n$ 的一组基.
+\end{solution}
+
+
+
+\enlargethispage{2pt}
+\begin{problem}
+设 $m_1,\ldots,m_n$ 生成 $M$, 令 $\pi:R^n\to M$ 将 $(c_1,\ldots,c_n)$ 送到 $\sum_jc_jm_j$.
+\begin{enumerate}
+  \item[(a)] 给定子模 $L\subseteq M$, 考察 $\pi^{-1}(L)$, 证明 $L$ 也可以由至多 $n$ 个元素生成.
+  \item[(b)] 设 $L_1\subseteq L_2\subseteq\cdots$ 是 $M$ 的一列子模. 证明它们的并是子模, 并证明存在一个 $N$, 使得对每个 $j\geq N$ 都有 $L_j=L_N$. 这称为升链最终稳定.
+  \item[(c)] 生成元之间的一条关系是一个等式 $c_1m_1+\cdots+c_nm_n=0$. 用系数向量 $(c_1,\ldots,c_n)$ 记录这条关系. 例如在由 $\bar 1$ 生成的 $\Z/6\Z$ 中, 所有关系都是 $6\bar 1=0$ 的整数倍. 回到 $M$, 说明所有关系的系数向量为什么恰好组成 $\ker\pi$, 再证明其中可以选出至多 $n$ 个向量, 使每个关系向量都是它们的 $R$-线性组合.
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} 不难验证 $\pi$ 是 $R$-模同态, 因此不难验证 $\pi^{-1}(L)$ 是 $R^n$ 的子模. 因此 $\pi^{-1}(L)$ 也是自由模, 且存在一组长度不大于 $n$ 的基. 将这组基通过 $\pi$ 映射到 $M$ 中, 就得到了 $L$ 的不超过 $n$ 个生成元.
+
+	\paragraph{(b)} 记 $L=\bigcup_{n\geq 1}L_n$. 显然 $0\in L$. 对任意的 $x,y\in L$, 存在 $i,j$ 使得 $x\in L_i$, $y\in L_j$. 取 $k=\max(i,j)$, 由升链关系知 $x,y\in L_k$, 因此 $x-y\in L_k\subseteq L$. 对任意的 $a\in R$, 也有 $ax\in L_k\subseteq L$. 故 $L$ 是 $M$ 的子模.
+
+	$L \subset M$ 有限生成, 设其生成元为 $e_1, \dots, e_m$. 由于 $L = \bigcup_{k \ge 1}^{} L_k$, 因此存在 $N$, 使得 $\{e_1, \dots, e_m\} \subset L_N$. 因此 $L_N = L$, 故对于任意的 $j \ge N$ 均有 $L_j = L$.
+
+	\paragraph{(c)} 对任意的 $(c_1,\dots,c_n)\in R^n$, 根据定义, 有
+	\[ (c_1,\dots,c_n)\in\ker\pi \iff \pi(c_1,\dots,c_n)=0 \iff \sum_{j=1}^n c_jm_j=0. \]
+	而最后一个等式恰好说明 $(c_1,\dots,c_n)$ 是一条关系的系数向量. 因此所有关系的系数向量恰好组成 $\ker\pi$.
+
+	由于 $\ker\pi$ 是 $R^n$ 的子模, 因此 $\ker\pi$ 可以由至多 $n$ 个元素生成. 这些生成元本身也是关系的系数向量, 且每个关系向量都是它们的 $R$-线性组合, 即得所求结论.
+\end{solution}
+
+
+
+\begin{problem}
+对一个 $s\times n$ 矩阵 $A$, 令 $N_A\subseteq R^n$ 为各行的 $R$-线性组合组成的子模, 记 $M_A=R^n/N_A$. 符号 $\operatorname{GL}_k(R)$ 表示 $R$ 上全体可逆 $k\times k$ 矩阵在乘法下组成的群. 具体地, $U\in\operatorname{GL}_k(R)$ 是说存在条目也在 $R$ 中的矩阵 $V$, 满足 $UV=VU=I_k$, 其中 $I_k$ 是单位矩阵.
+\begin{enumerate}
+  \item[(a)] 若 $B=PAQ$, 其中 $P\in\operatorname{GL}_s(R)$, $Q\in\operatorname{GL}_n(R)$, 证明 $N_{PA}=N_A$, 并写出 $M_A\to M_B$ 的一个同构及其逆.
+  \item[(b)] 若 $A$ 仅在前 $t$ 个对角位置有非零条目 $d_1\mid\cdots\mid d_t$, 写出从 $R^n$ 到 $R^{n-t}\oplus\bigoplus_{j=1}^t R/(d_j)$ 的满射并求其核.
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} 根据矩阵乘法的定义, 不难知道
+	\[ N_A = \left\{ xA: x = (x_1, x_2, \dots, x_s) \in R^s \right\}. \]
+	由于 $P \in \mathrm{GL}_s(R)$, 因此 $x \mapsto xP$ 是 $R^s$ 上的同构, 因此进行变量替换 $x = yP$, 有
+	\[ N_A = \{xA: x \in R^s\} = \{yPA: y \in R^s\} = N_{PA}. \]
+	由于 $N_B=N_{PA}Q=N_AQ$, 因此下面两个映射均良定义, 并且是 $M_A$ 和 $M_B$ 的互逆的同构:
+	\begin{gather*}
+		\varphi: M_A \to M_B, \quad v + N_A \mapsto vQ + N_B; \\
+		\psi: M_B \to M_A, \quad w + N_B \mapsto wQ^{-1} + N_A.
+	\end{gather*}
+	不难验证两者互逆.
+	
+	\paragraph{(b)} 直接取商映射
+	\begin{gather*}
+		q:R^n\to R^{n-t}\oplus\bigoplus_{j=1}^t R/(d_j),\\
+		(x_1,\dots,x_n)\mapsto\bigl((x_{t+1},\dots,x_n),x_1+(d_1),\dots,x_t+(d_t)\bigr).
+	\end{gather*}
+	不难验证 $q$ 是 $R$-模同态. 对目标空间中的任意元素, 分别选取各个剩余类的代表元, 就得到了它在 $R^n$ 中的原像, 因此 $q$ 是满射. 根据定义, 有
+	\[ \ker q=\{(d_1a_1,\dots,d_ta_t,0,\dots,0):a_1,\dots,a_t\in R\}=N_A. \]
+\end{solution}
+
+
+
+\begin{problem}
+固定 $s\times n$ 矩阵 $A=(a_{ij})$, 其中 $s,n\geq 1$. 让 $P\in\operatorname{GL}_s(R)$ 和 $Q\in\operatorname{GL}_n(R)$ 分别取遍所有可能的值, 记
+\begin{gather*}
+  S(A)=\{(PAQ)_{11}:P\in\operatorname{GL}_s(R),\ Q\in\operatorname{GL}_n(R)\},\\
+  J(A)=\left\{\sum_{i,j}r_{ij}a_{ij}:r_{ij}\in R\right\}.
+\end{gather*}
+$S(A)$ 收集换基后实际出现在左上角的元素, $J(A)$ 是原矩阵所有条目生成的理想.
+\begin{enumerate}
+  \item[(a)] 证明 $J(PAQ)=J(A)$, 并利用行, 列置换证明由 $S(A)$ 生成的理想是 $J(A)$. 在 $\Z$ 上取 $A=[2]$, 分别求出 $S(A)$ 与 $J(A)$.
+  \item[(b)] 设 $A\neq 0$. 证明可在 $\{(x):0\neq x\in S(A)\}$ 中选取按包含关系极大的成员 $(d)$. 取一个左上角为 $d$ 的等价矩阵. 若其第一列另有条目 $b$ 且 $d\nmid b$, 令 $(g)=(d,b)$. 利用 B\'ezout 等式构造一个行列式为 $1$ 的二阶矩阵, 把列向量 $(d,b)\transpose$ 变成 $(g,0)\transpose$. 说明这为什么与极大性矛盾, 并处理 $b$ 位于第一行的情形.
+  \item[(c)] 当 $A\neq 0$ 时, 本问可直接使用以下结论: $A$ 等价于一个矩阵 $C$, 其左上角 $d$ 生成 $J(A)$, 其首行和首列的其余条目均为零. 给定 $r\in R$, 取 $U_r=\left(\begin{smallmatrix}r&-1\\1&0\end{smallmatrix}\right)$, 其行列式为 $1$. 若 $s\geq 2$, 用 $U_r$ 左乘 $C$ 的前两行, 首列的前两项由 $(d,0)\transpose$ 变成 $(rd,d)\transpose$. 若只有一行且 $n\geq 2$, 用 $U_r\transpose$ 右乘前两列, 得到同样的左上角 $rd$. 据此证明: 只要至少有两行或两列, $S(A)=J(A)$. 若 $A=[a]$, 则 $S(A)=\{ua:u\in R^\times\}$, 其中 $R^\times$ 是单位群. 因此, $S(A)$ 是理想当且仅当 $A=0$ 或 $\max(s,n)\geq 2$.
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} 只需要证明 $J(PA) = J(A)$ 和 $J(AQ) = J(A)$. 现在来证明前者, 后者同理. 
+	
+	由于 $R$ 为 PID, 因此可以设 $J(PA) = (d_1)$, $J(A) = (d_2)$. 取 $r_{ij}$ 使得 $\sum_{i, j}^{}r_{ij}(PA)_{ij} = d_1	$. 则由于 $PA$ 的每一个矩阵元都可以写为 $A$ 的某些矩阵元的 $R$-线性组合, 因此 $d_1$ 也可以写为 $A$ 的矩阵元的 $R$-线性组合, 从而 $d_1 \in (d_2)$, 即 $(d_1) \subset (d_2)$. 同理, 由于 $A = P^{-1}(PA)$, 因此 $(d_2) \subset (d_1)$. 因此 $(d_1) = (d_2)$, 即 $J(A) = J(PA)$.
+
+	下面来证明 $\braket{S(A)} = J(A)$. 根据上面的结论, $S(A)$ 的每一个元素都属于某个 $J(PAQ)$, 因此都属于 $J(A)$, 即 $\braket{S(A)} \subset J(A)$; 反之, 设 $J(A) = (d)$, 我们来证明 $a_{ij} \in S(A)$, 从而结合 $J(A) = \braket{a_{ij}}$ 来证明 $J(A) = \braket{S(A)}$.
+
+	对于 $1 \le i \le s$, $1 \le j \le n$, 取
+	\begin{gather*}
+		R_i=\bordermatrix{
+			& & & \text{第 $i$ 列} & \cr
+			& 0 & 0 & 1 & 0 \cr
+			& 0 & I_{i-2} & 0 & 0 \cr
+			\text{第 $i$ 行} & 1 & 0 & 0 & 0 \cr
+			& 0 & 0 & 0 & I_{s-i} \cr
+		}\quad (2\leq i\leq s),\\
+		C_j=\bordermatrix{
+			& & & \text{第 $j$ 列} & \cr
+			& 0 & 0 & 1 & 0 \cr
+			& 0 & I_{j-2} & 0 & 0 \cr
+			\text{第 $j$ 行} & 1 & 0 & 0 & 0 \cr
+			& 0 & 0 & 0 & I_{n-j} \cr
+		}\quad (2\leq j\leq n),\\
+		R_1=I_s,\qquad C_1=I_n.
+	\end{gather*}
+	则不难证明 $(R_iAC_j)_{1,1} = a_{ij}$, 并且 $R_i \in \mathrm{GL}_s(R)$, $C_j \in \mathrm{GL}_n(R)$. 因此 $a_{ij} \in S(A)$.
+
+	若 $A = [2]$ 为 $1 \times 1$ 矩阵, 则由 $\mathrm{GL}_1(\Z) = \{\pm 1\}$ 知 $S(A) = \{\pm 2\}$, $J(A) = 2\Z$.
+
+	\paragraph{(b)} 由于 $A\neq0$, 由 (a) 知 $S(A)$ 中存在非零元素, 因此 $\{(x):0\neq x\in S(A)\}$ 非空. 若其中不存在包含关系的极大元, 则可以构造一条严格递增的链 $(x_1) \subsetneq (x_2) \subsetneq (x_3) \subsetneq \dots$, 其中 $0\neq x_i \in S(A)$, 这与 PID 的升链条件矛盾. 因此存在包含关系的极大元, 记为 $(d)$.
+
+	取一个左上角为 $d$ 的等价矩阵 $B$. 若第一列存在矩阵元 $b$ 使得 $b \notin (d)$, 则设 $(b, d) = (g)$, 并且设 $r_1 b + r_2 d = g$. 由于 $d\neq 0$, 故 $g\neq 0$, 且可设 $d=gd'$, $b=gb'$, 其中 $d',b'\in R$. 由整环中的消去律, 有 $r_1b'+r_2d'=1$. 取
+	\[
+		U=\begin{pmatrix}r_2&r_1\\-b'&d'\end{pmatrix},\qquad
+		U\begin{pmatrix}d\\b\end{pmatrix}=\begin{pmatrix}g\\0\end{pmatrix}.
+	\]
+	由于 $\det U=r_2d'+r_1b'=1$, 因此 $U$ 可逆. 用 $U$ 对 $B$ 的第一行和 $b$ 所在行作行变换, 其余行不变, 就得到左上角为 $g$ 的等价矩阵, 故 $g\in S(A)$. 而 $b\notin(d)$, 因此 $(d)\subsetneq(d,b)=(g)$, 与 $(d)$ 的极大性矛盾.
+
+	若 $b$ 位于第一行, 则用 $U\transpose$ 对第一列和 $b$ 所在列作列变换, 由 $(d,b)U\transpose=(g,0)$, 同样得到矛盾. 因此 $d$ 整除 $B$ 的第一行和第一列中的所有条目.
+
+	\paragraph{(c)} 若 $A=0$, 则显然 $S(A)=J(A)=\{0\}$. 以下设 $A\neq 0$, 取题目给出的等价矩阵 $C$, 其左上角为 $d$, 且 $J(A)=(d)$. 对任意的 $r\in R$, 取
+	\[ U_r=\begin{pmatrix}r&-1\\1&0\end{pmatrix}. \]
+	由于 $\det U_r=1$, 故 $U_r$ 可逆. 若 $s\geq 2$, 用 $U_r$ 对 $C$ 的前两行作行变换, 其余行不变, 则首列的前两项由 $(d,0)\transpose$ 变为 $(rd,d)\transpose$, 因此 $rd\in S(A)$. 若 $s=1$, $n\geq 2$, 则用 $U_r\transpose$ 对前两列作列变换, 由 $(d,0)U_r\transpose=(rd,d)$, 同样有 $rd\in S(A)$. 因此只要 $\max(s,n)\geq 2$, 就有 $J(A)=(d)\subseteq S(A)$. 结合 (a) 中的 $S(A)\subseteq J(A)$, 得 $S(A)=J(A)$.
+
+	若 $s=n=1$, 设 $A=[a]$. 由于 $\mathrm{GL}_1(R)=R^\times$, 因此
+	\[ S(A)=\{paq:p,q\in R^\times\}=\{ua:u\in R^\times\}. \]
+	若 $a\neq 0$, 由 $R$ 为整环知 $0\notin S(A)$, 因此 $S(A)$ 不是理想. 综上, $S(A)$ 是理想当且仅当 $A=0$ 或 $\max(s,n)\geq 2$.
+\end{solution}
+
+
+
+\begin{problem}
+设 $R$ 为任意含幺环, $M$ 为左 $R$-模. 取含 $1$ 且对乘法封闭的集合 $S\subseteq R$, 并设 $S$ 中每个元素都与 $R$ 的所有元素交换. 称被某个 $s\in S$ 乘为零的元素为 $S$-挠元. 只有零元是 $S$-挠元的模称为 $S$-无挠模. 当 $R$ 为整环, $S=R\setminus\{0\}$ 时, 这就是课堂上的挠元与无挠模.
+
+令 $H=\{x\in M:\text{存在 }s\in S,\ sx=0\}$. 证明 $H$ 是子模, 且 $M/H$ 是 $S$-无挠模. 设 $q:M\to M/H$ 为商映射. 证明其泛性质: 对每个 $S$-无挠左 $R$-模 $N$ 和每个 $R$-线性映射 $f:M\to N$, 存在唯一的 $R$-线性映射 $\bar f:M/H\to N$, 使得 $\bar f\circ q=f$.
+\end{problem}
+
+\begin{solution}
+	先来证明 $H$ 是子模. 由于 $1\in S$, 故 $0\in H$. 对任意的 $x,y\in H$, 取 $s,t\in S$ 使得 $sx=ty=0$. 由于 $S$ 中的元素均与 $R$ 的所有元素交换, 因此
+	\[ st(x-y)=t(sx)-s(ty)=0. \]
+	又因为 $st\in S$, 故 $x-y\in H$. 对任意的 $a\in R$, 有 $s(ax)=a(sx)=0$, 因此 $ax\in H$. 故 $H$ 是 $M$ 的子模.
+
+	再来证明 $M/H$ 是 $S$-无挠模. 若 $s(x+H)=0$, 其中 $s\in S$, 则 $sx\in H$, 因此存在 $t\in S$ 使得 $t(sx)=0$. 由于 $ts\in S$, 故 $x\in H$, 即 $x+H=0$. 因此 $M/H$ 中只有零元是 $S$-挠元, 即 $M/H$ 是 $S$-无挠模.
+
+	对于任意的 $S$-无挠左 $R$-模 $N$ 以及 $R$-线性映射 $f:M\to N$, 定义
+	\[ \tilde{f}:M/H\to N,\quad m+H\mapsto f(m). \]
+	先来验证良定义. 若 $m+H=m'+H$, 则 $m-m'\in H$, 故存在 $s\in S$ 使得 $s(m-m')=0$. 于是 $s(f(m)-f(m'))=f(s(m-m'))=0$. 由于 $N$ 是 $S$-无挠模, 因此 $f(m)=f(m')$, 故 $\tilde{f}$ 良定义. 由 $f$ 的线性及商模运算的定义, 不难验证 $\tilde{f}$ 是 $R$-线性映射, 且 $\tilde{f}\circ q=f$.
+
+	最后来验证唯一性. 若 $g:M/H\to N$ 也满足 $g\circ q=f$, 则对任意的 $m+H\in M/H$, 有 $g(m+H)=g(q(m))=f(m)=\tilde{f}(m+H)$. 因此 $g=\tilde{f}$, 即得唯一性.
+\end{solution}
+
+
+
+\begin{problem}
+设阿贝尔群 $G$ 由 $x,y,z$ 生成, 以 $6x+6y=0$, $9y+9z=0$ 为关系. 这句话的含义是: 在自由阿贝尔群 $F=\Z^3$ 中取标准基 $e_1,e_2,e_3$, 令
+\[
+  N=\Z(6,6,0)+\Z(0,9,9),\qquad G=F/N.
+\]
+$x,y,z$ 分别是 $e_1,e_2,e_3$ 在商群中的像. 因此, 列出的两条关系及其整数线性组合给出了生成元之间的全部关系.
+\begin{enumerate}
+  \item[(a)] 对整数 $a,b,c$, 把等式 $ax+by+cz=0$ 写成关于 $(a,b,c)$ 的条件: 它应当是哪两个向量的整数线性组合? 据此说明为什么 $x+y$ 的阶恰为 $6$.
+  \item[(b)] 在 $F$ 中令 $u=e_1+e_2$, $v=e_2+e_3$, $w=e_2$. 把 $e_1,e_2,e_3$ 用 $u,v,w$ 表出, 证明 $u,v,w$ 是一组整系数基. 用这组基写出 $N$, 由此把 $G$ 分解成一个无限循环群和两个有限循环群的直和.
+  \item[(c)] 把挠子群写成 $\Z/d_1\Z\oplus\Z/d_2\Z$, 其中 $1<d_1$ 且 $d_1\mid d_2$, 并求它的阶.
+  \item[(d)] 给定整数 $a,b,c$, 令 $g=ax+by+cz\in G$. 什么时候 $g$ 有有限阶, 即存在正整数 $n$ 使 $ng=0$? 用 (b) 的分解求出 $g$ 在无限循环直和项中的坐标, 并说明这个坐标取什么值时 $g$ 有有限阶. 把答案写成 $a,b,c$ 之间的一个等式.
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} 若 $ax + by + cz = 0$, 则在 $F$ 中有 $a e_1 + b e_2 + c e_3 \in N$, 因此 $(a, b, c)$ 为 $(6, 6, 0)$ 和 $(0, 9, 9)$ 的整系数线性组合. 由于 $a(1,1,0) \in N$ 当且仅当 $a$ 为 $6$ 的倍数, 因此 $x+y$ 的阶为 $6$.
+
+	\paragraph{(b)} 根据定义, 有
+	\[ e_1=u-w,\qquad e_2=w,\qquad e_3=v-w. \]
+	因此 $u,v,w$ 生成 $F$. 若 $au+bv+cw=0$, 其中 $a,b,c\in\Z$, 则展开得到 $ae_1+(a+b+c)e_2+be_3=0$. 由 $e_1,e_2,e_3$ 线性无关, 知 $a=b=c=0$. 故 $u,v,w$ 是 $F$ 的一组整系数基, 即
+	\[ F=\Z u\oplus\Z v\oplus\Z w. \]
+	又因为 $(6,6,0)=6u$, $(0,9,9)=9v$, 因此 $N=6\Z u\oplus9\Z v$. 于是
+	\[ G=F/N\cong(\Z u/6\Z u)\oplus(\Z v/9\Z v)\oplus\Z w\cong\Z/6\Z\oplus\Z/9\Z\oplus\Z. \]
+	其中 $w+N$ 生成无限循环直和项, $u+N$ 和 $v+N$ 分别生成阶为 $6$ 和 $9$ 的有限循环直和项.
+
+	\paragraph{(c)} 由于 $\Z$ 中只有零元有有限阶, 因此由 (b) 知 $G$ 的挠子群同构于 $\Z/6\Z\oplus\Z/9\Z$. 由中国剩余定理, 有
+	\[ \Z/6\Z\oplus\Z/9\Z\cong\Z/2\Z\oplus\Z/3\Z\oplus\Z/9\Z\cong\Z/3\Z\oplus\Z/18\Z. \]
+	因此 $d_1=3$, $d_2=18$, 满足 $1<d_1$ 且 $d_1\mid d_2$. 挠子群的阶为 $3\cdot18=54$.
+
+	\paragraph{(d)} 存在 $n$ 使得 $ng = 0$, 当且仅当 $n(a, b, c) \in N$. 因此满足要求的 $(a, b, c)$ 的集合为 $(\Q (6, 6, 0) + \Q (0, 9, 9)) \cap \Z^3$, 化简得 $\Z(1, 1, 0) + \Z(0, 1, 1)$. 因此, $g$ 的阶有限, 当且仅当 $b = a + c$.
+
+	在 (b) 中的基下, 可以将 $g$ 写为
+	\[ g = ae_1 + be_2 + ce_3 + N = au + cv + (b-a-c)w + N. \]
+	由于 $u+N$ 和 $v+N$ 都是有限阶的, 但是 $w+N$ 都是无限阶的, 因此 $g$ 有限阶当且仅当 $b-a-c = 0$, 即 $b = a+c$.
+\end{solution}
+
+
+
+\begin{problem}
+设 $A$ 是交换含幺环, $S\subseteq A$ 含 $1$ 且对乘法封闭. 回忆第十次作业第 8(a)--(c) 题: 局部化 $B=S^{-1}A$ 的元素是分式 $a/s$, 其中 $a\in A$, $s\in S$, 且
+\[
+  a/s=b/t\qquad\Longleftrightarrow\qquad u(at-bs)=0\text{ 对某个 }u\in S\text{ 成立}.
+\]
+典范同态为 $j:A\to B$, $a\mapsto a/1$, 每个 $s/1$ 都是单位. 记 $\operatorname{Spec}A$ 为 $A$ 的素理想集合. 令 $X_S=\{\mathfrak p\in\operatorname{Spec}A:\mathfrak p\cap S=\varnothing\}$.
+\begin{enumerate}
+  \item[(a)] 对 $\mathfrak q\in\operatorname{Spec}B$, 证明 $j^{-1}(\mathfrak q)$ 是与 $S$ 不交的素理想, 从而得到映射 $\rho:\operatorname{Spec}B\to X_S$.
+  \item[(b)] 对 $\mathfrak p\in X_S$, 证明 $a/s\in S^{-1}\mathfrak p\Longleftrightarrow a\in\mathfrak p$ 可以作为定义: 先用分式相等的条件证明右边与代表元无关, 再验证 $S^{-1}\mathfrak p$ 是 $B$ 的素理想. 证明 $j^{-1}(S^{-1}\mathfrak p)=\mathfrak p$, 并对每个 $\mathfrak q\in\operatorname{Spec}B$ 证明 $S^{-1}(j^{-1}(\mathfrak q))=\mathfrak q$.
+  \item[(c)] 对 $f\in A$, 记 $A_f$ 为对 $1,f,f^2,\ldots$ 作的局部化. 证明 $\operatorname{Spec}A_f$ 在 $\operatorname{Spec}A$ 中的像正是 $D_A(f)=\{\mathfrak p:f\notin\mathfrak p\}$. 对一般的 $B=S^{-1}A$, 证明 $\rho(D_B(a/s))=D_A(a)\cap X_S$.
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} 由于 $\mathfrak{q}$ 中不含单位, 而 $S$ 在 $j$ 下的像均为单位, 因此 $S \cap j^{-1}(\mathfrak{q}) = \varnothing$. 若 $ab \in j^{-1}(\mathfrak{q})$, 则 $j(ab) = j(a)j(b) \in \mathfrak{q}$, 再根据 $\mathfrak{q} \in \operatorname{Spec} B$, 知 $j(a) \in \mathfrak{q}$ 或 $j(b) \in \mathfrak{q}$, 即 $a \in j^{-1}(\mathfrak{q})$ 或 $b \in j^{-1}(\mathfrak{q})$. 因此 $j^{-1}(\mathfrak{q})$ 为素理想.
+
+	\paragraph{(b)} 若 $a/s = a'/s'$ 且 $a \in \mathfrak{p}$, 则存在 $u\in S$ 使得 $u(as'-a's)=0$, 因此 $usa'=us'a\in\mathfrak{p}$. 而由 $\mathfrak{p} \in X_S$ 知 $\mathfrak{p} \cap S = \varnothing$, 故 $us\notin\mathfrak{p}$, 再由素性知 $a'\in\mathfrak{p}$. 反之同理. 由此知上面的定义和代表元无关.
+
+	再来证明 $S^{-1}\mathfrak{p} \in \operatorname{Spec} B$. 显然 $0/1\in S^{-1}\mathfrak{p}$. 若 $a/s,b/t\in S^{-1}\mathfrak{p}$, 则 $a,b\in\mathfrak{p}$, 因此
+	\[ \frac{a}{s}-\frac{b}{t}=\frac{at-bs}{st}\in S^{-1}\mathfrak{p}. \]
+	对任意的 $c/u\in B$, 也有 $(c/u)(a/s)=ca/(us)\in S^{-1}\mathfrak{p}$, 故 $S^{-1}\mathfrak{p}$ 是 $B$ 的理想. 由于 $1\notin\mathfrak{p}$, 故 $1/1\notin S^{-1}\mathfrak{p}$, 因此它是真理想. 若 $(a/s)(b/t)=ab/(st)\in S^{-1}\mathfrak{p}$, 则 $ab\in\mathfrak{p}$. 由 $\mathfrak{p}$ 为素理想, 知 $a\in\mathfrak{p}$ 或 $b\in\mathfrak{p}$, 因此 $a/s\in S^{-1}\mathfrak{p}$ 或 $b/t\in S^{-1}\mathfrak{p}$. 故 $S^{-1}\mathfrak{p}\in\operatorname{Spec}B$.
+
+	下面来证明 $j^{-1}(S^{-1}\mathfrak{p}) = \mathfrak{p}$. 对任意的 $a\in A$, 根据定义, 有
+	\[ a\in j^{-1}(S^{-1}\mathfrak{p})\iff j(a)=a/1\in S^{-1}\mathfrak{p}\iff a\in\mathfrak{p}. \]
+	因此 $j^{-1}(S^{-1}\mathfrak{p}) = \mathfrak{p}$.
+
+	下面来证明: 对每个 $\mathfrak{q} \in \operatorname{Spec} B$ 均有 $S^{-1}(j^{-1}(\mathfrak{q})) = \mathfrak{q}$. 对任意的 $a/s\in B$, 根据定义, 有
+	\[ a/s\in S^{-1}(j^{-1}(\mathfrak{q}))\iff a/1\in\mathfrak{q}. \]
+	由于 $s/1$ 是单位, 由理想对乘法的吸收性知 $a/1\in\mathfrak{q}$ 当且仅当 $a/s\in\mathfrak{q}$. 故 $S^{-1}(j^{-1}(\mathfrak{q})) = \mathfrak{q}$.
+
+	\paragraph{(c)} 我们来证明 $j^{-1}(\operatorname{Spec} A_f) = D_A(f)$. 由于 $f \notin \mathfrak{p}$ 等价于 $\{f^n: n \ge 0\} \cap \mathfrak{p} = \varnothing$, 因此根据 (a), 已经有 $j^{-1}(\operatorname{Spec} A_f) \subset D_A(f)$. 
+
+	因此只需要证明: 对于任意的 $\mathfrak{p} \in D_A(f)$, 存在 $\mathfrak{q}\in\operatorname{Spec}A_f$ 使得 $j^{-1}(\mathfrak{q})=\mathfrak{p}$. 令 $S=\{f^n:n\geq0\}$, 取
+	\[ \mathfrak{q}=S^{-1}\mathfrak{p}=\{a/f^n:a\in\mathfrak{p},\ n\geq0\}. \]
+	由于 $S\cap\mathfrak{p}=\varnothing$, 类似于 (b), 可验证此定义与代表元无关, 且 $\mathfrak{q}\in\operatorname{Spec}A_f$, $j^{-1}(\mathfrak{q})=\mathfrak{p}$. 即得所求结论.
+
+	对于一般的 $B=S^{-1}A$, 由 (a), (b) 知 $\rho:\operatorname{Spec}B\to X_S$ 是双射. 对任意的 $\mathfrak{q}\in\operatorname{Spec}B$, 记 $\mathfrak{p}=\rho(\mathfrak{q})=j^{-1}(\mathfrak{q})$. 由于 $s/1$ 是单位, 因此
+	\[ \mathfrak{q}\in D_B(a/s)\iff a/s\notin\mathfrak{q}\iff a/1\notin\mathfrak{q}\iff a\notin\mathfrak{p}. \]
+	结合 $\rho$ 的双射性, 即得 $\rho(D_B(a/s))=D_A(a)\cap X_S$.
+\end{solution}
+
+
+
+\begin{problem}
+{\heiti (选做)} 本题从主局部化出发定义素谱上的拓扑, 再用它研究整数环与高斯整数环.
+\begin{enumerate}
+  \item[(a)] 设 $A$ 是交换含幺环. 验证 $D_A(1)=\operatorname{Spec}A$ 和 $D_A(f)\cap D_A(g)=D_A(fg)$, 说明这些主局部化的像构成一组拓扑基. 对理想 $I\subseteq A$, 令 $V_A(I)=\{\mathfrak p\in\operatorname{Spec}A:I\subseteq\mathfrak p\}$. 给定一族元素 $(f_\lambda)$, 记 $J$ 为它们生成的理想. 证明
+  \begin{gather*}
+    \operatorname{Spec}A\setminus V_A(I)=\bigcup_{f\in I}D_A(f),\\
+    \operatorname{Spec}A\setminus\bigcup_\lambda D_A(f_\lambda)=V_A(J).
+  \end{gather*}
+  由此说明, 由主局部化的像生成的拓扑恰是以 $V_A(I)$ 为闭集的 Zariski 拓扑. 再用第 7(c) 题证明 $\operatorname{Spec}(S^{-1}A)\to X_S$ 是到子空间 $X_S$ 的同胚.
+  \item[(b)] 令 $B=\Z[i]$. 回忆 $N(a+bi)=a^2+b^2$ 是欧几里得函数, 故 $B$ 是 PID, 也是 UFD. 高斯素元是 $B$ 中的素元, 等价地, 是非零非单位且不能分解为两个非单位之积的元素. 相差一个单位因子($\pm1,\pm i$)的元素称为相伴. 证明点 $\mathfrak p$ 的闭包是 $V_A(\mathfrak p)$, 故闭点(单点集闭的点)恰是极大理想. 分别描述 $\operatorname{Spec}\Z$ 和 $\operatorname{Spec}B$ 的所有真闭集, 说明 $(0)$ 的闭包是什么, 以及正素数, 高斯素元的相伴类分别怎样给出闭点.
+  \begin{center}
+    \begin{tikzpicture}[x=1.05cm,y=1cm,font=\small,line width=0.4pt]
+      \draw[dash pattern=on 8mm off 1mm] (0,0) -- (10,0);
+      \foreach \x/\p in {2.1/2,3.4/3,4.4/5,5.2/7,5.8/11} {
+        \fill (\x,0) circle[radius=1.3pt];
+        \node[below=6pt] at (\x,0) {$\p$};
+      }
+      \foreach \x in {6.28,6.55,6.72,6.88} {
+        \fill (\x,0) circle[radius=1pt];
+      }
+      \foreach \angle in {0,30,...,330} {
+        \fill ({7.85+0.22*cos(\angle)},{0.085*sin(\angle)}) circle[radius=0.35pt];
+        \fill ({7.85+0.13*cos(\angle+15)},{0.05*sin(\angle+15)}) circle[radius=0.4pt];
+      }
+      \foreach \x/\y in {7.82/0.015,7.89/-0.02,7.77/-0.015,7.92/0.025} {
+        \fill (\x,\y) circle[radius=0.5pt];
+      }
+      \node[below=6pt] at (7.85,0) {generic point};
+    \end{tikzpicture}
+
+    图 1\quad $\operatorname{Spec}\Z$ 的闭点与泛点. 图中的 generic point 对应 $(0)$.
+  \end{center}
+  \item[(c)] 回忆第十次作业第 6(a) 题对 $\Z[1/6]$ 的非零理想的描述. 将第 7 题用于 $S=\{6^n:n\geq0\}$, 判断 $(0)$ 是否属于局部化谱的像, 并求出哪些闭点 $(p)$ 属于它. 把所得子空间写成 $\operatorname{Spec}\Z$ 的一个基本开集.
+  \item[(d)] 包含映射 $\Z\hookrightarrow B$ 给出 $\rho:\operatorname{Spec}B\to\operatorname{Spec}\Z$, $\mathfrak q\mapsto\mathfrak q\cap\Z$. 用基本开集证明 $\rho$ 连续. 对 $p=2,3,5,13,17$, 用 $B/pB\cong\F_p[T]/(T^2+1)$ 找出 $(p)$ 上方的全部点, 写出每个素理想的一个高斯整数生成元, 并给出 $pB$ 的素理想分解. 区分三种情形: $pB=\mathfrak q^2$ 称为分歧, $pB=\mathfrak q_1\mathfrak q_2$ 且两素理想不同称为分裂, $pB$ 仍是素理想称为惰性. 比较 $2,3$ 上方各点的剩余域 $B/\mathfrak q$, 再说明为何奇素数都不会在 $B$ 中分歧.
+  \item[(e)] 改取 $C=\Z[\sqrt{15}]$. 对 $p=3,5$, 令 $\mathfrak q_p=(p,\sqrt{15})$. 分别求 $C/\mathfrak q_p$, 用理想乘法验证 $\mathfrak q_p^2=pC$, 并说明 $\mathfrak q_p$ 是 $(p)$ 上方唯一的素理想. 同一素数 $5$ 在 $B$ 和 $C$ 中分别怎样分解?
+\end{enumerate}
+
+\begin{center}
+  \begin{tikzpicture}[x=1cm,y=1cm,font=\small,line width=0.45pt,>=stealth]
+    \begin{scope}[dash pattern=on 4mm off 0.8mm]
+      \draw (0,3.6)
+        .. controls (1.9,3.8) and (4.0,3.55) .. (5.1,2.75)
+        .. controls (6.0,1.9) and (7.6,1.55) .. (9,1.55);
+      \draw (0,3.0)
+        .. controls (0.65,3.0) and (1.1,2.7) .. (1.8,2.45)
+        .. controls (2.9,1.9) and (3.65,1.9) .. (5.1,2.75)
+        .. controls (6.5,3.5) and (7.6,3.5) .. (9,3.2);
+      \draw (0,1.95)
+        .. controls (0.6,2.2) and (1.1,2.35) .. (1.8,2.45)
+        .. controls (2.9,2.65) and (4.1,2.75) .. (5.1,2.75)
+        .. controls (6.6,2.6) and (7.6,2.25) .. (9,2.25);
+      \draw (0,0) -- (9,0);
+    \end{scope}
+    \foreach \x/\y in {1.8/2.45,5.1/2.75,1.8/0,5.1/0} {
+      \fill (\x,\y) circle[radius=1.5pt];
+    }
+    \draw[->] (3.45,1.65) -- (3.45,0.8);
+    \node at (9.5,2.25) {$X$};
+    \draw[->] (9.5,1.95) -- (9.5,0.4);
+    \node at (9.5,0) {$Y$};
+    \draw[->] (1.8,-0.55) -- (1.8,-0.08);
+    \draw[->] (5.1,-0.55) -- (5.1,-0.08);
+    \node[below] at (3.45,-0.55) {ramified points};
+  \end{tikzpicture}
+
+  图 2\quad 环扩张诱导的映射 $X\to Y$. 下方的箭头标出分歧发生的位置.
+\end{center}
+
+与黎曼面的联系. 黎曼面之间的全纯映射在二重分歧点附近, 选取合适的局部坐标后可写成 $z\mapsto z^2$. 每个非零复数 $w$ 有两个不同的原像, 而在 $w=0$ 上两个解合为一个, 方程 $z^2=0$ 在这里有二重根. 对照最后两问: 哪些纤维出现了类似的二重现象? 为什么在高斯整数环中, $3$ 上方也只有一个点却不能据此判定分歧?
+
+两图据 J. Neukirch, \textit{Algebraic Number Theory}, Springer, 1999, 第 I 章 \S\,13, 第 86, 92 页重绘. 第 93 页进一步讨论了剩余域在这一类比中的作用.
+\end{problem}
+
+\end{document}
