@@ -17,7 +17,8 @@ function oldAuth() {
   return { credential: { ...credential }, session: { cookie_jar: jar.toJSON(), csrf_token: "old-token" } };
 }
 
-function platform(t, { expire = false, refused, network = false, missingList = false, truncated = false } = {}) {
+function platform(t, { expire = false, refused, network = false, missingList = false, truncated = false,
+  ticketMissing = false, roamingFailure = false, persistentlyExpired = false } = {}) {
   const calls = [];
   let loggedIn = false;
   t.mock.method(globalThis, "fetch", async (input, init) => {
@@ -37,9 +38,22 @@ function platform(t, { expire = false, refused, network = false, missingList = f
       assert.notEqual(init.body.get("i_pass"), credential.password);
       if (refused === "password") return new Response('<form id="theform"><input id="i_pass"></form>');
       if (refused === "device") return new Response("二次认证 fake-private-response");
+      if (refused === "device-script") {
+        return new Response('<html><script src="/v2/dist/doubleauth/doubleAuth.bundle.js?v=fake-private-value"></script></html>');
+      }
+      if (refused === "device-text") return new Response("本次登录需要进行二次验证 fake-private-response");
+      if (ticketMissing) return new Response("fake-private-response without an authentication ticket");
       return new Response('<a href="https://learn.tsinghua.edu.cn/roam?ticket=fake-ticket">go</a>');
     }
     if (url.pathname.endsWith("j_spring_security_thauth_roaming_entry")) {
+      // Since 2026-12-08 the former /b/ entry rejects before checking the ticket.
+      if (url.pathname === "/b/j_spring_security_thauth_roaming_entry") {
+        return new Response("fake-private-response", { status: 403 });
+      }
+      assert.equal(url.pathname, "/f/j_spring_security_thauth_roaming_entry");
+      if (roamingFailure) return new Response("fake-private-response", {
+        status: typeof roamingFailure === "number" ? roamingFailure : 503,
+      });
       loggedIn = true;
       assert.equal(url.searchParams.get("ticket"), "fake-ticket");
       const response = new Response("ok", { headers: { "set-cookie": "JSESSIONID=fresh-session; Path=/; Secure; HttpOnly" } });
@@ -49,7 +63,7 @@ function platform(t, { expire = false, refused, network = false, missingList = f
     if (url.pathname === "/f/wlxt/index/course/student/") {
       return new Response('<a href="/course?x=1&_csrf=fresh-token">course</a>');
     }
-    if (expire && !loggedIn) return new Response(null, { status: 403 });
+    if (expire && (!loggedIn || persistentlyExpired)) return new Response(null, { status: 403 });
     assert.equal(url.searchParams.get("_csrf"), loggedIn ? "fresh-token" : "old-token");
     assert.equal(new Headers(init.headers).get("cookie"), loggedIn ? "JSESSIONID=fresh-session" : "JSESSIONID=old-session");
     if (url.pathname.endsWith("/getCurrentAndNextSemester")) return Response.json(semester);
@@ -86,6 +100,8 @@ test("expired cached login uses one real SDK SSO login and returns refreshed coo
   assert.equal(CookieJar.fromJSON(result.session.cookie_jar).getCookieStringSync("https://learn.tsinghua.edu.cn"), "JSESSIONID=fresh-session");
   assert.equal(calls.filter((url) => url.pathname.endsWith("/auth/login/check")).length, 1);
   assert.equal(calls.filter((url) => url.pathname.endsWith("/getCurrentAndNextSemester")).length, 2);
+  assert.equal(calls.filter((url) => url.pathname === "/f/j_spring_security_thauth_roaming_entry").length, 1);
+  assert.equal(calls.filter((url) => url.pathname === "/b/j_spring_security_thauth_roaming_entry").length, 0);
 });
 
 test("parallel expired homework lists share one SSO login and keep the homework field contract", async (t) => {
@@ -133,7 +149,12 @@ test("a truncated list after reauthentication returns no data or refreshed sessi
 for (const [options, reason] of [
   [{ expire: true, refused: "password" }, "BAD_CREDENTIAL"],
   [{ expire: true, refused: "device" }, "DEVICE_NOT_TRUSTED"],
+  [{ expire: true, refused: "device-script" }, "DEVICE_NOT_TRUSTED"],
+  [{ expire: true, refused: "device-text" }, "DEVICE_NOT_TRUSTED"],
   [{ network: true }, "NETWORK_ERROR"],
+  [{ expire: true, ticketMissing: true }, "ERROR_FETCH_FROM_ID"],
+  [{ expire: true, roamingFailure: true }, "ERROR_ROAMING"],
+  [{ expire: true, persistentlyExpired: true }, "NOT_LOGGED_IN"],
 ]) {
   test(`failure ${reason} is allowlisted without credentials or a raw cause`, async (t) => {
     const calls = platform(t, options);
@@ -141,11 +162,44 @@ for (const [options, reason] of [
     t.mock.method(console, "log", (value) => output.push(value));
     t.mock.method(console, "error", (value) => errors.push(value));
     assert.equal(await main(["courses"], () => JSON.stringify(oldAuth())), 1);
-    assert.deepEqual(JSON.parse(output[0]), { error: "Saved-login request failed.", reason });
+    assert.deepEqual(JSON.parse(output[0]), {
+      error: "Saved-login request failed.", reason, ...(reason === "ERROR_ROAMING" ? { http_status: 503 } : {}),
+    });
     assert.equal(output.length, 1);
     assert.deepEqual(errors, []);
     assert.ok(!output[0].includes("fake-"));
     assert.ok(calls.filter((url) => url.pathname.endsWith("/auth/login/check")).length <= 1);
+  });
+}
+
+test("roaming rejection exposes only its HTTP status and never retries the authentication", async (t) => {
+  const calls = platform(t, { expire: true, roamingFailure: 403 });
+  const output = [];
+  t.mock.method(console, "log", (value) => output.push(value));
+  assert.equal(await main(["homeworks", "course_1"], () => JSON.stringify(oldAuth())), 1);
+  assert.deepEqual(output.map((value) => JSON.parse(value)), [{
+    error: "Saved-login request failed.", reason: "ERROR_ROAMING", http_status: 403,
+  }]);
+  assert.equal(calls.filter((url) => url.pathname.endsWith("/auth/login/check")).length, 1);
+  assert.equal(calls.filter((url) => url.pathname.endsWith("j_spring_security_thauth_roaming_entry")).length, 1);
+  assert.ok(!output[0].includes("fake-"));
+});
+
+for (const [status, reason] of [[200, "INVALID_RESPONSE"], [502, "UNEXPECTED_STATUS"]]) {
+  test(`unexpected platform response returns ${reason} without response contents`, async (t) => {
+    let calls = 0;
+    t.mock.method(globalThis, "fetch", async () => {
+      calls += 1;
+      return new Response("fake-private-response _csrf=fake-private-token", { status });
+    });
+    const output = [], errors = [];
+    t.mock.method(console, "log", (value) => output.push(value));
+    t.mock.method(console, "error", (value) => errors.push(value));
+    assert.equal(await main(["courses"], () => JSON.stringify(oldAuth())), 1);
+    assert.deepEqual(output.map((value) => JSON.parse(value)), [{ error: "Saved-login request failed.", reason }]);
+    assert.deepEqual(errors, []);
+    assert.equal(calls, 1, "must not add login retries for an unrecognized response");
+    assert.ok(!output[0].includes("fake-private"));
   });
 }
 

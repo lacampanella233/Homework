@@ -11,6 +11,7 @@ from common import HomeworkError
 from assignment_data import Assignment
 from learn_data import normalize_homeworks, validate_course_list
 from login_keychain import LoginKeychain, login_lock
+from attachment_bridge import validate_downloaded_attachments
 
 BLOCKED = {"BAD_CREDENTIAL", "DEVICE_NOT_TRUSTED"}
 READER = Path(__file__).resolve().parents[1] / "node" / "saved-reader.mjs"
@@ -31,11 +32,18 @@ def read_credentials() -> dict[str, str]:
         raise HomeworkError("Hidden input is unavailable or ended; use your local terminal.") from None
 
 
-def run_saved_reader(operation: str, auth: dict, course_id: str | None = None) -> dict:
+def run_saved_reader(
+    operation: str, auth: dict, course_id: str | None = None,
+    *, assignment_id: str | None = None, temporary_dir: Path | None = None,
+) -> dict:
     """Call the private Node reader with secrets on stdin, never in arguments."""
     command = ["node", str(READER), operation]
     if course_id is not None:
         command.append(course_id)
+    if operation == "attachments":
+        if not assignment_id or temporary_dir is None:
+            raise HomeworkError("Attachment download requires an assignment ID and temporary directory.")
+        command.extend([assignment_id, str(temporary_dir.resolve())])
     try:
         result = subprocess.run(
             command, input=json.dumps(auth, ensure_ascii=False), capture_output=True,
@@ -57,8 +65,20 @@ def run_saved_reader(operation: str, auth: dict, course_id: str | None = None) -
             "DEVICE_NOT_TRUSTED": "Device trust expired: log in and trust this browser, then run Login --apply --overwrite.",
             "REQUEST_TIMEOUT": "Saved-login request timed out.",
             "NETWORK_ERROR": "Cannot connect to the platform; check your connection.",
+            "NOT_LOGGED_IN": "Automatic login did not establish a usable session (NOT_LOGGED_IN).",
+            "ERROR_FETCH_FROM_ID": "University authentication did not return a login ticket (ERROR_FETCH_FROM_ID).",
+            "ERROR_ROAMING": "Could not establish the learning-platform session after university authentication (ERROR_ROAMING).",
+            "INVALID_RESPONSE": "The platform returned an unrecognized response (INVALID_RESPONSE).",
+            "UNEXPECTED_STATUS": "The platform returned an unexpected HTTP status (UNEXPECTED_STATUS).",
         }
-        message = messages.get(reason, "Saved-login request failed; check login setup and connection.")
+        fallback = ("Attachment download failed; no attachment was saved." if operation == "attachments"
+                    else "Saved-login request failed; check login setup and connection.")
+        message = messages.get(reason, fallback)
+        if operation == "attachments" and reason == "INCOMPLETE_HOMEWORK_LIST":
+            message = "A required homework list is incomplete; no attachment was saved."
+        status = response.get("http_status")
+        if reason == "ERROR_ROAMING" and type(status) is int and 100 <= status <= 599:
+            message += f" HTTP status: {status}."
         if reason == "INCOMPLETE_HOMEWORK_LIST":
             list_name, check = response.get("homework_list"), response.get("check")
             checks = {
@@ -83,7 +103,13 @@ def read_saved(operation: str, course_id: str | None = None) -> dict | list[Assi
         return _read_saved(operation, course_id)
 
 
-def _read_saved(operation: str, course_id: str | None):
+def download_saved_attachments(course_id: str, assignment_id: str, temporary_dir: Path) -> list[dict]:
+    """Stage attachments using the saved login, validating files before updating its session."""
+    with login_lock():
+        return _read_saved("attachments", course_id, assignment_id=assignment_id, temporary_dir=temporary_dir)
+
+
+def _read_saved(operation: str, course_id: str | None, *, assignment_id=None, temporary_dir=None):
     store = LoginKeychain()
     auth = store.load()
     if auth is None:
@@ -91,7 +117,11 @@ def _read_saved(operation: str, course_id: str | None):
     if auth.get("blocked_reason") in BLOCKED:
         raise HomeworkError("Automatic login is blocked after a refused login; run Login --apply --overwrite.")
     try:
-        response = run_saved_reader(operation, auth, course_id)
+        if operation == "attachments":
+            response = run_saved_reader(operation, auth, course_id,
+                                        assignment_id=assignment_id, temporary_dir=temporary_dir)
+        else:
+            response = run_saved_reader(operation, auth, course_id)
     except HomeworkError as error:
         reason = getattr(error, "login_reason", None)
         if reason in BLOCKED:
@@ -100,6 +130,8 @@ def _read_saved(operation: str, course_id: str | None):
     data = response["data"]
     if operation == "courses":
         validate_course_list(data)
+    elif operation == "attachments":
+        data = validate_downloaded_attachments(data, temporary_dir)
     else:
         if not isinstance(data, list) or any(
             not isinstance(row, dict) or any(not isinstance(row.get(key), str) for key in ("baseId", "title", "deadline"))

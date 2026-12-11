@@ -9,6 +9,7 @@ sys.path.insert(0, str(SCRIPTS))
 from assignment_data import (
     add_assignment_binding,
     compare_assignments,
+    find_unbound_assignments,
     map_assignment_courses,
 )
 
@@ -167,6 +168,52 @@ class MapAssignmentCoursesTests(unittest.TestCase):
         self.assertEqual(assignment_to_map, original_assignment_to_map)
         self.assertEqual(assignment_not_to_map, original_assignment_not_to_map)
         self.assertEqual(course_mapping, original_course_mapping)
+
+
+class FindUnboundAssignmentsTests(unittest.TestCase):
+    """AI-assisted tests of identity-based filtering without file or network access."""
+
+    def setUp(self):
+        self.assignments = [
+            {"course_id": "course_1", "assignment_id": "hw_2", "title": "同名作业", "due_at": ""},
+            {"course_id": "course_1", "assignment_id": "hw_1", "title": "已绑定", "due_at": "2026-12-10"},
+            {"course_id": "course_2", "assignment_id": "hw_1", "title": "同名作业", "due_at": ""},
+        ]
+        self.binding_index = {("course_1", "hw_1"): ("Algebra-1", 7)}
+
+    def test_empty_inputs_and_no_bindings(self):
+        self.assertEqual(find_unbound_assignments([], {}), [])
+        self.assertEqual(find_unbound_assignments([], self.binding_index), [])
+        self.assertEqual(find_unbound_assignments(self.assignments, {}), self.assignments)
+
+    def test_mixed_records_keep_order_extra_fields_and_inputs(self):
+        self.assignments[0]["description"] = "保留附加字段"
+        assignments = tuple(self.assignments)
+        original_assignments = deepcopy(assignments)
+        original_index = self.binding_index.copy()
+
+        result = find_unbound_assignments(assignments, self.binding_index)
+
+        self.assertEqual(result, [self.assignments[0], self.assignments[2]])
+        self.assertIsInstance(result, list)
+        self.assertEqual(assignments, original_assignments)
+        self.assertEqual(self.binding_index, original_index)
+
+    def test_binding_matches_platform_identity_despite_changed_text(self):
+        assignment = {**self.assignments[1], "title": "新标题", "due_at": "2026-12-20"}
+        binding_index = {**self.binding_index, ("absent_course", "absent_hw"): ("Physics-1", 1)}
+        self.assertEqual(find_unbound_assignments([assignment], binding_index), [])
+
+    def test_unchanged_assignments_still_appear_when_unbound(self):
+        new, updated = compare_assignments(self.assignments, deepcopy(self.assignments))
+        self.assertEqual((new, updated), ([], []))
+        self.assertEqual(find_unbound_assignments(self.assignments, self.binding_index),
+                         [self.assignments[0], self.assignments[2]])
+
+    def test_repeated_assignment_identity_is_rejected(self):
+        repeated = [self.assignments[0], {**self.assignments[0], "title": "重复身份的新标题"}]
+        with self.assertRaisesRegex(ValueError, "Repeated assignment identity"):
+            find_unbound_assignments(repeated, {})
 
 
 class AddAssignmentBindingTests(unittest.TestCase):

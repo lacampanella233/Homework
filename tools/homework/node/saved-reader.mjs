@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import { Learn2018Helper, FailReason } from "@robertying/thu-learn-lib";
 import { CookieJar, cookieJarConfig } from "@robertying/thu-learn-lib/cookies";
 import { checkedHomeworkFetch, INCOMPLETE_HOMEWORK_LIST } from "./homework-response.mjs";
+import { downloadHomeworkAttachments } from "./homework-attachments.mjs";
 
 /** Construct a saved-session client whose provider can renew an expired session. */
 export function savedClient(auth) {
@@ -15,8 +16,24 @@ export function savedClient(auth) {
   }
   const jar = auth.session?.cookie_jar ? CookieJar.fromJSON(auth.session.cookie_jar) : new CookieJar();
   const config = cookieJarConfig(jar);
+  const checkedFetch = checkedHomeworkFetch(config.fetch);
   const helper = new Learn2018Helper({
-    ...config, fetch: checkedHomeworkFetch(config.fetch), requestTimeout: 10_000,
+    ...config, requestTimeout: 10_000,
+    cookieHeader: (url) => jar.getCookieString(url),
+    fetch: async (input, init) => {
+      const response = await checkedFetch(input, init);
+      const url = new URL(typeof input === "string" ? input : input.url ?? input.href);
+      if (url.origin === "https://learn.tsinghua.edu.cn" &&
+          url.pathname === "/f/j_spring_security_thauth_roaming_entry" && !response.ok) {
+        // The SDK rejects this response but loses its status; retain only the number.
+        response.body?.cancel().catch(() => {});
+        const error = new Error("Could not establish the learning-platform session.");
+        error.reason = FailReason.ERROR_ROAMING;
+        error.http_status = response.status;
+        throw error;
+      }
+      return response;
+    },
     provider: () => ({ ...credential }),
   });
   if (auth.session?.csrf_token) helper.setCSRFToken(auth.session.csrf_token);
@@ -24,7 +41,7 @@ export function savedClient(auth) {
 }
 
 /** Perform one operation and return its data together with the updated private session. */
-export async function readSaved(operation, auth, courseId) {
+export async function readSaved(operation, auth, courseId, assignmentId, temporaryDir) {
   const { helper, jar } = savedClient(auth);
   let data;
   if (operation === "login") {
@@ -39,6 +56,8 @@ export async function readSaved(operation, auth, courseId) {
   } else if (operation === "homeworks" && typeof courseId === "string" && courseId.trim()) {
     data = (await helper.getHomeworkList(courseId, { details: "none" }))
       .map(({ baseId, title, deadline }) => ({ baseId, title, deadline }));
+  } else if (operation === "attachments" && courseId?.trim() && assignmentId?.trim() && temporaryDir?.trim()) {
+    data = await downloadHomeworkAttachments(helper, courseId, assignmentId, temporaryDir);
   } else {
     throw new Error("Invalid operation.");
   }
@@ -47,21 +66,27 @@ export async function readSaved(operation, auth, courseId) {
 
 /** Run the private stdin/stdout protocol, returning only allowlisted failure reasons. */
 export async function main(args = process.argv.slice(2), readInput = () => readFileSync(0, "utf8")) {
-  const [operation, courseId] = args;
+  const [operation, courseId, assignmentId, temporaryDir] = args;
   if (!(["login", "courses"].includes(operation) && args.length === 1) &&
-      !(operation === "homeworks" && args.length === 2 && courseId.trim())) {
+      !(operation === "homeworks" && args.length === 2 && courseId.trim()) &&
+      !(operation === "attachments" && args.length === 4 && args.slice(1).every((value) => value.trim()))) {
     console.log(JSON.stringify({ error: "Invalid arguments." }));
     return 2;
   }
   try {
-    const result = await readSaved(operation, JSON.parse(readInput()), courseId);
+    const result = await readSaved(operation, JSON.parse(readInput()), courseId, assignmentId, temporaryDir);
     console.log(JSON.stringify(result));
     return 0;
   } catch (error) {
-    const allowed = ["BAD_CREDENTIAL", "DEVICE_NOT_TRUSTED", "REQUEST_TIMEOUT", "NETWORK_ERROR"];
+    const allowed = ["BAD_CREDENTIAL", "DEVICE_NOT_TRUSTED", "REQUEST_TIMEOUT", "NETWORK_ERROR",
+      "NOT_LOGGED_IN", "ERROR_FETCH_FROM_ID", "ERROR_ROAMING", "INVALID_RESPONSE", "UNEXPECTED_STATUS"];
     const reason = error?.reason === INCOMPLETE_HOMEWORK_LIST ? INCOMPLETE_HOMEWORK_LIST
       : allowed.find((name) => FailReason[name] === error?.reason) ?? "LOGIN_FAILED";
     const failure = { error: "Saved-login request failed.", reason };
+    if (reason === "ERROR_ROAMING" && Number.isInteger(error.http_status) &&
+        error.http_status >= 100 && error.http_status <= 599) {
+      failure.http_status = error.http_status;
+    }
     if (reason === INCOMPLETE_HOMEWORK_LIST &&
         ["zyListWj", "zyListYjwg", "zyListYpg"].includes(error.homework_list) &&
         ["aaData", "iTotalDisplayRecords", "aaData.length"].includes(error.check)) {

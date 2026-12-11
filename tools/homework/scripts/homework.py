@@ -17,6 +17,7 @@ ACTIONS = {
     'ImportSession': 'import_session',
     'ReadCourses': 'read_courses',
     'ReadHomeworks': 'read_homeworks',
+    'DownloadAttachments': 'download_attachments',
     'Login': 'login',
     'ForgetLogin': 'forget_login',
 }
@@ -53,12 +54,14 @@ def main():
     parser.add_argument('--overwrite', action='store_true')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
-    if args.action in ('Compile', 'Open', 'Status', 'CompareAssignments', 'ReadCourses', 'ReadHomeworks') and args.apply:
+    if args.action in ('Compile', 'Open', 'Status', 'CompareAssignments', 'ReadCourses') and args.apply:
         parser.error(f'{args.action} does not accept --apply')
-    if args.action not in ('ReadHomeworks') and args.output:
+    if args.action != 'ReadHomeworks' and args.output:
         parser.error(f'{args.action} does not accept --output')
     if args.action == 'ReadHomeworks' and not args.output and (args.apply or args.overwrite):
         parser.error('ReadHomeworks does not accept --apply or --overwrite when --output is missing')
+    if args.action == 'DownloadAttachments' and (args.overwrite or args.course is not None or args.number is not None):
+        parser.error('DownloadAttachments uses the confirmed binding and does not accept --course, --number or --overwrite')
     try:
         repo = Repository(args.repo_path)
         action = importlib.import_module('actions.' + ACTIONS[args.action])

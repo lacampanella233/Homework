@@ -43,6 +43,8 @@ Results:
     - map_assignment_courses -> (mapped, unmapped): input order within each group;
       mapped records are copies with local_course added.
     - build_binding_index -> binding_index; duplicate keys/targets raise ValueError.
+    - find_unbound_assignments -> current records without a binding, in input order;
+      independent of snapshot changes and submission status.
     - add_assignment_binding -> new bindings list; same binding adds nothing,
       conflicting bindings raise ValueError.
 
@@ -133,6 +135,17 @@ def build_binding_index(
         else:
             binded_dict[platform_id] = local_id
     return binded_dict
+
+
+def find_unbound_assignments(
+    assignments: Sequence[Assignment], binding_index: Mapping[tuple[str, str], tuple[str, int]]
+) -> list[Assignment]:
+    """Return assignments missing from a validated binding index, in input order."""
+    validate_assignment_ids(assignments)
+    return [
+        assignment for assignment in assignments
+        if (assignment["course_id"], assignment["assignment_id"]) not in binding_index
+    ]
 
 
 def add_assignment_binding(

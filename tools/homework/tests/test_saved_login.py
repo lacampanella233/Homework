@@ -83,6 +83,38 @@ class SavedLoginTests(unittest.TestCase):
                 read_saved("homeworks", "course_1")
         self.store.save.assert_not_called()
 
+    def test_authentication_and_response_failures_keep_safe_codes_without_changing_saved_login(self):
+        for reason in ("NOT_LOGGED_IN", "ERROR_FETCH_FROM_ID", "ERROR_ROAMING", "INVALID_RESPONSE", "UNEXPECTED_STATUS"):
+            with self.subTest(reason=reason):
+                response = subprocess.CompletedProcess([], 1, json.dumps({
+                    "reason": reason, "error": "fake-secret-payload", "extra": "fake-secret-payload",
+                }), "fake-secret-payload")
+                with patch("saved_login.subprocess.run", return_value=response):
+                    with self.assertRaises(HomeworkError) as caught:
+                        read_saved("homeworks", "course_1")
+                self.assertIn(reason, str(caught.exception))
+                self.assertNotIn("fake-secret-payload", str(caught.exception))
+                self.assertIsNone(caught.exception.login_reason)
+                self.store.save.assert_not_called()
+
+    def test_roaming_status_is_numeric_and_never_updates_or_blocks_saved_login(self):
+        for status in (403, 503, None, True, "fake-secret-payload", {}, 0, 600):
+            with self.subTest(status=status):
+                response = subprocess.CompletedProcess([], 1, json.dumps({
+                    "reason": "ERROR_ROAMING", "http_status": status, "extra": "fake-secret-payload",
+                }), "fake-secret-payload")
+                with patch("saved_login.subprocess.run", return_value=response):
+                    with self.assertRaises(HomeworkError) as caught:
+                        read_saved("courses")
+                message = str(caught.exception)
+                self.assertIn("ERROR_ROAMING", message)
+                self.assertNotIn("fake-secret-payload", message)
+                self.assertEqual("HTTP status:" in message, type(status) is int and 100 <= status <= 599)
+                if type(status) is int and 100 <= status <= 599:
+                    self.assertIn(f"HTTP status: {status}.", message)
+                self.assertIsNone(caught.exception.login_reason)
+                self.store.save.assert_not_called()
+
     def test_incomplete_list_diagnostics_only_use_known_endpoint_and_check_names(self):
         for check, message in (
             ("aaData", "aaData is missing or not an array"),

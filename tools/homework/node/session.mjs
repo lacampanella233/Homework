@@ -45,7 +45,10 @@ export function createLearnClient(session, { requestTimeout } = {}) {
   }
 
   const config = cookieJarConfig(jar);
-  const helper = new Learn2018Helper({ ...config, fetch: checkedHomeworkFetch(config.fetch), requestTimeout });
+  const helper = new Learn2018Helper({
+    ...config, fetch: checkedHomeworkFetch(config.fetch), requestTimeout,
+    cookieHeader: (url) => jar.getCookieString(url),
+  });
   helper.setCSRFToken(token);
   return helper;
 }

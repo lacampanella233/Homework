@@ -157,7 +157,7 @@ class HomeworkTests(unittest.TestCase):
 
     def test_read_homeworks_help_lists_action_and_options(self):
         result = self.ok('--help')
-        for value in ('ReadHomeworks', '--session-file', '--course-id'):
+        for value in ('ReadHomeworks', '--session-file', '--course-id', '--output'):
             self.assertIn(value, result.stdout)
         self.assertEqual(result.stderr, '')
 
@@ -168,6 +168,98 @@ class HomeworkTests(unittest.TestCase):
         self.assertIn('ReadHomeworks does not accept --apply', result.stderr)
         self.assertEqual(result.stdout, '')
         self.assertEqual(git(self.root, 'status', '--porcelain'), '')
+
+    def test_snapshot_cli_rejects_invalid_flag_combinations_before_dispatch(self):
+        target = self.base / 'snapshot.json'
+        for options, message in (
+            (['ReadHomeworks', '--course-id', 'course_a', '--overwrite'], '--output'),
+            (['ReadHomeworks', '--course-id', 'course_a', '--apply', '--overwrite'], '--output'),
+            (['ReadCourses', '--output', str(target)], '--output'),
+            (['Status', '--output', str(target)], '--output'),
+        ):
+            with self.subTest(options=options):
+                result = self.cli(*options)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(message, result.stderr)
+                self.assertEqual(result.stdout, '')
+        self.assertFalse(target.exists())
+        self.assertEqual(git(self.root, 'status', '--porcelain'), '')
+
+    def test_snapshot_cli_preview_does_not_read_or_mutate_a_dirty_repo(self):
+        target = self.root / '作业 snapshot.json'
+        (self.root / 'user-notes.txt').write_text('keep user notes')
+        status, refs = git(self.root, 'status', '--porcelain'), git(self.root, 'show-ref')
+        argv = [str(ENTRY), 'ReadHomeworks', '--course-id', 'course_a',
+                '--output', str(target), '--repo-path', str(self.root)]
+        output, errors = io.StringIO(), io.StringIO()
+        with patch.object(sys, 'argv', argv), patch(
+            'actions.read_homeworks.read_saved'
+        ) as saved, patch('actions.read_homeworks.read_node_homeworks') as reader, \
+                contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
+            self.assertEqual(homework_main(), 0)
+        saved.assert_not_called()
+        reader.assert_not_called()
+        self.assertIn(f'Output: {target}', output.getvalue())
+        self.assertIn('Preview only', output.getvalue())
+        self.assertEqual(errors.getvalue(), '')
+        self.assertFalse(target.exists())
+        self.assertEqual(git(self.root, 'status', '--porcelain'), status)
+        self.assertEqual(git(self.root, 'show-ref'), refs)
+
+    def test_snapshot_cli_apply_and_overwrite_work_with_both_login_sources(self):
+        session = self.write_json('fake-session.json', {})
+        data = [{'course_id': 'course_a', 'assignment_id': 'hw_1', 'title': '代数 ε-δ', 'due_at': ''}]
+        refs, status = git(self.root, 'show-ref'), git(self.root, 'status', '--porcelain')
+        for source in ('saved', 'file'):
+            target = self.base / f'作业 {source}.json'
+            argv = [str(ENTRY), 'ReadHomeworks', '--course-id', 'course_a',
+                    '--output', str(target), '--apply', '--repo-path', str(self.root)]
+            if source == 'file':
+                argv += ['--session-file', str(session)]
+            for assignments, flags in ((data, []), ([], ['--overwrite'])):
+                with self.subTest(source=source, count=len(assignments)):
+                    output, errors = io.StringIO(), io.StringIO()
+                    with patch.object(sys, 'argv', argv + flags), patch(
+                        'actions.read_homeworks.read_saved', return_value=assignments
+                    ) as saved, patch(
+                        'actions.read_homeworks.read_node_homeworks', return_value=assignments
+                    ) as reader, contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
+                        self.assertEqual(homework_main(), 0)
+                    if source == 'saved':
+                        saved.assert_called_once_with('homeworks', 'course_a')
+                        reader.assert_not_called()
+                    else:
+                        reader.assert_called_once_with('course_a', session, SCRIPTS.parent / 'node' / 'read-homeworks.mjs')
+                        saved.assert_not_called()
+                    self.assertEqual(json.loads(target.read_text(encoding='utf-8')), assignments)
+                    self.assertIn(f'Saved {len(assignments)} assignments', output.getvalue())
+                    self.assertEqual(errors.getvalue(), '')
+        self.assertEqual(session.read_text(encoding='utf-8'), '{}')
+        self.assertEqual(git(self.root, 'show-ref'), refs)
+        self.assertEqual(git(self.root, 'status', '--porcelain'), status)
+
+    def test_snapshot_cli_failure_or_interrupt_preserves_the_previous_file(self):
+        target = self.base / 'snapshot.json'
+        target.write_bytes(b'previous snapshot')
+        argv = [str(ENTRY), 'ReadHomeworks', '--course-id', 'course_a', '--output', str(target),
+                '--apply', '--overwrite', '--repo-path', str(self.root)]
+        for failing, error, code in (
+            ('read_saved', HomeworkError('Read failed'), 1),
+            ('save_assignments', OSError('Save failed'), 1),
+            ('save_assignments', KeyboardInterrupt(), 130),
+        ):
+            with self.subTest(failing=failing, error=type(error).__name__):
+                output, errors = io.StringIO(), io.StringIO()
+                with patch.object(sys, 'argv', argv), patch(
+                    'actions.read_homeworks.read_saved', return_value=[]
+                ), patch(f'actions.read_homeworks.{failing}', side_effect=error), \
+                        contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
+                    self.assertEqual(homework_main(), code)
+                self.assertEqual(target.read_bytes(), b'previous snapshot')
+                self.assertNotIn('Saved', output.getvalue())
+                self.assertNotIn('assignments:', output.getvalue())
+                self.assertIn('Interrupted' if code == 130 else 'ERROR:', errors.getvalue())
+                self.assertNotIn('Traceback', errors.getvalue())
 
     def test_read_homeworks_cli_missing_arguments_and_unsafe_paths_fail_read_only(self):
         directory = self.base / 'session-directory'
@@ -646,6 +738,12 @@ class HomeworkTests(unittest.TestCase):
             '  [course_1 / old] 更新已绑定\n'
             '    Local assignment: Algebra-1/6\n'
             '    Due: 2026-11-21\n'
+            '\n'
+            'Unbound assignments (2)\n'
+            '  [course_2 / new] 新增未绑定\n'
+            '    Due: 2026-11-20\n'
+            '  [course_2 / old] 更新未绑定\n'
+            '    Due: 2026-11-21\n'
         )
         self.assertEqual(result.stdout, expected_output)
         self.assertEqual(result.stderr, '')
@@ -653,6 +751,116 @@ class HomeworkTests(unittest.TestCase):
             self.assertEqual(path.read_bytes(), contents)
         self.assertEqual(git(self.root, 'show-ref'), original_refs)
         self.assertEqual(git(self.root, 'status', '--porcelain'), original_status)
+
+    def test_two_snapshot_rounds_reuse_the_previous_file_and_retain_unbound_work(self):
+        """Exercise the AI-assisted workflow using fake platform reads through the CLI."""
+        bound = dict(course_id='course_1', assignment_id='A', title='作业 A', due_at='2026-12-10')
+        unbound = dict(bound, assignment_id='B', title='作业 B')
+        updated = dict(bound, due_at='2026-12-12')
+        bindings = self.write_json('bindings.json', [
+            dict(course_id='course_1', assignment_id='A', local_course=self.course, local_number=1),
+        ])
+        paths = [self.base / f'snapshot-{letter}.json' for letter in 'ABC']
+
+        def export(path, records=None, error=None):
+            argv = [str(ENTRY), 'ReadHomeworks', '--course-id', 'course_1',
+                    '--output', str(path), '--apply', '--repo-path', str(self.root)]
+            with patch.object(sys, 'argv', argv), patch(
+                'actions.read_homeworks.read_saved', return_value=records, side_effect=error,
+            ), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                return homework_main()
+
+        for path, records in zip(paths[:2], ([bound], [bound, unbound])):
+            self.assertEqual(export(path, records), 0)
+        originals = {path: path.read_bytes() for path in (*paths[:2], bindings)}
+        first = self.ok('CompareAssignments', '--previous', str(paths[0]),
+                        '--current', str(paths[1]), '--bindings', str(bindings))
+        self.assertIn('New assignments (1)\n  [course_1 / B]', first.stdout)
+        self.assertIn('Updated assignments (0)', first.stdout)
+        self.assertIn('Unbound assignments (1)\n  [course_1 / B]', first.stdout)
+
+        for message in ('Network request timed out', 'Session expired', 'Incomplete homework list'):
+            with self.subTest(failure=message):
+                self.assertEqual(export(paths[2], error=HomeworkError(message)), 1)
+                self.assertFalse(paths[2].exists())
+                for path, before in originals.items():
+                    self.assertEqual(path.read_bytes(), before)
+
+        self.assertEqual(export(paths[2], [updated, unbound]), 0)
+        second = self.ok('CompareAssignments', '--previous', str(paths[1]),
+                         '--current', str(paths[2]), '--bindings', str(bindings))
+        self.assertIn('New assignments (0)', second.stdout)
+        self.assertIn('Updated assignments (1)\n  [course_1 / A]', second.stdout)
+        self.assertIn('Unbound assignments (1)\n  [course_1 / B]', second.stdout)
+        for path, before in originals.items():
+            self.assertEqual(path.read_bytes(), before)
+
+    def test_unbound_cli_survives_baseline_changes_and_preserves_order_and_files(self):
+        bound = dict(course_id='course_1', assignment_id='hw_1', title='已绑定', due_at='')
+        first = dict(bound, assignment_id='hw_9', title='代数待绑定', due_at='2026-12-10')
+        second = dict(bound, course_id='course_2', title='物理待绑定', due_at='2026-12-11')
+        records = [first, bound, second]
+        current = self.write_json('当前 snapshot.json', records)
+        bindings = self.write_json('bindings.json', [
+            dict(course_id='course_1', assignment_id='hw_1', local_course='Algebra-1', local_number=7),
+            dict(course_id='absent', assignment_id='old', local_course='Physics-1', local_number=1),
+        ])
+        mapping = self.write_json('mapping.json', {'course_1': 'Algebra-1'})
+        (self.root / 'user-notes.txt').write_bytes(b'keep user notes')
+        refs, status = git(self.root, 'show-ref'), git(self.root, 'status', '--porcelain')
+        expected_unbound = (
+            'Unbound assignments (2)\n'
+            '  [course_1 / hw_9] 代数待绑定\n'
+            '    Local course: Algebra-1\n'
+            '    Due: 2026-12-10\n'
+            '  [course_2 / hw_1] 物理待绑定\n'
+            '    Local course: (unmapped)\n'
+            '    Due: 2026-12-11\n'
+        )
+        for previous_records, new_count in (([], 3), (records, 0)):
+            with self.subTest(new_count=new_count):
+                previous = self.write_json('previous.json', previous_records)
+                originals = {p: p.read_bytes() for p in (previous, current, bindings, mapping)}
+                contents = set(self.base.iterdir())
+                result = self.ok('CompareAssignments', '--previous', str(previous), '--current', str(current),
+                                 '--bindings', str(bindings), '--course-mapping', str(mapping))
+                self.assertIn(f'New assignments ({new_count})', result.stdout)
+                self.assertIn('Updated assignments (0)', result.stdout)
+                self.assertEqual('Unbound assignments' + result.stdout.split('\nUnbound assignments', 1)[1],
+                                 expected_unbound)
+                self.assertEqual(result.stderr, '')
+                for path, contents_before in originals.items():
+                    self.assertEqual(path.read_bytes(), contents_before)
+                self.assertEqual(set(self.base.iterdir()), contents)
+        self.assertEqual(git(self.root, 'show-ref'), refs)
+        self.assertEqual(git(self.root, 'status', '--porcelain'), status)
+
+    def test_unbound_cli_reports_zero_for_all_bound_or_an_empty_current_snapshot(self):
+        assignment = dict(course_id='course_1', assignment_id='hw_1', title='作业', due_at='')
+        previous = self.write_json('previous.json', [assignment])
+        bindings = self.write_json('bindings.json', [
+            dict(course_id='course_1', assignment_id='hw_1', local_course='Algebra-1', local_number=7),
+        ])
+        for records in ([assignment], []):
+            with self.subTest(empty=not records):
+                current = self.write_json('current.json', records)
+                result = self.ok('CompareAssignments', '--previous', str(previous),
+                                 '--current', str(current), '--bindings', str(bindings))
+                self.assertEqual(result.stdout,
+                                 'New assignments (0)\n\nUpdated assignments (0)\n\nUnbound assignments (0)\n')
+                self.assertEqual(result.stderr, '')
+
+    def test_unbound_cli_distinguishes_no_binding_source_from_an_empty_binding_file(self):
+        assignment = dict(course_id='course_1', assignment_id='hw_1', title='作业', due_at='')
+        snapshot = self.write_json('snapshot.json', [assignment])
+        bindings = self.write_json('bindings.json', [])
+        options = ('CompareAssignments', '--previous', str(snapshot), '--current', str(snapshot))
+        without = self.ok(*options)
+        self.assertEqual(without.stdout, 'New assignments (0)\n\nUpdated assignments (0)\n')
+        with_bindings = self.ok(*options, '--bindings', str(bindings))
+        self.assertIn('Unbound assignments (1)\n  [course_1 / hw_1] 作业\n', with_bindings.stdout)
+        self.assertNotIn('Local course:', with_bindings.stdout)
+        self.assertEqual(with_bindings.stderr, '')
 
     def test_compare_assignments_empty_bindings_keep_assignments(self):
         assignment = dict(course_id='course_1', assignment_id='hw_1',
@@ -840,6 +1048,7 @@ class HomeworkTests(unittest.TestCase):
         self.assertIn('[course_1 / B]', new_output)
         self.assertIn(f'Local course: {self.course}', new_output)
         self.assertIn('Local assignment: (unbound)', new_output)
+        self.assertIn('Unbound assignments (1)\n', result.stdout)
         self.assertIn('Updated assignments (1)', result.stdout)
         self.assertIn('[course_1 / A]', updated_output)
         self.assertIn(updated_a['due_at'], updated_output)
@@ -865,6 +1074,7 @@ class HomeworkTests(unittest.TestCase):
         self.assertIn('[course_1 / B]', new_output)
         self.assertIn(f'Local assignment: {self.course}/3', new_output)
         self.assertNotIn('(unbound)', new_output)
+        self.assertIn('Unbound assignments (0)\n', result.stdout)
 
         # A later snapshot missing B must not remove its binding.
         result = self.ok('CompareAssignments', '--previous', str(current),

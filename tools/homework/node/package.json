@@ -10,6 +10,6 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@robertying/thu-learn-lib": "9.1.4"
+    "@robertying/thu-learn-lib": "9.2.3"
   }
 }

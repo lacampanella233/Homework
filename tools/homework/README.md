@@ -1,10 +1,10 @@
 # Homework Manager：业务逻辑与 CLI 手册
 
-Homework Manager 提供本地作业管理命令：查询仓库、创建课程和作业、编译、同步与完成作业，以及比较离线作业快照、登记平台作业与本地作业的对应关系、导入本地浏览器会话缓存。
+Homework Manager 提供本地作业管理命令：查询仓库、创建课程和作业、编译、同步与完成作业，以及读取网络学堂课程和作业、保存与比较快照、登记平台与本地作业的对应关系、下载题目附件、管理本机登录和浏览器会话缓存。
 
-程序位于 `tools/homework/`，可直接从终端、VS Code Task 或未来插件调用；Skill 只指导 AI 如何使用同一个 CLI。程序、测试和依赖均在本目录维护。
+程序位于 `tools/homework/`，可从终端、VS Code Task 或 AI 调用；Skill 指导 AI 使用同一个 CLI。
 
-本文由 AI 辅助编写，已有行为依据当前源码说明，待开发流程明确标为规划。仓库规则见 [AGENTS.md](../../AGENTS.md)，Codex 操作约束见 [SKILL.md](../../.agents/skills/homework-manager/SKILL.md)，开发路线与进度见 [AUTOMATION_PLAN.md](../../AUTOMATION_PLAN.md)。
+本文由 AI 辅助编写。仓库规则见 [AGENTS.md](../../AGENTS.md)，Codex 操作约束见 [SKILL.md](../../.agents/skills/homework-manager/SKILL.md)。开发计划与进度单独记录在 [AUTOMATION_PLAN.md](../../AUTOMATION_PLAN.md)。
 
 ## 1. 运行入口
 
@@ -25,6 +25,17 @@ python3 tools/homework/scripts/homework.py Status
 - 含空格的参数用引号包围，例如 `--bindings "/path/with spaces/bindings.json"`。
 - `--help` 展示统一参数列表；各 Action 适用的参数以本文对应条目为准。
 
+### 网络学堂依赖
+
+平台读取需要 Node.js >=22。Node 客户端使用固定版本的 `@robertying/thu-learn-lib`，实际版本见 [package.json](node/package.json) 和 [package-lock.json](node/package-lock.json)。在仓库根目录安装并检查：
+
+```sh
+npm --prefix tools/homework/node ci --ignore-scripts --no-audit --no-fund
+npm --prefix tools/homework/node run check
+```
+
+`npm ci` 按锁文件安装，会替换 `tools/homework/node/node_modules`；该目录由 Git 忽略。`--ignore-scripts` 禁用依赖安装脚本，无需全局安装客户端。加载检查只检查客户端接口，不登录或查询课程。
+
 ## 2. 业务流程
 
 ### 2.1 日常作业管理
@@ -42,7 +53,7 @@ Status 查询
 
 作业位于 `<course>/<number>/<number>.tex`，分支名为 `<course>-HW<number>`。新作业复制根目录当前版本的 `homework.sty`，保留旧作业中的历史副本。同名编译 PDF 可追踪，其他题目和图形 PDF 保持本地、被 Git 忽略；原件不能只依靠 Git 恢复。
 
-### 2.2 阶段二总流程：离线作业识别与绑定（已实现）
+### 2.2 作业识别与绑定
 
 快照记录观察到的作业信息，课程映射提供默认建议，作业绑定保存人工确认的本地位置。典型调用过程如下；每个命令独立执行，预览后需要重新运行并加 `--apply`，不会等待交互式确认。
 
@@ -72,7 +83,7 @@ flowchart TD
 
 - 用 `(course_id, assignment_id)` 识别平台作业，不根据标题匹配。身份在每份快照内必须唯一。
 - 当前存在、旧快照不存在：新增。身份相同但 `title` 或 `due_at` 变化：更新。
-- 信息相同的作业不显示；只在旧快照中出现的记录不产生删除操作。新增和更新各自保持当前快照中的顺序。
+- 信息相同的作业不列入新增或更新；只在旧快照中出现的记录不产生删除操作。新增和更新各自保持当前快照中的顺序。
 - 截止时间目前按字符串比较，不计算时区、逾期或剩余时间。
 - 比较命令不写文件，也不会自动把 `current` 保存成下一次的 `previous`。
 
@@ -93,10 +104,15 @@ flowchart TD
 | `Local course: (unmapped)` | 提供了映射文件，但没有该课程的条目 |
 | `Local assignment: ...` | 已确认的具体绑定 |
 | `Local assignment: (unbound)` | 提供了绑定文件，但没有该项作业的绑定 |
+| `Unbound assignments (N)` | 提供绑定文件后，从完整当前快照查询的全部未绑定作业 |
 
 未提供对应文件时，省略对应行，表示本次未查询该来源。如果默认课程与已有绑定不同，仅对本次显示的受影响记录向 `stderr` 输出 `WARNING:`，继续展示，退出码仍为 `0`。
 
 “新增”和“未绑定”是独立概念：绑定 B 后，继续比较同一对快照，B 仍属于新增，只是现在会显示它的本地位置。
+
+`CompareAssignments` 提供 `--bindings` 时，在新增和更新之后追加 `Unbound assignments (N)`，按 `(course_id, assignment_id)` 从完整 current 快照筛选并保持原顺序。没有变化的作业也会出现；某条作业可能同时属于新增/更新和未绑定，因此三项数量不能相加。提供课程映射时，未绑定列表也显示默认课程或 `(unmapped)`。未绑定只表示缺少本地对应关系，不等于未提交或未完成，不自动创建作业。
+
+不提供 --bindings 时，不显示该部分，表示未查询而非未绑定数量为 0；提供空绑定列表 [] 时，完整当前快照中的全部作业都是未绑定。全部已绑定或当前快照为空时显示 0。此查询不修改快照、映射、绑定或 Git。
 
 **确认和保存**
 
@@ -108,156 +124,82 @@ flowchart TD
 
 备份固定为原文件名加 `.bak`，例如 `bindings.json.bak`，每次覆盖上一次备份，只保留上一版。备份失败停止保存；保存使用同目录临时文件替换目标，失败会报错，已完成的备份保留。没有自动恢复、历史轮换或并发写入协调机制。
 
-### 2.3 阶段二验收流程：2.7 串联场景（已通过）
+### 2.3 网络学堂读取与快照比较
 
-这一图记录验收场景，不增加新的生产功能。现有 `test_offline_assignment_workflow` 通过真实 CLI 串联两个 Action，在临时目录和隔离仓库中检查结果。
-
-```mermaid
-flowchart TD
-    T0[准备旧、新快照及课程映射<br/>A 已绑定，B 尚未绑定] --> T1[比较：A 截止时间更新，B 新增]
-    T1 --> T2[预览绑定 B<br/>绑定文件不变，不创建备份]
-    T2 --> T3[显式执行绑定 B<br/>保留 A，备份旧列表，保存 B]
-    T3 --> T4[比较同一对快照<br/>B 仍为新增，同时显示本地位置]
-    T4 --> T5[比较后续暂时缺少 B 的快照<br/>已有绑定仍保留]
-    T5 --> T6[用含 B 的快照重复绑定 B<br/>无需修改，备份保持不变]
-    T6 --> T7[核对输入、作业源文件及 Git 状态未变]
-```
-
-该场景说明：快照描述平台信息，绑定描述已确认的对应关系。两者独立保存；平台记录一次缺项，不构成删除本地绑定的依据。
-
-### 2.4 阶段三：网络学堂只读读取（逐步接入）
-
-阶段三把模拟数据换成网络学堂返回的数据，再复用阶段二规则。用户已选择 [robertying/thu-learn-lib](https://github.com/robertying/thu-learn-lib)，已确认真实课程和作业读取，以及间隔 12 小时后仍能读取。响应结构/计数检查经过修正后，已通过离线测试及用户本次真实重读；自动保存快照仍待接入。以下是目标流程，当前 CLI 尚不能执行这条完整链路。
+网络适配层通过 [robertying/thu-learn-lib](https://github.com/robertying/thu-learn-lib) 读取平台数据。`ReadCourses` 查询当前学期的学生课程；`ReadHomeworks` 查询指定课程的普通作业列表，可按授权保存快照，再交给 `CompareAssignments` 比较。
 
 ```mermaid
 flowchart TD
-    H[人工选择学期与一门课程] --> A[建立或复用有效会话<br/>需要认证时通过官方入口完成]
-    A --> N[Node.js 调用已选 fork<br/>读取课程与作业列表]
-    N --> J[将 JSON 结果交给 Python]
-    J --> T[normalize_homeworks<br/>转换为已有作业记录格式]
-    T --> V{结果完整且字段有效}
-    N -- 网络或会话错误 --> E[报错并保留上一份完整快照]
+    H[ReadCourses 获取平台课程 ID] --> A[选择一门课程与登录方式]
+    A --> P[ReadHomeworks --output 预览保存路径]
+    P --> F[确认后重新运行并加 --apply]
+    F --> N[读取作业列表]
+    N --> V{列表完整且字段有效}
+    N -- 网络或认证错误 --> E[报错并保留旧快照]
     V -- 否 --> E
-    V -- 是 --> C[复用阶段二比较规则与绑定查询]
-    P[上一份完整快照] --> C
-    B[可选课程映射与绑定文件] --> C
-    C --> S[成功后保存本次完整快照<br/>作为下次比较的基准]
-    C -- 比较或校验失败 --> E
+    V -- 是 --> S[安全保存快照并显示结果]
     S -- 保存失败 --> E
-    S --> O[展示新增、更新和已有绑定]
+    S --> C[CompareAssignments 比较同课程的两份快照]
+    Previous[上一份完整快照] --> C
+    B[可选课程映射与绑定文件] --> C
+    C --> O[展示新增、更新及未绑定作业]
+    O --> R[下次将本次快照传给 --previous]
 ```
 
-**分步开发与学习安排**
+图中是保存与比较流程：预览不请求平台，添加 `--apply` 后才读取和保存。不指定 `--output` 则立即读取并显示列表。每门课程单独保留快照，下次直接选择本次文件作为 `--previous`。提供 `--bindings` 后，未绑定查询始终检查完整当前快照，包括没有变化的作业。
 
-| 小步 | 工作与验证目标 | 分工与重点 |
-|---|---|---|
-| 3.1 调查客户端（已完成） | 核对许可证、认证与读取接口，选择 fork | AI 调查，用户判断取舍 |
-| 3.2 字段转换（已完成） | `normalize_homeworks` 的 5 项离线测试验证字段映射、顺序、输入保持和重复身份 | 用户写 Python，AI 审查并补测试；学习外部格式与内部格式的边界 |
-| 3.3 最小进程通信 | 作业模拟通信已验证；Python/Node 课程链路已通过真实读取 | 学习输入输出、退出码及依赖管理 |
-| 3.4 一门真实课程验证 | 课程、作业列表及间隔使用已通过本次真实验证 | 用户实践 Python 并核对网页；AI 负责 Node 适配与测试 |
-| 3.5 快照与现有流程衔接 | 完整读取、校验、比较后保存快照；失败保留上次完整结果 | 复用已有数据规则；具体 CLI、保存方式和首次基准初始化在这一步明确 |
-| 3.6 阶段验收 | 模拟网络失败、会话过期与部分列表失败，核对错误不会被当成空列表；人工核对真实结果 | 自动测试复用 `unittest`，真实账号检查单独进行 |
+**读取范围与完整性**
 
-**模块边界**
+- SDK 合并未交、已交未批、已批三类普通作业列表，额外查询优秀作业元数据；优秀作业不会作为额外普通记录输出，其查询失败不影响普通列表。
+- 三类普通列表任一失败，整次读取失败，不返回部分作业。明确的空列表是合法结果，错误不会被当成空列表。
+- 成功响应的 `aaData` 必须为数组，`iTotalDisplayRecords` 必须为非负安全整数或纯数字字符串，数组长度必须等于该总数。
+- `iTotalDisplayRecords` 是筛选后总数，不使用筛选前的 `iTotalRecords`；不要求响应回显 `iDisplayStart`、`iDisplayLength`，不以 30 条限制数量。
+- 不自动翻页；发现截断或计数异常就报错。完整性检查依赖服务端计数准确。
+- 读取命令不获取单份作业详情、下载附件、创建本地作业或提交答案，也不修改绑定或 Git。保存快照需要显式指定 `--output`。
 
-- Node 程序只负责调用现有客户端；Python 保留 CLI、字段转换、比较和存储。先使用短时子进程，不增加 HTTP 服务或常驻进程。
-- 进程成功时以 JSON 传递数据，诊断日志与数据分开，日志不包含密码、Cookie 或令牌。有效会话可复用，具体认证、会话交接和存储方式在真实访问前明确，凭据不经过 AI 对话。
-- Python 的转换入口先把 `baseId`、`title`、`deadline` 对应到 `assignment_id`、`title`、`due_at`，课程 ID 由调用上下文提供。`id` 与 `baseId` 含义不同；真实课程验证后确认身份及时间约定。
-- 快照同步和绑定保存是独立流程。同步不修改 `bindings.json`，新作业的具体位置仍通过 `BindAssignment` 人工确认。
+**模块分工**
 
-**保存与验收边界**
+Node 子进程调用 SDK，通过 JSON 向 Python 传递数据；Python 负责字段校验与转换、CLI、比较和存储。诊断与数据分开，不输出密码、Cookie 或令牌。平台读取与绑定保存相互独立，具体本地位置通过 `BindAssignment` 确认。
 
-新快照必须对应明确的课程范围并完整读取。合法的空列表可以是正常结果；超时、会话失效或部分读取失败不能被吞掉后当作空列表保存。确认数据、比较和保存均成功后，才推进下一次比较的基准；失败时保留上一次完整快照。
+### 2.4 本地原件归档
 
-图中的自动保存和基准推进是阶段三的规划，不是当前 `CompareAssignments` 的行为。阶段三先验证一门课程，之后再扩展范围；附件下载归入阶段四，作业初始化与转录衔接归入阶段五，平台辅助提交归入阶段六。
+[archive_attachment](scripts/attachment_storage.py) 将原始附件保存到对应的 `<course>/<number>/`，返回实际保存文件的 `Path`。它是供 `DownloadAttachments` 复用的底层 Python 接口，调用即复制文件。
 
-推进比较基准只表示已读取这次信息，不代表作业已绑定或已完成；推进后如何继续查询未绑定记录，在 3.5 接入实际 CLI 时明确。
-
-**本地通信示例（AI 辅助实现）**
-
-[learn_bridge.py](scripts/learn_bridge.py) 提供 `read_node_homeworks(course_id, session_file, script_path)`：启动 `node <script_path> <session_file> <course_id>`，分别捕获 UTF-8 标准输出和标准错误，最多等待 30 秒。两个路径先展开 `~` 再转换为绝对路径。脚本成功时，标准输出必须仅含一个 JSON 列表，每条记录的 `baseId`、`title`、`deadline` 均为字符串；额外字段允许存在。Python 检查这些字段后复用 `normalize_homeworks`，重复身份仍由已有规则拒绝。
-
-进程启动失败、超时、非零退出或无效输出均报错；不会变成成功的空列表。标准错误不混入 JSON，也不自动展示其可能包含的敏感内容；异常转换用 from None 抑制原始异常链。通信测试使用[假数据脚本](tests/fixtures/mock_learn.mjs)，并用模拟 fetch 验证 Python→Node→实际 SDK 链路；均不访问真实网络，不证明平台列表完整或认证可用。假数据脚本接受会话路径参数但不读取文件，因此下面的示例不需要创建会话文件。
-
-在仓库根目录运行以下示例，可以看到转换后的内部作业记录：
-
-```sh
-python3 -B - <<'PY'
-import json
-from pathlib import Path
-import sys
-
-program = Path("tools/homework")
-sys.path.insert(0, str(program / "scripts"))
-from learn_bridge import read_node_homeworks
-
-assignments = read_node_homeworks(
-    "course_1", Path("unused-session.json"), program / "tests/fixtures/mock_learn.mjs"
-)
-print(json.dumps(assignments, ensure_ascii=False, indent=2))
-PY
+```text
+archive_attachment(source, assignment_dir) -> Path
 ```
 
-**客户端依赖准备（AI 辅助配置）**
+- `source`、`assignment_dir` 接受字符串或 `Path`，支持 `~` 和相对路径；相对路径按终端工作目录解释。
+- 调用方根据已确认的作业绑定解析目标目录；目录必须预先存在，不存在时先通过 `NewHomework` 初始化。源文件必须为普通文件，源文件和目标目录均不能是符号链接。
+- 文件名取自 `source.name`，尽量保留原名，例如 `Algebra-1/7/HW7.pdf`；下载适配需在临时目录保留经过校验的原始附件名。同名同内容复用；同名不同内容另存为 `HW7-2.pdf`、`HW7-3.pdf` 等，再次保存相同版本会复用对应文件。不同原始文件名分别保留。
+- `<number>.*`（包括主 `.tex`、编译 PDF 和日志）、`homework.sty`、`latexmkrc` 等名称会加 `source-` 前缀，点号开头的名称加 `source` 前缀。例如附件 `7.pdf` 保存为 `source-7.pdf`，即使尚未编译也不会占用 `7.pdf`；`.gitignore` 保存为 `source.gitignore`。非法路径字符、控制字符及不安全结尾报错。
+- 先复制到作业目录中的临时文件，完整复制后才发布正式文件；失败或中断时清理临时文件，不修改源文件。SHA-256 仅用于比较内容，不作为文件名或另建内容库。
+- 已有文件从不覆盖；重名目录或符号链接会跳过并选择下一编号，不跟随链接。原始题目 PDF 继续被 Git 忽略，只有编译后的 `<number>.pdf` 放行；Git 不能恢复这些原件，需要时另外备份。
+- 函数只保存字节，不判断 PDF 或下载响应是否有效，不访问网络或改变绑定。平台作业到目录的对应关系复用现有绑定。
 
-Node 部分集中在 [node/](node/)；现有 Python CLI 仍只使用标准库。根据[已核对版本的配置](https://github.com/robertying/thu-learn-lib/blob/0305ee55364546bc604c7af8bae183400956a952/package.json)，安装 `@robertying/thu-learn-lib@9.1.4`，运行要求为 Node >=22。
+### 2.5 附件读取与临时下载
 
-| 文件或目录 | 用途 |
-|---|---|
-| [package.json](node/package.json) | 直接依赖的固定版本、Node 要求和检查命令；`private` 防止误发布 |
-| [package-lock.json](node/package-lock.json) | 固定实际解析出的依赖版本、下载位置及完整性摘要；与配置一同保留 |
-| `node_modules/` | 下载的库及间接依赖；由局部 `.gitignore` 忽略，可按锁文件重建 |
-| [check-client.mjs](node/check-client.mjs) | 导入客户端和 Cookie 配置，创建空会话对象，检查所需读取方法存在 |
+[homework-attachments.mjs](node/homework-attachments.mjs) 提供由 `DownloadAttachments` 调用的底层 Node 接口。`ReadCourses`、`ReadHomeworks` 仍只读取列表。
 
-在仓库根目录安装锁定依赖并运行检查：
-
-```sh
-npm --prefix tools/homework/node ci --ignore-scripts --no-audit --no-fund
-npm --prefix tools/homework/node run check
+```text
+readHomeworkAttachments(helper, courseId, assignmentId) -> Promise<attachments>
+downloadAttachment(helper, attachment, temporaryDir, {requestTimeout = 10000}) -> Promise<file>
+downloadHomeworkAttachments(helper, courseId, assignmentId, temporaryDir) -> Promise<files>
 ```
 
-[`npm ci`](https://docs.npmjs.com/cli/v11/commands/npm-ci/) 按锁文件重新安装依赖，会替换该项目的 `node_modules`；`--ignore-scripts` 禁用依赖安装脚本。首次锁文件由本项目的 `npm install` 生成，后续重建使用上述命令，无需全局安装客户端或另外安装 pnpm。
-
-检查脚本不调用登录或课程接口，也不是交给 `read_node_homeworks` 的读取脚本：它输出检查结果文本，而桥接函数要求作业 JSON 列表。Node 课程、作业读取分别由 read-courses.mjs、read-homeworks.mjs 提供；Python 公开入口分别为 ReadCourses、ReadHomeworks，均已通过离线验收。
-
-**会话恢复：课程读取已通过真实验证**
-
-所选版本的[认证说明](https://github.com/robertying/thu-learn-lib/blob/0305ee55364546bc604c7af8bae183400956a952/README.md#logging-in)支持恢复 Cookie jar，并通过 `setCSRFToken` 恢复对应令牌。`ensureSession()` 会发送会话探测请求；没有凭据提供器时，会话过期直接失败。Cookie jar 不会自动继承浏览器状态，其序列化格式也不同于浏览器直接导出的 Cookie 文件。
-
-AI 新增 [session.test.mjs](node/session.test.mjs)，用假 Cookie、假令牌和替换后的 `fetch` 验证：恢复后传递 Cookie/令牌、过期后停止且不尝试密码登录，以及缺少令牌时不能只凭 Cookie 恢复。这三项测试均通过，没有真实网络访问：
-
-```sh
-npm --prefix tools/homework/node test
-```
-
-首次验证由用户在官方网页手工登录，使用仓库外 `~/Library/Application Support/Homework/session.json`。这是明文的 Cookie/CSRF 临时缓存，2026-12-02 用户已确认这种方式能正确读取课程。此后用户明确委托 AI 实现更便捷的长期登录：默认使用 macOS 钥匙串和 SDK 自动重登，设置方法见 [4.8](#48-保存登录与自动重新登录)。旧 JSON 文件保留，只有显式指定 --session-file 时使用；不会自动导入或删除它。AI 未读取真实会话或访问账号。
-
-Python/Node 课程链路与公开 ReadCourses Action 已通过模拟测试及用户本机真实验证。首轮作业核对只针对用户选择的一门课程，失败不推进快照基准。
-
-当前用户选择 Chrome，先核对“代数-1”。从 Chrome Network 的同一成功请求中读取 Cookie 值及解码后的 `_csrf` 查询参数，通过 ImportSession 本地隐藏输入交接，再构造 Cookie jar；课程接口已验证，作业接口尚未真实核对。“物理-1”待下载作业作为后续识别与附件归档案例保留。
-
-会话存储位于 [session_storage.py](scripts/session_storage.py)：AI 辅助实现的 `validate_session_path` 展开 `~`、返回绝对路径，拒绝目标符号链接、当前仓库内的路径及已存在的非普通文件；检查本身不创建目录或读取内容。用户实现的 `save_session` 用私有临时文件保存 UTF-8 JSON，默认拒绝覆盖，只有 `overwrite=True` 才替换；失败时清理本次临时文件，不保留历史备份。通过 [ImportSession](#45-本地会话导入) 调用；自动测试只用假数据，真实会话由用户在本机管理。文件权限不等于加密。
-
-**Node 会话转换与加载（AI 辅助实现，离线验证）**
-
-[session.mjs](node/session.mjs) 提供两个入口，均不发请求、不配置密码登录：
-
-| 函数 | 输入与结果 |
-|---|---|
-| `createLearnClient(session)` | 两字段对象 → 配置好 Cookie 和 CSRF token 的 `Learn2018Helper`；同步，不读文件 |
-| `await loadLearnClient(sessionFile)` | 显式文件路径 → 异步读取 UTF-8 JSON、解析并复用上一个函数，得到客户端；不改写文件 |
-
-加载失败时报简短的 `Error`，JSON 语法错误报 `SyntaxError`；不传播可能含文件内容的原始解析诊断或 cause。字段和 Cookie 校验仍由 `createLearnClient` 完成。加载函数不发请求；公开 ReadCourses Action 通过下述 Node 脚本和 Python 桥接读取课程。两个工厂函数支持可选 `{requestTimeout}`（毫秒），未指定时保留 SDK 默认行为。
-
-Cookie header 是 `name=value; other=value` 字符串，与 `CookieJar.fromJSON` 所需格式不同。转换函数按分号拆开各项，保留值中的等号及空值，复用库的 `CookieJar`，将 Cookie 限定到 `https://learn.tsinghua.edu.cn` 的当前主机、路径 `/` 并设置 Secure。请求头不含原 Cookie 的路径和到期元数据，这些信息不能从该字符串恢复；重复名称会报错，避免在同一路径下静默覆盖。
-
-字段必须是非空字符串；控制字符、不合适的 Cookie 名称及重复名称均报 `TypeError`。错误不附带输入内容或可能包含原值的底层异常。[session-client.test.mjs](node/session-client.test.mjs) 的 12 项测试覆盖转换和加载、输入及文件保持、多 Cookie 和特殊值、无效输入、Cookie 的主机与 HTTPS 范围及会话失效；文件测试使用临时目录和假数据，全局 fetch 均被替换。连同已有库接口测试，共 15 项 Node 测试通过，不代表真实服务端认证已通过。
+- `helper` 是已有会话客户端。读取时先查询指定课程的列表，以 `baseId` 对应的 `assignmentId` 精确选择一条，再调用 SDK 的 `getHomeworkDetail`；身份缺失或重复报错。
+- 当前 SDK 只暴露一份教师题目附件，因此结果为 0 或 1 条。不选择参考答案、学生提交文件或批改附件；真实使用需核对网页，不能据此保证多附件场景完整。
+- 内部附件对象仅含 SDK 的 `id`、`name`、`downloadUrl`。下载地址可能包含认证参数，只在 Node 内存中使用，不写入日志或持久记录。
+- 下载复用 SDK 的 `download` 处理会话、Cookie、CSRF 和受限重登。底层请求不跟随重定向；重定向、HTTP 错误、空文件、部分响应、长度不符或超时均报错并清理本次临时文件。
+- `temporaryDir` 必须是调用方准备的私有临时目录，拒绝直接符号链接。文件按经过校验的原名写入，权限为 600，已有目标不覆盖。文件名中的目录分隔符、控制字符等报错。
+- HTML 错误响应不能作为普通 PDF 或图片保存；PDF 还检查前 1024 字节中的 `%PDF-` 标记。这是基础响应检查，不是完整的 PDF 解析或内容正确性验证；其他格式不做专门的文件结构校验。
+- 成功返回 `{attachment_id, filename, path, size}`，其中 `size` 为实际字节数，不包含 URL 或凭据。调用方核对路径位于自己的临时目录后，再通过 `archive_attachment` 保存到已确认的作业目录，并负责清理临时目录。
 
 ## 3. JSON 数据约定
 
 文件使用 UTF-8。以下 ID、日期和本地位置均为格式示例；文件名由调用方选择，没有隐式的默认数据目录。状态文件优先保存在仓库外，以便跨作业分支使用。
 
-**课程列表**（ReadCourses 已通过离线测试和用户本机真实验证）：Node 成功时向 Python 输出一个对象。
+**课程列表**：Node 向 Python 传递的对象；`ReadCourses` 将其显示为文本。
 
 ```json
 {
@@ -273,23 +215,7 @@ Cookie header 是 `name=value; other=value` 字符串，与 `CookieJar.fromJSON`
 - 允许额外字段。SDK 字段 id、englishName 分别转换为 course_id、english_name；显示名不用于生成本地目录。
 - 查询失败通过 stderr 和非零退出码表示，不伪装成成功的空列表。此结构独立于现有作业列表接口。
 
-Python 的 [validate_course_list](scripts/learn_data.py) 按用户委托由 AI 实现，接收已解析的对象；合法时返回 None，非法时抛 ValueError 并指出字段或课程索引。校验不修改输入、不读写文件或访问网络；8 项新增测试覆盖结构、类型、空 ID、重复 ID、可空英文名和输入保持。
-
-**Node 课程读取进程接口（AI 辅助实现）**
-
-[read-courses.mjs](node/read-courses.mjs) 的内部命令格式为 `node read-courses.mjs <session-file>`，只接收会话文件路径，不接收 Cookie 或 token 值。它加载客户端，依次调用 getCurrentSemester、getCourseList，再将 id/englishName 转为上述字段；默认学生视角、不额外查询课表，也不重复调用 ensureSession。
-
-成功向 stdout 输出一份 JSON，退出码 0；读取、会话失效或请求失败时 stdout 不输出部分结果，stderr 只给简短诊断，退出码 1；参数数量不合适时退出码 2。Python 接入后仍须调用 validate_course_list 检查收到的数据。
-
-课程请求上限暂定每次 10 秒，正常两次串行请求；Python 课程桥接设置 30 秒进程总上限。8 项课程测试用假会话、模拟 fetch 和隔离子进程核对结果、失败与退出码；实际 SDK 超时用 5 毫秒模拟验证。课程读取已由用户完成真实验证，自动测试仍不使用真实账号。
-
-Python 的 [read_node_courses(session_file, script_path)](scripts/learn_bridge.py) 由 AI 沿用已有通信模式实现：将两个路径规范化后通过参数列表启动 Node，分别捕获 UTF-8 stdout/stderr，先核对退出码，再解析 JSON 并调用 validate_course_list，返回课程对象。失败不返回空列表，不透传原始诊断或可能带输出内容的异常链。ReadCourses Action 复用现有检查拒绝仓库内路径、目标符号链接与非普通文件；底层桥接不替调用方选择或授权路径。
-
-[11 项课程桥接测试](tests/test_learn_course_bridge.py) 覆盖进程失败、参数、编码、数据与完整 SDK 假响应链路；后者需要锁定 Node 依赖，缺失时会跳过，不能将跳过视为通过。作业桥接沿用独立函数，未抽取额外的通用调用框架。
-
-**Node 作业读取进程接口（AI 辅助实现）**
-
-[read-homeworks.mjs](node/read-homeworks.mjs) 的内部接口为 `node read-homeworks.mjs <session-file> <course-id>`。复用 loadLearnClient，调用 getHomeworkList(courseId, {details: "none"})，不查询单份作业详情、不下载附件。成功时 stdout 输出一个列表，保持 SDK 字段名：
+**平台作业记录**：Node 向 Python 传递的列表，保留 SDK 字段名。
 
 ```json
 [
@@ -297,21 +223,7 @@ Python 的 [read_node_courses(session_file, script_path)](scripts/learn_bridge.p
 ]
 ```
 
-SDK 将未交、已交未批、已批三类列表按顺序合并，并额外查询优秀作业元数据，共四个并行请求。三类普通列表任一报错则整次失败；可选优秀作业列表失败不影响结果，其记录不作为额外普通作业输出。每个请求上限为 10 秒；会话失效不自动登录或重试，已启动的并行请求可能继续到完成或超时。退出码沿用成功 0、执行失败 1、参数错误 2，失败不输出部分 JSON，也不传播 SDK 原始诊断。
-
-字段与重复身份校验继续由 Python 负责；此处不自动去重。SDK 本身会把缺失 object/aaData 兜底为空列表；现由 AI 辅助实现的 [homework-response.mjs](node/homework-response.mjs) 在 SDK 读取响应前检查三类普通列表的成功响应：
-
-- aaData 必须为数组；空数组在筛选后总数为 0 时有效。
-- iTotalDisplayRecords 必须提供，接受非负安全整数或仅含数字的字符串；缺失、null、布尔值等均报错，不假定为 0。
-- aaData.length 必须等于 iTotalDisplayRecords。按 [DataTables 字段约定](https://legacy.datatables.net/usage/server-side.html)，后者是筛选后总数，不使用筛选前的 iTotalRecords。iDisplayStart/iDisplayLength 属于请求分页参数，不要求响应提供或用其判定完整性，也不以 30 限制作业数量。
-
-通过克隆响应检查，原响应继续由 SDK 消费；两种登录模式均接入，课程/认证/可选优秀作业请求处理保持不变。任一必需列表缺失、计数异常或不完整，整次读取失败，不返回部分结果；钥匙串模式也不保存新会话或阻止凭据。暂不自动翻页或猜测分页参数。此检查依赖服务端计数准确，不能证明服务端绝不会漏报作业。
-
-钥匙串模式的完整性错误会附加固定端点名（zyListWj/zyListYjwg/zyListYpg）及失败项：aaData、iTotalDisplayRecords 或 aaData.length。Node/Python 两端仅传递、显示白名单名称，不输出响应值、正文、URL 或凭据；这类错误不能直接当作登录过期或服务器实际漏数据的证据。
-
-用户已核对一次真实作业列表，并提供未交空列表的计数样本；新增检查曾因不必要地要求 iDisplayStart 而报错。取消此响应条件、保留数组和筛选总数校验后，用户于 2026-12-03 确认重读返回全部作业，本次真实兼容验证通过。快照保存 CLI 和基准推进尚未实现，读取失败没有覆盖快照的路径。
-
-[19 项作业读取测试](node/read-homeworks.test.mjs)覆盖三类列表、字段与时间转换、空列表、可选请求失败、各普通列表缺失/截断/失败、超时、会话失效、错误脱敏、重复 ID 保持和进程参数。另有 [12 项响应检查测试](node/homework-response.test.mjs)与[保存登录测试](node/saved-reader.test.mjs)，覆盖计数类型、缺失筛选总数、分页参数未回显不影响完整结果、超过 30 条的完整结果、重登后截断不返回新会话及诊断白名单。完整 Python 248 项、Node 64 项及加载检查通过，无跳过；全部使用假文件和模拟 fetch，不访问真实账号。
+Python 将 `baseId` 转为 `assignment_id`、`deadline` 转为 `due_at`，并添加查询上下文中的 `course_id`。`baseId` 对应平台作业 `zyid`；SDK 的 `id` 是学生作业记录 `xszyid`，不作为快照身份。三个 SDK 字段均须为字符串，转换后继续检查重复身份。
 
 **作业快照**：`previous.json`、`current.json` 都是记录列表，四个字段均为字符串；空列表 `[]` 有效。
 
@@ -351,7 +263,7 @@ SDK 将未交、已交未批、已批三类列表按顺序合并，并额外查�
 
 字段类型和函数契约集中记录于 [assignment_data.py](scripts/assignment_data.py)；文件校验与保存见 [assignment_storage.py](scripts/assignment_storage.py)。
 
-离线函数 `save_assignments(path, assignments, *, overwrite=False)` 已由 AI 辅助实现：先校验字段与身份，再写同目录 UTF-8 临时文件；默认用硬链接发布，拒绝覆盖，只有 overwrite=True 才替换。支持 ~，拒绝目标符号链接，不创建父目录、不自动备份；失败时清理本次临时文件。当前尚无快照保存 CLI，真实读取到比较基准的自动衔接仍待完成。
+快照保存先校验字段与身份，再写同目录临时文件，完成后发布到目标路径。默认拒绝覆盖；`ReadHomeworks --output` 仅在同时指定 `--apply --overwrite` 时允许替换已有文件。父目录必须存在，目标不能是符号链接；保存不自动备份，失败时清理临时文件。
 
 ## 4. CLI 命令参考
 
@@ -365,8 +277,10 @@ SDK 将未交、已交未批、已批三类列表按顺序合并，并额外查�
 | `ImportSession --session-file <path> [--overwrite]` | 将隐藏输入的 Cookie 和 CSRF token 保存到仓库外的本地 JSON；不验证平台认证 | 默认预览，`--apply` 保存；已有文件另需 `--overwrite`；无网络或 Git 写操作 |
 | `Login [--overwrite]` | 隐藏输入凭据，验证后存入 macOS 钥匙串 | 默认预览；`--apply` 登录并保存，替换已有登录另需 `--overwrite` |
 | `ForgetLogin` | 只移除本程序的钥匙串项目，不退出浏览器或删除 JSON | 默认预览，`--apply` 移除 |
-| `ReadCourses [--session-file <path>]` | 默认使用钥匙串登录读取课程，也可指定旧会话文件 | 立即执行，不接受 `--apply`；钥匙串模式可自动登录并更新会话，不写映射、快照或 Git |
-| `ReadHomeworks --course-id <id> [--session-file <path>]` | 读取一个平台课程的作业 ID、标题和截止时间 | 同上；不取单份详情、不下载或保存快照，不改绑定或 Git |
+| `ReadCourses [--session-file <path>]` | 默认使用钥匙串登录读取课程，也可指定会话文件 | 立即执行，不接受 `--apply`；钥匙串模式可自动登录并更新会话，不写映射、快照或 Git |
+| `ReadHomeworks --course-id <id> [--session-file <path>]` | 读取一个平台课程的作业 ID、标题和截止时间 | 立即执行，不接受 `--apply` 或 `--overwrite`；不保存快照，不改绑定或 Git |
+| `ReadHomeworks --course-id <id> --output <path> [--session-file <path>] [--overwrite]` | 读取并保存单课程快照 | 默认预览；`--apply` 才读取和保存，已有目标另需 `--overwrite` |
+| `DownloadAttachments --course-id <id> --assignment-id <id> --bindings <path> [--session-file <path>]` | 将指定平台作业的教师附件保存到已绑定的作业目录 | 默认预览；`--apply` 下载和保存，不覆盖已有文件，无 Git 写操作 |
 | `NewCourse --course <name>` | 更新 `main`，创建课程 `.gitkeep`，提交并推送 `main` | 默认预览，`--apply` 执行 |
 | `NewHomework --course <name> [--number <n>] [--semester <text>] [--language auto\|zh\|en] [--display-course <text>] [--open]` | 更新 `main`，创建作业分支、模板及 PDF 放行规则，提交并推送新分支 | 默认预览，`--apply` 执行 |
 | `Compile [--course <name>] [--number <n>]` | 在目标目录运行 `latexmk -xelatex`，生成 PDF 和日志 | 立即执行，不接受 `--apply` |
@@ -436,11 +350,13 @@ python3 tools/homework/scripts/homework.py BindAssignment \
   --bindings /path/to/data/bindings.json
 ```
 
-第一条只读；第二条默认预览。确认后给第二条加 `--apply`，成功后重新运行第一条即可查询保存的绑定。以后持续使用同一份绑定文件，不用当前快照重建它。
+第一条只读，指定 --bindings 后还显示完整当前快照的未绑定列表；第二条默认预览。确认后给第二条加 `--apply`，成功后重新运行第一条可查询保存的绑定及剩余未绑定记录。只想查询当前未绑定作业时，可把 --previous 和 --current 都指向同一快照，新增/更新为 0 仍可显示未绑定列表。以后持续使用同一份绑定文件，不用当前快照重建它。
+
+要连续比较，先用 `--previous A.json --current B.json` 查看变化。下次导出到新文件 `C.json` 后，改用 `--previous B.json --current C.json`，直接沿用 `B.json` 原有路径。
 
 ### 4.5 本地会话导入
 
-用户编写了 CLI 注册、隐藏输入与保存流程，创建/替换预览及测试由 AI 辅助补充。先指定仓库外位置预览；以下路径为占位示例：
+会话文件模式使用官方网页登录后的 Cookie 和 CSRF token，不启用自动密码登录。先指定仓库外位置预览；以下路径为占位示例：
 
 ```sh
 python3 tools/homework/scripts/homework.py ImportSession \
@@ -452,36 +368,49 @@ python3 tools/homework/scripts/homework.py ImportSession \
 - 保存为 UTF-8 JSON 对象：`{"cookie_header": "...", "csrf_token": "..."}`，两个字段均为去除首尾空白后的非空字符串。新文件权限为 600，新建的直接父目录权限为 700；已有目录权限不改变。无历史备份，替换会丢弃旧缓存。
 - 成功只表示本地文件保存完成。命令不访问网络或验证会话，不改变作业内容、Git 状态或绑定记录。
 
-真实 Cookie 和令牌只由用户在本机输入，不放入命令参数、日志或 AI 对话。当前开发验收只用假值和临时目录；真实会话采集在 Node 读取入口准备好后单独进行。
+在官方网页登录后，从 Chrome Network 中同一个成功的网络学堂请求获取 Cookie header 值和解码后的 `_csrf` 查询参数。通过本机终端隐藏输入，不放入命令参数、日志或 AI 对话。Cookie header 应为 `name=value; other=value`，不是浏览器导出的 Cookie 文件；缓存过期后需重新导入。日常使用可选择 [钥匙串登录](#48-保存登录与自动重新登录)，减少手动导入。
 
 ### 4.6 读取平台课程
 
-Action 由用户编写，AI 负责测试、入口注册与调用文档。用户在自己的终端准备好会话并核对访问范围后，可通过统一入口运行，以下路径为占位示例：
+先通过 `Login` 设置本机登录，再读取当前学期课程：
 
 ```sh
 python3 tools/homework/scripts/homework.py ReadCourses
 ```
 
-先通过 Login 设置钥匙串登录。此命令会发起网络请求，没有预览模式；不接受 --apply。成功显示学期 ID、课程数量、课程 ID 和英文名，空英文名显示 `(not given)`，同时保留 ID；空列表显示零条。所有数据取得且校验通过后才输出，失败不显示部分课程。
+此命令会发起网络请求，没有预览模式；不接受 `--apply`。成功显示学期 ID、课程数量、课程 ID 和英文名，空英文名显示 `(not given)`，同时保留 ID；空列表显示零条。所有数据取得且校验通过后才输出，失败不显示部分课程。
 
-也可显式传 --session-file "/path/to/private/session.json" 使用旧模式：仓库内路径、目标符号链接和非普通文件会报错；文件不存在时交给底层加载处理。旧模式不启用自动密码登录。异常由入口转换为错误输出和退出码，不打印会话内容。命令不创建课程、不保存映射或快照，也不要求干净的 Git 工作区。2026-12-02 用户已确认旧模式真实课程输出正确；钥匙串模式仍待首次真实验证，自动测试只用假会话。
+也可显式传 `--session-file "/path/to/private/session.json"` 使用会话文件模式：仓库内路径、目标符号链接、非普通文件或文件缺失均报错。该模式不启用自动密码登录，会话过期后需重新导入。异常由入口转换为错误输出和退出码，不打印会话内容。命令不创建课程、不保存映射或快照，也不要求干净的 Git 工作区。
 
 ### 4.7 读取一门课程的作业
 
-Action 与入口注册由用户完成，AI 辅助修正参数检查并编写测试、维护调用文档。使用 ReadCourses 返回的平台 course_id，不使用本地目录名 Algebra-1 代替：
+使用 `ReadCourses` 返回的平台 `course_id`，不要用本地目录名 `Algebra-1` 代替：
 
 ```sh
 python3 tools/homework/scripts/homework.py ReadHomeworks \
   --course-id "platform_course_id"
 ```
 
-course_id 必填且不能全为空白；默认使用钥匙串登录，也可显式指定 --session-file 使用旧模式。命令立即查询，不接受 --apply。成功输出课程 ID、assignments 总数，以及每条 assignment_id、title、due_at；截止时间为空时显示 `(not given)`，空列表显示零条。全部读取和校验成功后才输出，失败不显示部分结果，错误和中断沿用入口退出码。
+`course_id` 必填且不能全为空白；默认使用钥匙串登录，也可显式指定 `--session-file` 使用会话文件模式。无 --output 时立即查询，不接受 --apply/--overwrite。成功输出课程 ID、assignments 总数，以及每条 assignment_id、title、due_at；截止时间为空时显示 `(not given)`，空列表显示零条。全部读取和校验成功后才输出，失败不显示部分结果，错误和中断沿用入口退出码。
 
-命令不保存快照或绑定、不下载附件、不初始化作业、不改变 Git。网络底层使用 SDK 的三类普通列表与可选优秀作业元数据查询，具体边界和完整性限制见前文。首次真实作业验证由用户在本机对代数-1 运行，与官方网页逐项核对所有提交状态下的数量、标题、平台身份及截止时间；CLI 成功不单独证明列表完整。
+可选保存一门课程的全部普通作业，以下先预览，确认后加 --apply：
+
+```sh
+python3 tools/homework/scripts/homework.py ReadHomeworks \
+  --course-id "platform_course_id" \
+  --output "$HOME/Library/Application Support/Homework/current.json"
+```
+
+- 预览只检查输出路径和覆盖许可，显示课程、绝对路径及创建/替换操作，不读取平台、钥匙串或会话内容，不创建文件或目录。
+- --apply 后才读取并安全保存；已有目标还需 --overwrite。保存成功后显示作业结果和保存路径，失败不显示保存成功。
+- 路径展开 ~，相对路径按终端工作目录解释；父目录须已存在，拒绝目标符号链接和已有非普通文件。建议存仓库外，但不会禁止仓库内路径；不新增备份。
+- 合法空列表可保存为 []。读取/校验失败不写快照，写入失败保留原文件；数据格式复用现有四字段列表，可直接交给 CompareAssignments。--output 仅适用于 ReadHomeworks。
+
+保存不自动比较或推进基准，不修改绑定、不下载附件、不初始化作业、不改变 Git。读取范围和完整性检查见 [网络学堂读取与快照比较](#23-网络学堂读取与快照比较)。
 
 ### 4.8 保存登录与自动重新登录
 
-本功能由用户明确委托 AI 设计实现。目标是一次设置后按需自动登录；学校仍可撤销设备信任、要求二次认证，不能承诺永久免认证。没有后台定时保活。
+设置一次后，读取命令按需复用会话或自动登录。学校仍可撤销设备信任、要求二次认证，因此不能保证永久免认证。程序没有后台定时保活。
 
 ```mermaid
 flowchart LR
@@ -500,7 +429,7 @@ flowchart LR
 **首次设置（只由你在本机完成）**
 
 1. 在 Chrome 官方身份认证页面打开开发者工具 Network，勾选 Preserve log；完成一次正常登录、所需的二次认证和信任设备。
-2. 找到 `id.tsinghua.edu.cn` 的 `/do/off/ui/auth/login/check` 请求。在 Payload → Form Data 中复制 `fingerPrint` 的值。只复制这一字段的值，不含字段名；这是设备指纹，不是先前的 Cookie 或 `_csrf`。必须完成官方认证后再使用该值。若没看到请求，先确认 Network 在登录前已经打开；不要把完整请求、HAR 或指纹发送给 AI。
+2. 找到 `id.tsinghua.edu.cn` 的 `/do/off/ui/auth/login/check` 请求。在 Payload → Form Data 中复制 `fingerPrint` 的值。只复制这一字段的值，不含字段名；这是设备指纹，与 Cookie 或 `_csrf` 不同。必须完成官方认证后再使用该值。若没看到请求，先确认 Network 在登录前已经打开；不要把完整请求、HAR 或指纹发送给 AI。
 3. 在仓库根目录运行：
 
 ```sh
@@ -522,9 +451,28 @@ ForgetLogin 默认只预览，确认移除时添加 --apply。它只删除该钥
 **保存与失败行为**
 
 - 一个钥匙串项目同时保存账号、密码、设备指纹、完整 Cookie jar 和 CSRF；不把这些值写入仓库、普通 JSON、环境变量、命令参数或日志。Python 与 Node 通过捕获的私有管道交换，输出给用户的只有业务结果和限定的错误信息。钥匙串依赖 macOS 的权限保护，不能视为与同用户的所有程序完全隔离。
-- Python 只在执行本次登录/查询时读取该项目。SDK 复用有效会话，过期后重新登录并重试一次；成功且结果校验通过后保存更新的会话。每个请求上限 10 秒；包含 SSO 登录的整个 Node 操作上限 120 秒，旧会话文件模式仍为 30 秒。
+- Python 只在执行本次登录/查询/下载时读取该项目。SDK 复用有效会话，过期后重新登录并重试一次；成功且结果校验通过后保存更新的会话。每个请求或附件传输上限 10 秒；钥匙串模式的整个 Node 操作上限 120 秒。会话文件模式的列表读取上限为 30 秒，附件下载进程上限为 120 秒。
 - 网络故障保留原数据；密码错误或 DEVICE_NOT_TRUSTED 会记录阻止状态，之后的读取不会反复尝试登录，直到用户成功执行 Login --apply --overwrite。保存失败不报告查询成功。并行的钥匙串操作由本机文件锁拒绝，避免多个登录互相破坏会话；临时目录的锁文件不含任何凭据。
-- 钥匙串适配使用 Python 标准库 ctypes 调用 [Apple Security API](https://developer.apple.com/documentation/security/secitemcopymatching(_:_:))，不新增 Python 依赖。实现独立于作业数据、Git 和附件管理。测试只操作假存储；原生符号/CF 数据转换已检查，真实钥匙串存取权限及本账号自动重登仍须用户首次设置和过期后实际验证。
+- SDK 的 `NOT_LOGGED_IN`（自动重登后仍无可用会话）、`ERROR_FETCH_FROM_ID`（认证票据获取失败）、`ERROR_ROAMING`（票据交接后的网络学堂会话建立失败）、`INVALID_RESPONSE`、`UNEXPECTED_STATUS` 分别显示固定安全错误码。ERROR_ROAMING 附加经过整数范围检查的 HTTP 状态码；不输出原始响应、URL、票据或凭据，也不因此阻止保存凭据或增加认证重试。先根据具体错误定位，不把所有失败都当成需要重新输入密码。
+
+### 4.9 下载已绑定作业的附件
+
+先确认平台作业与本地目录的绑定，再预览：
+
+```sh
+python3 tools/homework/scripts/homework.py DownloadAttachments \
+  --course-id "platform_course_id" \
+  --assignment-id "platform_assignment_id" \
+  --bindings "/path/to/bindings.json"
+```
+
+- 三项参数均必填。目标完全取自绑定，不接受 `--course`、`--number`、`--output` 或 `--overwrite`。未绑定时先用 `BindAssignment` 确认；目标目录及同名 `.tex` 必须存在，命令不创建作业。
+- 默认只检查本地绑定、目标和会话路径，展示平台身份、目标目录、登录方式及保留规则；不读取平台、会话内容或钥匙串，不创建临时文件。
+- 核对后在同一命令末尾添加 `--apply`。默认使用保存登录，可通过 `--session-file "/path/to/private/session.json"` 选择手动会话；后者不自动密码登录。
+- 每次运行都会读取当前绑定。执行先下载到私有临时目录，校验返回的文件路径、名称及大小，随后与本次下载开始时的分支、绑定和目标比较；变化时停止并要求重新预览。目标路径和主 `.tex` 拒绝符号链接。
+- 最终使用 [附件保存规则](#24-本地原件归档)：保留原名、相同版本复用、新版加序号、避开主文件及配置。成功显示实际路径和大小；`Attachment available` 也可能表示复用了已有副本。
+- 失败或中断清理本次临时目录，不报告保存成功。无教师附件时显示 SDK 未返回附件；若预期存在，应核对官方网页。当前 SDK 的单附件限制见 [附件读取与临时下载](#25-附件读取与临时下载)。
+- 不改绑定、不编辑正文、不提交或推送 Git；允许工作区已有未提交修改。保存登录模式可更新缓存会话，或在凭据被拒绝时记录既有的自动登录阻止状态。原始题目 PDF 仍被 Git 忽略。
 
 ## 5. 输出与失败处理
 
@@ -541,7 +489,7 @@ ForgetLogin 默认只预览，确认移除时添加 --apply。它只删除该钥
 
 Git 操作分多步执行，不承诺失败时全部回到操作前：例如提交成功但推送失败，已有本地提交仍保留。根据错误和 `Status` 核对当前状态再处理，不用批量还原或清理命令消除现场。编译失败时保留源文件与日志。
 
-## 6. 代码与验证入口
+## 6. 程序结构
 
 | 文件 | 职责 |
 |---|---|
@@ -550,23 +498,14 @@ Git 操作分多步执行，不承诺失败时全部回到操作前：例如提�
 | [actions/](scripts/actions/) | 各 Action 的步骤安排和输出 |
 | [assignment_data.py](scripts/assignment_data.py) | 快照比较、课程映射、绑定唯一性与新增绑定 |
 | [assignment_storage.py](scripts/assignment_storage.py) | JSON 读取、校验、备份和保存 |
-| [session_storage.py](scripts/session_storage.py) | 会话目标路径检查与保存，由 ImportSession 调用；仅经过离线验证 |
+| [attachment_storage.py](scripts/attachment_storage.py) | 附件保存到对应作业目录、保留原名、处理重名及失败清理 |
+| [attachment_bridge.py](scripts/attachment_bridge.py) | 手动会话下载进程调用，以及两种会话返回的临时文件核验 |
+| [homework-attachments.mjs](node/homework-attachments.mjs) | 指定作业的教师附件读取、SDK 下载与临时响应检查 |
+| [session_storage.py](scripts/session_storage.py) | 会话目标路径检查与保存，由 ImportSession 调用 |
 | [login_keychain.py](scripts/login_keychain.py) | 一项 macOS 钥匙串数据的存取与本机并发锁 |
 | [saved_login.py](scripts/saved_login.py) | 隐藏输入、私有管道通信、错误处理与会话更新 |
 | [saved-reader.mjs](node/saved-reader.mjs) | 复用 SDK 的凭据提供器、会话恢复及自动重登；仅由 Python 私有管道调用 |
 | [learn_data.py](scripts/learn_data.py) | 将所选网络学堂客户端的记录转换为内部作业格式 |
-| [learn_bridge.py](scripts/learn_bridge.py) | 启动短时 Node 进程，校验 JSON 输出后调用字段转换；当前用假数据验证 |
+| [learn_bridge.py](scripts/learn_bridge.py) | 启动短时 Node 进程，校验 JSON 输出后调用字段转换 |
 | [node/](node/) | 固定版本客户端、加载检查、会话与课程/作业读取脚本 |
 | [tests/](tests/) | 数据规则、文件失败路径、CLI 与跨命令流程测试 |
-
-运行完整测试，或只运行离线业务串联场景：
-
-```sh
-python3 -B -m unittest discover -s tools/homework/tests -v
-python3 -B -m unittest discover -s tools/homework/tests \
-  -p test_homework.py -k offline_assignment_workflow -v
-```
-
-测试使用临时目录和隔离仓库。离线场景验证比较、预览、保存、重读、快照缺项及重复执行，不访问网络学堂。`test_learn_bridge.py` 还会启动真实 Node 进程读取假数据；缺少 Node 时这部分测试会显示跳过，不能视为通信已验收。
-
-课程和作业列表已分别接入 ReadCourses、ReadHomeworks；课程已真实验证，作业列表仍待用户核对。作业比较仍使用本地 JSON，自动保存快照尚未实现。附件下载、自动衔接作业初始化与转录、平台辅助提交属于后续开发；具体进度以开发计划为准。

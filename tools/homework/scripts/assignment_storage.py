@@ -11,7 +11,7 @@ import json
 import os
 from pathlib import Path
 from shutil import copyfile
-from assignment_data import build_binding_index, validate_assignment_ids, Assignment
+from assignment_data import Assignment, AssignmentBinding, build_binding_index, validate_assignment_ids
 from tempfile import NamedTemporaryFile
 from typing import Union
 
@@ -71,13 +71,21 @@ def _validate_binding_fields(bindings):
                 raise ValueError(f"Binding at index {index} field '{field}' must be a string.")
 
 
-def load_bindings(path):
-    text = Path(path).read_text(encoding="utf-8")
-    data = json.loads(text)
-
+def _read_binding_records(path: Union[str, Path]) -> list[AssignmentBinding]:
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
     _validate_binding_fields(data)
+    return data
+
+
+def load_bindings(path: Union[str, Path]) -> list[AssignmentBinding]:
+    data = _read_binding_records(path)
     build_binding_index(data)
     return data
+
+
+def load_binding_index(path: Union[str, Path]) -> dict[tuple[str, str], tuple[str, int]]:
+    """Load and validate a binding file for lookup by platform identity."""
+    return build_binding_index(_read_binding_records(path))
 
 
 def save_bindings(path, bindings):
