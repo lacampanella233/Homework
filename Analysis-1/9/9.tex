@@ -5,6 +5,322 @@
 
 \begin{document}
 
+截止日期: 12.16. 每题 10 分, 共 100 分.
 
+\begin{problem}
+  设 $f_\epsilon$ ($\epsilon>0$) 为课堂上定义的 $f$ 的磨光.
+  \begin{enumerate}
+    \item[(a)] 证明: 对任意 $f\in L^1(\R^n)$, 有 $f_\epsilon\in C^\infty(\R^n)$.
+    \item[(b)] 设 $f\in C(\R^n)$. 证明: 当 $\epsilon\to0^+$ 时, $f_\epsilon\to f$ 在任意紧集 $K\subset\R^n$ 上一致收敛.
+  \end{enumerate}
+\end{problem}
+
+\begin{proof}
+	\paragraph{(a)} 我们来证明: 对于任意的多重指标 $\alpha$, 均有 $\partial^\alpha f_\epsilon$ 存在且连续. 
+
+	根据定义, $f_\epsilon = f * \chi_\epsilon$, 其中 $\chi_\epsilon \in C^\infty(\R^n)$ 为紧支撑函数. 由于核的各阶导数有界, 相应的差商可由 $C\abs{f(y)}$ 控制, 因此由控制收敛定理可以逐次交换求导与积分, 得到 $\partial^\alpha f_\epsilon = f * (\partial^\alpha \chi_\epsilon)$. 注意到
+	\begin{align*}
+		\abs{\partial^\alpha f_\epsilon(x) - \partial^\alpha f_\epsilon(x_0)}
+		&= \abs{\int f(y) [\partial^\alpha \chi_\epsilon(x-y) - \partial^\alpha \chi_\epsilon(x_0-y)] \d y} \\
+		&\le \left\|f\right\|_{L^1} \sup{\abs{\partial^\alpha \chi_\epsilon(y+(x-x_0)) - \partial^\alpha \chi_\epsilon(y)}},
+	\end{align*} 
+	并且, 由于 $\partial^\alpha \chi_\epsilon$ 是紧支撑的连续函数, 因此一致连续, 即
+	\[ \lim_{x \to x_0} \abs{\partial^\alpha \chi_\epsilon(y+(x-x_0)) - \partial^\alpha \chi_\epsilon(y)} = 0. \]
+	代入上面的式子, 就有 $\lim_{x \to x_0} \abs{\partial^\alpha f_\epsilon(x) - \partial^\alpha f_\epsilon(x_0)} = 0$, 因此 $\partial^\alpha f_\epsilon$ 连续. 由于此结论对任意的多重指标 $\alpha$ 成立, 因此 $f_\epsilon \in C^\infty(\R^n	)$. 
+
+	\paragraph{(b)} 取紧集 $K_1 = \{x : \operatorname{dist}(x,K) \le 1\}$, 则 $f$ 在 $K_1$ 上一致连续. 因此, 对于任意的 $\eta > 0$, 存在 $0 < \delta < 1$, 使得当 $x \in K$, $\abs{y} < \delta$ 时, 有 $\abs{f(x-y)-f(x)} < \eta$. 注意到
+	\begin{align*}
+		\abs{f_\epsilon(x)-f(x)}
+		&\le \int_{\abs{y}<\delta} \abs{f(x-y)-f(x)}\chi_\epsilon(y)\d y \\
+		&\quad + \int_{\abs{y}\ge\delta} \abs{f(x-y)-f(x)}\chi_\epsilon(y)\d y.
+	\end{align*}
+	取 $R > 0$ 使得 $\supp\chi \subset B_R(0)$, 并记 $M = \sup_{K_1}\abs{f}$. 当 $0 < \epsilon < 1/R$ 时, 积分中 $\chi_\epsilon(y) \ne 0$ 的点满足 $\abs{y} < 1$, 因此 $x-y \in K_1$. 于是上面两项分别满足
+	\begin{align*}
+		\int_{\abs{y}<\delta} \abs{f(x-y)-f(x)}\chi_\epsilon(y)\d y
+		&\le \eta\int_{\abs{y}<\delta}\chi_\epsilon(y)\d y \le \eta, \\
+		\int_{\abs{y}\ge\delta} \abs{f(x-y)-f(x)}\chi_\epsilon(y)\d y
+		&\le 2M\int_{\abs{y}\ge\delta}\chi_\epsilon(y)\d y
+		= 2M\int_{\abs{z}\ge\delta/\epsilon}\chi(z)\d z.
+	\end{align*}
+	特别地, 当 $0 < \epsilon < \delta/R$ 时, 第二项为 $0$, 从而
+	\[ \sup_{x\in K}\abs{f_\epsilon(x)-f(x)} \le \eta + 2M\int_{\abs{z}\ge\delta/\epsilon}\chi(z)\d z = \eta. \]
+	由于 $\eta > 0$ 任意, 因此 $f_\epsilon \to f$ 在 $K$ 上一致收敛.
+\end{proof}
+
+
+
+\begin{problem}
+  设 $\psi\in C_c^\infty(\R^n)$ 满足 $\supp\psi\subseteq\bigcup_{j=1}^N U_j$. 证明: 可以选取紧集 $K_j\Subset U_j$, 使得 $\supp\psi\subseteq\bigcup_{j=1}^N K_j$. (这就完成了单位分解定理的证明.)
+\end{problem}
+
+\begin{proof}
+	若某个 $U_j = \R^n$, 则取 $K_j = \supp\psi$, 其余 $K_n = \varnothing$ 即可. 以下设各 $U_j^c$ 非空. 定义
+	\[ f(x) = \max\{\operatorname{dist}(x,U_j^c) : 1 \le j \le N\}. \]
+	由于距离函数连续, 因此 $f$ 连续. 并且, 对于任意 $x \in \supp\psi$, 存在 $j$ 使得 $x \in U_j$, 因此 $f(x) > 0$. 由 $\supp\psi$ 的紧性, 存在 $\epsilon > 0$, 使得 $f(x) \ge \epsilon$ 对任意 $x \in \supp\psi$ 成立. 定义
+	\[ K_j = \{x \in \supp\psi : \operatorname{dist}(x,U_j^c) \ge \epsilon\}. \]
+	由距离函数的连续性, $K_j$ 是闭集, 又由于 $K_j \subseteq \supp\psi$, 因此有界, 从而是紧集. 并且根据定义, $K_j \subset U_j$, 且对于任意 $x \in \supp\psi$, 至少存在一个 $j$ 使得 $x \in K_j$, 因此 $\supp\psi \subseteq \bigcup_{j=1}^N K_j$.
+\end{proof}
+
+
+
+\begin{problem}
+  设 $\chi\in C^\infty(\R^n)$ 为非负函数, 在以原点为中心, 边长为 $2$ 的立方体内 $\chi=1$, 在以原点为中心, 边长为 $4$ 的立方体外 $\chi=0$. 定义
+  \[
+    F(x):=\sum_{k\in\Z^n}\chi(x_1+k_1,\cdots,x_n+k_n).
+  \]
+  \begin{enumerate}
+    \item[(a)] 证明 $F$ 处处取有限值且 $F>0$.
+    \item[(b)] 构造一族非负光滑函数 $\{F_k\}_{k\in\Z^n}$, 使得 $\sum_{k\in\Z^n}F_k=1$ 处处成立, 且在以 $k$ 为中心, 边长为 $4$ 的立方体外 $F_k=0$.
+  \end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} 对于任意 $x \in \R^n$, 只有满足 $\abs{x_i+k_i} \le 2$ ($1 \le i \le n$) 的有限多个 $k \in \Z^n$ 可能使得 $\chi(x+k) \ne 0$, 因此 $F(x)$ 取有限值. 并且, 总可以选取 $k \in \Z^n$, 使得 $x+k \in [-1,1]^n$, 此时 $\chi(x+k) = 1$. 由于各项非负, 因此 $F(x) \ge 1 > 0$.
+
+	\paragraph{(b)} 对于任意 $x \in \R^n$, 当 $y \in B_1(x)$ 时, 只有满足 $\abs{x_i+k_i} \le 3$ ($1 \le i \le n$) 的有限多个 $k$ 可能使得 $\chi(y+k) \ne 0$. 因此, 在此邻域内, $F$ 可以写成固定的有限多个光滑函数之和, 从而 $F \in C^\infty(\R^n)$.
+
+	注意到对于任意 $k \in \Z^n$, 通过求和指标的平移有 $F(x-k) = F(x)$. 定义
+	\[ F_k(x) = \frac{\chi(x-k)}{F(x-k)} = \frac{\chi(x-k)}{F(x)}. \]
+	由 $F > 0$ 可知 $F_k$ 非负且光滑, 并且
+	\[ \sum_{k\in\Z^n}F_k(x) = \frac{\sum_{k\in\Z^n}\chi(x-k)}{F(x)} = 1. \]
+	当 $x$ 在以 $k$ 为中心, 边长为 $4$ 的立方体外时, $x-k \notin [-2,2]^n$, 因此 $\chi(x-k) = 0$, 即 $F_k(x) = 0$, 满足要求.
+\end{solution}
+
+
+
+\begin{problem}
+  考虑 Cantor--Lebesgue 函数 $f$ (在作业 6 中构造). 验证 $f$ 在 $[0,1]$ 上几乎处处可微, 但
+  \[
+    f(1)-f(0)\neq\int_{[0,1]}f'(t)\d t.
+  \]
+\end{problem}
+
+\begin{proof}
+	按照 $f$ 的定义, $f$ 在 Cantor 集补集的每个开区间上为常数, 因此在补集上可微且 $f' = 0$. 由于 Cantor 集零测, 因此 $f$ 几乎处处可微, 并且
+	\[ \int_{[0,1]}^{}f'(t) \d t = 0 \neq 1 = f(1) - f(0). \]
+\end{proof}
+
+
+
+\begin{problem}
+  直接计算积分 (不使用散度定理)
+  \[
+    \int_{\partial\Omega}f\cdot\nu\d\sigma.
+  \]
+  其中 $\partial\Omega$ 是 $\R^3$ 中由椭圆抛物面 $y=x^2+z^2$ 和平面 $y=1$, $y=2$ 围成的区域的边界, 且
+  \[
+    f=\left(0,\frac{e^{\sqrt{y}}}{\sqrt{z^2+x^2}},0\right).
+  \]
+\end{problem}
+
+\begin{solution}
+	将 $\partial\Omega$ 分为上底面 $S_2$, 下底面 $S_1$ 和侧面 $S$. 两个底面的外单位法向量分别为 $(0,1,0)$ 和 $(0,-1,0)$, 因此由极坐标变换有
+	\begin{align*}
+		\int_{S_2}f\cdot\nu\d\sigma
+		&= \int_0^{2\pi}\int_0^{\sqrt{2}}\frac{e^{\sqrt{2}}}{r}r\d r\d\theta
+		= 2\pi\sqrt{2}e^{\sqrt{2}}, \\
+		\int_{S_1}f\cdot\nu\d\sigma
+		&= -\int_0^{2\pi}\int_0^1\frac{e}{r}r\d r\d\theta
+		= -2\pi e.
+	\end{align*}
+	这里底面中心处的奇点不影响积分, 上述积分也可以先在 $r \ge \rho$ 上计算, 再令 $\rho \to 0^+$.
+
+	对于侧面, 将其写为图形 $y = g(x,z) = x^2+z^2$, 其中 $D = \{(x,z) : 1 \le x^2+z^2 \le 2\}$. 由于区域位于此图形的上方, 因此外单位法向量和面积元分别为
+	\[ \nu = \frac{(2x,-1,2z)}{\sqrt{1+4x^2+4z^2}}, \qquad \d\sigma = \sqrt{1+4x^2+4z^2}\d x\d z. \]
+	于是
+	\[ \int_S f\cdot\nu\d\sigma
+	= -\int_D\frac{e^{\sqrt{x^2+z^2}}}{\sqrt{x^2+z^2}}\d x\d z
+	= \int_0^{2\pi}\int_1^{\sqrt{2}}\frac{e^r}{r}(-r)\d r\d\theta
+	= -2\pi(e^{\sqrt{2}}-e). \]
+	将三部分相加, 就有
+	\[ \int_{\partial\Omega}f\cdot\nu\d\sigma = 2\pi(\sqrt{2}-1)e^{\sqrt{2}}. \]
+\end{solution}
+
+
+
+\begin{problem}
+  设向量场 $f\in C^1(\R^3;\R^3)$, 函数 $\varphi\in C^1(\R^3;\R)$. 证明
+  \begin{gather*}
+    \partial_j\varphi(x)=\lim_{\epsilon\to0^+}\frac{1}{m(B_\epsilon(x))}\int_{\partial B_\epsilon(x)}\varphi\nu_j\d\sigma,\\
+    \operatorname{div}f(x)=\lim_{\epsilon\to0^+}\frac{1}{m(B_\epsilon(x))}\int_{\partial B_\epsilon(x)}f\cdot\nu\d\sigma.
+  \end{gather*}
+\end{problem}
+
+\begin{proof}
+	对于第一个恒等式, 固定 $x$, 由带有 Peano 余项的 Taylor 展开有
+	\[ \varphi(x+h) = \varphi(x) + \sum_{k=1}^3\partial_k\varphi(x)h_k + r(h), \qquad r(h) = o(\abs{h}). \]
+	在 $\partial B_\epsilon(x)$ 上令 $h = \epsilon\omega$, 其中 $\omega \in S^2$, 则 $\nu_j = \omega_j$, $\d\sigma = \epsilon^2\d\sigma_{S^2}$. 由对称性有
+	\[ \int_{S^2}\omega_j\d\sigma_{S^2} = 0, \qquad
+	\int_{S^2}\omega_k\omega_j\d\sigma_{S^2}
+	= \begin{cases} 0, & k \ne j, \\ \frac{4\pi}{3}, & k = j. \end{cases} \]
+	因此
+	\begin{align*}
+		\frac{1}{m(B_\epsilon(x))}\int_{\partial B_\epsilon(x)}\varphi\nu_j\d\sigma
+		&= \frac{3}{4\pi\epsilon}\int_{S^2}\left(\varphi(x) + \epsilon\sum_{k=1}^3\partial_k\varphi(x)\omega_k + r(\epsilon\omega)\right)\omega_j\d\sigma_{S^2} \\
+		&= \partial_j\varphi(x) + \frac{3}{4\pi\epsilon}\int_{S^2}r(\epsilon\omega)\omega_j\d\sigma_{S^2}.
+	\end{align*}
+	注意到 $r(h) = o(\abs{h})$ 意味着 $\sup_{\omega\in S^2}\abs{r(\epsilon\omega)}/\epsilon \to 0$, 因此余项满足
+	\[ \abs{\frac{3}{4\pi\epsilon}\int_{S^2}r(\epsilon\omega)\omega_j\d\sigma_{S^2}}
+	\le \frac{3}{\epsilon}\sup_{\omega\in S^2}\abs{r(\epsilon\omega)} \to 0. \]
+	令 $\epsilon \to 0^+$, 就得到第一个恒等式.
+
+	对于第二个恒等式, 同样由带有 Peano 余项的 Taylor 展开有
+	\[ f(x+h) = f(x) + \d f(x)h + R(h), \qquad \abs{R(h)} = o(\abs{h}). \]
+	仍令 $h = \epsilon\omega$, 利用上面的球面积分公式就有
+	\begin{align*}
+		\frac{1}{m(B_\epsilon(x))}\int_{\partial B_\epsilon(x)}f\cdot\nu\d\sigma
+		&= \frac{3}{4\pi\epsilon}\int_{S^2}\left(f(x) + \epsilon \d f(x)\omega + R(\epsilon\omega)\right)\cdot\omega\d\sigma_{S^2} \\
+		&= \sum_{j=1}^3\partial_j f_j(x) + \frac{3}{4\pi\epsilon}\int_{S^2}R(\epsilon\omega)\cdot\omega\d\sigma_{S^2}.
+	\end{align*}
+	其中常数项的积分为 $0$, 而线性项中只有 $\omega_j^2$ 对应的项积分不为 $0$. 并且余项满足
+	\[ \abs{\frac{3}{4\pi\epsilon}\int_{S^2}R(\epsilon\omega)\cdot\omega\d\sigma_{S^2}}
+	\le \frac{3}{\epsilon}\sup_{\omega\in S^2}\abs{R(\epsilon\omega)} \to 0. \]
+	令 $\epsilon \to 0^+$, 就得到第二个恒等式.
+\end{proof}
+
+
+
+\begin{problem}
+  设 $\overline{\Omega}\subset\R^3$ 是有界的 $C^1$ 闭区域.
+  \begin{enumerate}
+    \item[(a)] 证明
+    \[
+      m(\Omega)=\int_{\partial\Omega}f\cdot\nu\d\sigma,
+    \]
+    其中 $f=(0,0,z)$.
+    \item[(b)] 利用 (a) 中的曲面积分验证椭球面 $\frac{x^2}{a^2}+\frac{y^2}{b^2}+\frac{z^2}{c^2}=1$ ($a,b,c>0$ 为常数) 围成的区域的体积为 $\frac{4}{3}\pi abc$.
+  \end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} 由于 $f = (0,0,z)$ 满足 $\operatorname{div}f = 1$, 因此由散度定理有
+	\[ \int_{\partial\Omega}\langle f(p),\nu(p)\rangle\d\sigma(p) = \int_\Omega\operatorname{div}f(x)\d x = m(\Omega). \]
+
+	\paragraph{(b)} 对椭球面取参数化
+	\[ \Phi(\theta,\phi) = (a\cos\phi\sin\theta,b\sin\phi\sin\theta,c\cos\theta), \qquad (\theta,\phi) \in (0,\pi)\times(0,2\pi). \]
+	此参数化遗漏的点构成曲面零测集, 不影响积分. 令
+	\[ h(x,y,z) = \frac{x^2}{a^2}+\frac{y^2}{b^2}+\frac{z^2}{c^2}-1, \]
+	则 $\Omega = \{h < 0\}$, 外单位法向量为 $\nu = \nabla h/\abs{\nabla h}$. 记
+	\[ Q(\theta,\phi) = \sqrt{\frac{\cos^2\phi\sin^2\theta}{a^2}+\frac{\sin^2\phi\sin^2\theta}{b^2}+\frac{\cos^2\theta}{c^2}}. \]
+	于是 $\nu_3(\Phi(\theta,\phi)) = \cos\theta/(cQ)$, 并且由曲面积分公式有
+	\[ \abs{\det G_\Phi}^{1/2} = abc\sin\theta Q. \]
+	因此由 (a) 有
+	\begin{align*}
+		m(\Omega) &= \int_{\partial\Omega}f\cdot\nu\d\sigma \\
+		&= \int_0^\pi\int_0^{2\pi} c\cos\theta\frac{\cos\theta}{cQ}\abs{\det G_\Phi}^{1/2}\d\phi\d\theta \\
+		&= abc\int_0^\pi\int_0^{2\pi}\sin\theta\cos^2\theta\d\phi\d\theta
+		= 2\pi abc\int_{-1}^1 t^2\d t = \frac{4}{3}\pi abc.
+	\end{align*}
+\end{solution}
+
+
+
+\begin{problem}
+  计算积分
+  \[
+    \int_{\partial\Omega}f\cdot\nu\d\sigma.
+  \]
+  \begin{enumerate}
+    \item[(a)] $\partial\Omega$ 是 $\R^3$ 中立方体 $0\leq x,y,z\leq a$ 的边界, 其中 $a>0$ 为常数, 且
+    \[
+      f=(x^2,y^2,z^2).
+    \]
+    \item[(b)] $\partial\Omega$ 是 $\R^3$ 中由
+    \[
+      |x-y+z|+|y-z+x|+|z-x+y|\leq1
+    \]
+    给出的区域的边界, 且
+    \[
+      f=(x-y+z,y-z+x,z-x+y).
+    \]
+  \end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} 注意到 $\operatorname{div}f = 2(x+y+z)$, 因此由散度定理有
+	\begin{align*}
+		\int_{\partial\Omega}\langle f(p),\nu(p)\rangle\d\sigma(p)
+		&= \int_\Omega\operatorname{div}f\d x\d y\d z \\
+		&= 2\int_0^a\int_0^a\int_0^a(x+y+z)\d x\d y\d z = 3a^4.
+	\end{align*}
+
+	\paragraph{(b)} 此时 $\operatorname{div}f = 3$, 因此由散度定理有
+	\[ \int_{\partial\Omega}\langle f(p),\nu(p)\rangle\d\sigma(p) = 3m(\Omega). \]
+	作线性换元 $u = x-y+z$, $v = y-z+x$, $w = z-x+y$, 则
+	\[ \det\frac{\partial(u,v,w)}{\partial(x,y,z)}
+	= \det\begin{pmatrix}1&-1&1\\1&1&-1\\-1&1&1\end{pmatrix} = 4. \]
+	换元后的区域为 $\abs{u}+\abs{v}+\abs{w} \le 1$, 由对称性有
+	\[ m(\Omega) = \frac{8}{4}\int_0^1\int_0^{1-u}\int_0^{1-u-v}1\d w\d v\d u = \frac{1}{3}. \]
+	因此所求积分为 $3m(\Omega) = 1$.
+\end{solution}
+
+
+
+\begin{problem}
+  计算积分
+  \[
+    \int_S f\cdot\nu\d\sigma.
+  \]
+  其中 $S$ 是 $\R^3$ 中由
+  \[
+    1-\frac{z}{5}\geq\frac{(x-2)^2}{16}+\frac{(y-1)^2}{9}
+  \]
+  给出的区域的边界在 $xy$ 平面上方 (即 $z>0$) 的部分, 且
+  \[
+    f=\left(\frac{x}{r^3},\frac{y}{r^3},\frac{z}{r^3}\right),\qquad r=\sqrt{x^2+y^2+z^2}.
+  \]
+\end{problem}
+
+\begin{solution}
+	记 $\Omega$ 为 $S$ 与 $xy$ 平面围成的区域, 底面为 $D$. 在原点处有 $\frac{(0-2)^2}{16}+\frac{(0-1)^2}{9} = \frac{13}{36} < 1$, 因此可以取充分小的 $\epsilon > 0$, 使得上半球 $B_\epsilon(0)\cap\{z>0\}$ 包含在 $\Omega$ 中. 记
+	\[ S_\epsilon = \partial B_\epsilon(0)\cap\{z>0\}, \qquad R = \Omega\setminus\overline{B_\epsilon(0)}. \]
+	当 $r \ne 0$ 时,
+	\[ \operatorname{div}f = \frac{3}{r^3}-\frac{3(x^2+y^2+z^2)}{r^5} = 0. \]
+	在 $R$ 的底面 $D\setminus\overline{B_\epsilon(0)}$ 上, 外单位法向量为 $(0,0,-1)$, 而 $z = 0$, 因此 $f\cdot\nu = 0$. 注意到 $R$ 在 $S_\epsilon$ 上的外单位法向量与球面的外单位法向量 $\nu_{B_\epsilon}$ 相反, 由散度定理有
+	\[ 0 = \int_R\operatorname{div}f\d x\d y\d z
+	= \int_S f\cdot\nu\d\sigma - \int_{S_\epsilon}f\cdot\nu_{B_\epsilon}\d\sigma. \]
+	在 $S_\epsilon$ 上, $\nu_{B_\epsilon} = (x,y,z)/\epsilon$, 因此
+	\[ f\cdot\nu_{B_\epsilon} = \frac{x^2+y^2+z^2}{\epsilon^4} = \frac{1}{\epsilon^2}. \]
+	于是所求积分为
+	\[ \int_S f\cdot\nu\d\sigma = \frac{1}{\epsilon^2}\sigma(S_\epsilon) = \frac{1}{\epsilon^2}\cdot 2\pi\epsilon^2 = 2\pi. \]
+\end{solution}
+
+
+
+\begin{problem}
+  设 $\overline{\Omega}\subset\R^n$ ($n\geq2$) 是有界的 $C^1$ 闭区域, 且 $u,v\in C^2(\overline{\Omega})$. 利用微积分基本定理验证下列恒等式.
+  \begin{enumerate}
+    \item[(a)] Green 第一恒等式:
+    \[
+      \int_\Omega\nabla v\cdot\nabla u\d x
+      =-\int_\Omega u\Delta v\d x+\int_{\partial\Omega}(\partial_\nu v)u\d\sigma.
+    \]
+    \item[(b)] Green 第二恒等式:
+    \[
+      \int_\Omega(u\Delta v-v\Delta u)\d x
+      =\int_{\partial\Omega}(u\partial_\nu v-v\partial_\nu u)\d\sigma.
+    \]
+  \end{enumerate}
+\end{problem}
+
+
+
+\begin{proof}
+	\paragraph{(a)} 取向量场 $f = u\nabla v$, 则
+	\[ \operatorname{div}f = \nabla u\cdot\nabla v + u\Delta v, \qquad
+	\langle f,\nu\rangle = u\partial_\nu v. \]
+	由散度定理有
+	\[ \int_\Omega(\nabla u\cdot\nabla v + u\Delta v)\d x
+	= \int_{\partial\Omega}u\partial_\nu v\d\sigma. \]
+	移项就得到第一恒等式.
+
+	\paragraph{(b)} 取向量场 $f = u\nabla v-v\nabla u$, 则
+	\[ \operatorname{div}f = u\Delta v-v\Delta u, \qquad
+	\langle f,\nu\rangle = u\partial_\nu v-v\partial_\nu u. \]
+	因此由散度定理有
+	\[ \int_\Omega(u\Delta v-v\Delta u)\d x
+	= \int_{\partial\Omega}(u\partial_\nu v-v\partial_\nu u)\d\sigma, \]
+	即第二恒等式.
+\end{proof}
 
 \end{document}
