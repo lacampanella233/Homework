@@ -1,0 +1,284 @@
+\documentclass{article}
+\usepackage[en]{homework}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathmorphing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\config{Physics-1}{2026 Fall}{9}
+
+\begin{document}
+
+\begin{problem}
+Motion of a driven damped oscillator
+
+The equation of motion for a damped oscillator driven by an applied force $F_0\cos\omega t$ given by
+\[
+  \ddot{x}+\hat{\gamma}\dot{x}+\omega_0^2x=\widehat{F}_0\cos\omega t,
+\]
+where $\widehat{F}_0=F_0/m$.
+
+Consider an oscillator that is released from rest at $t=0$. Its motion must satisfy
+\[
+  x(0)=0,\quad \dot{x}(0)=0,
+\]
+we expect that
+\[
+  x(t)=x_a(t),\qquad x_a(t)\equiv X_0\cos(\omega t+\phi)
+\]
+\begin{enumerate}
+  \item[(a)] Determine $X_0$, $\phi$.
+  \item[(b)] Let $x_b(t)$ be the solution to the equation of motion of the free damped oscillator (with $F_0=0$). Write down $x_b(t)$, and show that if $x_a(t)$ satisfies the equation of motion for the driven damped oscillator, then so does $x(t)=x_a(t)+x_b(t)$.
+  \item[(c)] Choose the arbitrary constants in $x_b(t)$ so that $x(t)$ satisfies the initial conditions.
+  \item[(d)] Sketch the resulting motion for the case where the oscillator is driven at resonance (where $\omega=\omega_0$).
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+Use $k=m\omega_0^2$ and $b=m\hat{\gamma}$, and let $\lambda=b/(2m)$.
+
+\paragraph{(a)} Substitute $x_a(t)=X_0\cos(\omega t+\phi)$ into the equation of motion:
+\begin{gather*}
+  -mX_0\omega^2\cos(\omega t+\phi)
+  =bX_0\omega\sin(\omega t+\phi)-kX_0\cos(\omega t+\phi)+F_0\cos\omega t,\\
+  (k-m\omega^2)\cos(\omega t+\phi)-b\omega\sin(\omega t+\phi)
+  =\frac{F_0}{X_0}\cos\omega t.
+\end{gather*}
+This gives
+\[
+  X_0=\frac{F_0}{\sqrt{(k-m\omega^2)^2+b^2\omega^2}},\qquad
+  \tan\phi=-\frac{b\omega}{k-m\omega^2},\quad -\pi<\phi\leq0.
+\]
+
+\paragraph{(b)} For $\lambda<\omega_0$, let $\omega_d=\sqrt{\omega_0^2-\lambda^2}$. The free solution is
+\[
+  x_b(t)=e^{-\lambda t}(C\cos\omega_dt+D\sin\omega_dt).
+\]
+The two equations are
+\[
+  \begin{cases}
+    m\ddot{x}_a=-b\dot{x}_a-kx_a+F_0\cos\omega t,\\
+    m\ddot{x}_b=-b\dot{x}_b-kx_b.
+  \end{cases}
+\]
+Adding them shows that $x=x_a+x_b$ satisfies
+\[
+  m\ddot{x}=-b\dot{x}-kx+F_0\cos\omega t.
+\]
+
+\paragraph{(c)} The initial conditions require
+\[
+  x_b(0)=-x_a(0)=-X_0\cos\phi,\qquad
+  \dot{x}_b(0)=X_0\omega\sin\phi.
+\]
+Therefore,
+\begin{align*}
+  x_b(t)=X_0e^{-\lambda t}\Bigg[&-\cos\phi\cos\omega_dt\\
+    &+\frac{\omega\sin\phi-\lambda\cos\phi}{\omega_d}
+    \sin\omega_dt\Bigg].
+\end{align*}
+
+\paragraph{(d)} At resonance, the steady motion is $x_a(t)=X_0\sin\omega_0t$, where $X_0=F_0/(b\omega_0)$. For $\lambda<\omega_0$, let $\omega_d=\sqrt{\omega_0^2-\lambda^2}$. The full motion from rest is
+\[
+  x(t)=X_0\left[\sin\omega_0t-\frac{\omega_0}{\omega_d}e^{-\lambda t}\sin\omega_dt\right].
+\]
+The graph below uses $\lambda=0.1\omega_0$. The solid curve starts from rest and approaches the dashed steady motion.
+\begin{center}
+  \begin{tikzpicture}
+    \begin{axis}[
+      width=0.9\linewidth, height=5.3cm,
+      axis lines=middle, xmin=0, xmax=33, ymin=-1.25, ymax=1.25,
+      xlabel={$\omega_0t$}, ylabel={$x/X_0$},
+      xtick={0,6.283185,12.566371,18.849556,25.132741,31.415927},
+      xticklabels={$0$,$2\pi$,$4\pi$,$6\pi$,$8\pi$,$10\pi$},
+      ytick={-1,1}, font=\normalfont\small,
+      tick label style={font=\normalfont\scriptsize},
+      legend style={at={(0.5,-0.18)},anchor=north,draw=none},
+      legend columns=2,
+      domain=0:10*pi, samples=801
+    ]
+      \addplot[gray,dashed] {sin(deg(x))};
+      \addlegendentry{Steady motion}
+      \addplot[blue!65!black,thick]
+        {sin(deg(x))-exp(-0.1*x)/sqrt(0.99)*sin(deg(sqrt(0.99)*x))};
+      \addlegendentry{Full motion}
+    \end{axis}
+  \end{tikzpicture}
+\end{center}
+\end{solution}
+
+\begin{problem}
+Grandfather clock
+
+The pendulum of a grandfather clock activates an escapement mech- anism every time it passes through the vertical. The escapement is under tension (provided by a hanging weight) and gives the pendulum a small impulse a distance $l$ from the pivot. The energy transferred by this impulse compensates for the energy dissipated by friction, so that the pendulum swings with a constant amplitude.
+\begin{enumerate}
+  \item[(a)] What is the impulse needed to sustain the motion of a pendulum of length $L$ and mass $m$, with an amplitude of swing $\theta_0$ and quality factor $Q$?
+  \item[(b)] Why is it desirable for the pendulum to engage the escapement as it passes vertical rather than at some other point of the cycle?
+\end{enumerate}
+\begin{center}
+  \begin{tikzpicture}[line width=.65pt, line cap=round, font=\normalfont\small,
+    >={Stealth[length=2mm,width=1.4mm]}]
+    \draw (0,-.06) -- (0,-2.55);
+    \draw[dashed] (-.03,-.06) -- (-1.14,-2.29);
+    \draw (0,0) circle[radius=.045];
+    \draw (0,-2.77) circle[radius=.22];
+    \draw[dashed] (-1.24,-2.49) circle[radius=.22];
+    \draw[thin,gray] (244:.8) arc[start angle=244,end angle=286,radius=.8];
+    \node at (-.32,-.97) {$\theta_0$};
+    \node[left] at (-.04,-1.65) {$L$};
+    \draw[thin,gray] (.08,0) -- (.48,0);
+    \draw[<->,thin,gray,>={Stealth[length=1mm,width=.7mm]}]
+      (.4,-.02) -- node[midway,fill=shadecolor,text=black,inner sep=1.5pt] {$l$} (.4,-1.05);
+    \draw[->,line width=.9pt] (.64,-1.05) -- (.02,-1.05);
+    \node[right] at (.67,-1.05) {Impulse};
+  \end{tikzpicture}
+\end{center}
+\end{problem}
+
+\begin{solution}
+\paragraph{(a)} Let $\dot{\theta}$ and $\dot{\theta}'$ be the angular speeds before and after the energy loss over half a period. For weak damping,
+\[
+  Q=\frac{2\pi\overline{E}}{\Delta E}
+  =\frac{2\pi\cdot\frac12mL^2\dot{\theta}^{2}}
+    {2\cdot\frac12mL^2\left(\dot{\theta}^{2}-\dot{\theta}'^{2}\right)}
+  \quad\Longrightarrow\quad
+  \Delta\dot{\theta}\simeq\frac{\pi}{2Q}\dot{\theta}.
+\]
+Energy conservation gives the speed at the vertical:
+\[
+  \frac12mL^2\dot{\theta}^{2}=mgL(1-\cos\theta_0)
+  \quad\Longrightarrow\quad
+  \dot{\theta}=\frac{1}{L}\sqrt{2gL(1-\cos\theta_0)}.
+\]
+Let $I$ be the impulse. Its change in angular momentum is
+\[
+  \Delta L=mL^2\Delta\dot{\theta}=lI.
+\]
+Thus,
+\[
+  I=\frac{mL^2}{l}\Delta\dot{\theta}
+  \simeq\frac{m\pi L}{2Ql}\sqrt{2gL(1-\cos\theta_0)}.
+\]
+
+\paragraph{(b)} At the vertical, the speed is greatest, and the impulse changes the amplitude without a first-order phase shift.
+\end{solution}
+
+\begin{problem}
+A pendulum is rigidly fixed to an axle held by two supports so that it can swing only in a plane perpendicular to the axle. The pendulum consists of a mass $M$ attached to a massless rod of length $l$. The supports are mounted on a platform that rotates with constant angular velocity $\Omega$. Find the pendulum's frequency assuming that the amplitude is small.
+\begin{center}
+  \includegraphics[width=0.48\linewidth]{rotating-platform.png}
+\end{center}
+\end{problem}
+
+\begin{solution}
+Let $\theta$ be the angle from the vertical. The effective potential is
+\[
+  U(\theta)=-Mgl\cos\theta-\frac12M\Omega^2l^2\sin^2\theta.
+\]
+For small $\theta$, the quadratic term is
+\[
+  \frac12M\left(gl-\Omega^2l^2\right)\theta^2.
+\]
+With moment of inertia $I=Ml^2$, for $\Omega^2<g/l$ the angular frequency about $\theta=0$ is
+\[
+  \omega_{\mathrm{osc}}=\sqrt{\frac{U''(0)}{I}}=\sqrt{\frac{g}{l}-\Omega^2},\qquad
+  f=\frac{\omega_{\mathrm{osc}}}{2\pi}.
+\]
+\end{solution}
+
+\begin{problem}
+Show that a smooth solution of the linear wave equation:
+\[
+  \frac{\partial^2y}{\partial x^2}-\frac{1}{v^2}\frac{\partial^2y}{\partial t^2}=0
+\]
+Takes the form $y(x,t)=f(x-vt)+g(x+vt)$.
+
+(Hint: define variables $x^\pm=x\pm t$)
+\end{problem}
+
+\begin{solution}
+	Consider the variable substitution $x^{\pm} = x \pm vt$. The equation can be written as
+	\[ \frac{\partial^2 y}{\partial x^{+} \partial x^{-}} = 0. \]
+	Thus $\partial y/\partial x^{+}$ depends only on $x^{+}$, so we can write
+	\[ \frac{\partial y}{\partial x^{+}} = g'(x^{+}). \]
+	Integrating with respect to $x^{+}$ gives
+	\[ y = f(x^{-}) + g(x^{+}) = f(x-vt) + g(x+vt), \]
+	where $f$ and $g$ are smooth functions. Conversely, any function of this form satisfies the wave equation.
+\end{solution}
+
+\begin{problem}
+Two identical masses $M$ are hung between three identical springs. Each spring is massless and has spring constant $k$. The masses are connected as shown to a dashpot of negligible mass. Neglect gravity. The dashpot exerts a force $bv$, where $v$ is the relative velocity of its two ends. The force opposes the motion. Let $x_1$ and $x_2$ be the displacements of the two masses from equilibrium.
+\begin{center}
+  \begin{tikzpicture}[line width=.8pt, line cap=round, line join=round,
+    font=\normalfont\small, >={Stealth[length=1.6mm,width=1.1mm]},
+    spring/.style={decorate,decoration={coil,aspect=.4,segment length=3.5mm,amplitude=2.5mm}}]
+    \fill[gray] (-.22,-1.05) rectangle (0,.95);
+    \fill[gray] (5.6,-1.05) rectangle (5.82,.95);
+    \draw (0,0) -- (.3,0);
+    \draw[spring] (.3,0) -- (1.52,0);
+    \draw (1.52,0) -- (2.1,0);
+    \draw[spring] (2.1,0) -- (3.32,0);
+    \draw (3.32,0) -- (3.92,0);
+    \draw[spring] (3.92,0) -- (5.14,0);
+    \draw (5.14,0) -- (5.6,0);
+    \node[above] at (.91,.25) {$k$};
+    \node[above] at (2.71,.25) {$k$};
+    \node[above] at (4.53,.25) {$k$};
+    \draw[line width=1.1pt] (1.75,0) -- (1.75,-1.15) -- (2.45,-1.15);
+    \draw[line width=1.1pt] (3.55,0) -- (3.55,-1.15) -- (2.83,-1.15);
+    \draw[line width=1.1pt] (2.99,-.92) -- (2.45,-.92) -- (2.45,-1.38) -- (2.99,-1.38);
+    \draw[line width=1.1pt] (2.73,-.93) -- (2.73,-1.37);
+    \draw[line width=1.1pt] (2.83,-.93) -- (2.83,-1.37);
+    \draw[fill=shadecolor] (1.75,0) circle[radius=.045];
+    \draw[fill=shadecolor] (3.55,0) circle[radius=.045];
+    \node[below right] at (1.77,-.02) {$M$};
+    \node[below right] at (3.57,-.02) {$M$};
+    \draw[thin] (1.75,.17) -- (1.75,.98);
+    \draw[thin] (3.55,.17) -- (3.55,.98);
+    \draw[->] (1.75,.87) -- (2.19,.87) node[midway,above] {$x_1$};
+    \draw[->] (3.55,.87) -- (3.99,.87) node[midway,above] {$x_2$};
+  \end{tikzpicture}
+\end{center}
+\begin{enumerate}
+  \item[(a)] Find the equation of motion for each mass.
+  \item[(b)] Show that the equations of motion can be solved in terms of the new dependent variables $y_1=x_1+x_2$ and $y_2=x_1-x_2$.
+  \item[(c)] Show that if the masses are initially at rest and mass 1 is given an initial velocity $v_0$, the motion of the masses after a sufficiently long time is
+  \[
+    x_1=x_2=(v_0/2\omega)\sin\omega t.
+  \]
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+\paragraph{(a)} At equilibrium, $x_1=x_2=0$. The equations of motion are
+\[
+  \begin{cases}
+    M\ddot{x}_1+b(\dot{x}_1-\dot{x}_2)+k(2x_1-x_2)=0,\\
+    M\ddot{x}_2+b(\dot{x}_2-\dot{x}_1)+k(2x_2-x_1)=0.
+  \end{cases}
+\]
+
+\paragraph{(b)} Add and subtract the equations, using $y_1=x_1+x_2$ and $y_2=x_1-x_2$:
+\[
+  \begin{cases}
+    M\ddot{y}_1+ky_1=0,\\
+    M\ddot{y}_2+2b\dot{y}_2+3ky_2=0.
+  \end{cases}
+\]
+
+\paragraph{(c)} At $t=0$, we have
+\begin{gather*}
+  x_1=x_2=\dot{x}_2=0,\qquad \dot{x}_1=v_0,\\
+  y_1=y_2=0,\qquad \dot{y}_1=\dot{y}_2=v_0.
+\end{gather*}
+Thus, with $\omega=\sqrt{k/M}$,
+\[
+  y_1=\frac{v_0}{\omega}\sin\omega t,\qquad y_2\longrightarrow0\quad(t\longrightarrow\infty).
+\]
+The remaining motion is
+\[
+  x_1=x_2=\frac{v_0}{2\omega}\sin\omega t.
+\]
+\end{solution}
+
+\end{document}
