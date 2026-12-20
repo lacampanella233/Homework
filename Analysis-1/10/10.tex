@@ -1,0 +1,530 @@
+\documentclass{article}
+\usepackage[zh]{homework}
+
+\config{Analysis-1}{2026 秋季}{10}
+
+\begin{document}
+
+截止日期: 12.23. 每题 10 分, 共 100 分.
+
+\begin{problem}
+  \begin{enumerate}
+    \item[(a)] 在 $\R^3$ 中, 考虑
+    \[
+      v(x,y,z):=\frac{1}{r}, \qquad r=\sqrt{x^2+y^2+z^2}.
+    \]
+    证明 $v$ 在 $\R^3\setminus\{0\}$ 中是调和函数.
+    \item[(b)] 设 $u$ 在开集 $U\subset\R^3$ 中调和, 且 $\overline{B_r(0)}\subset U$. 证明
+    \[
+      u(0)=\frac{1}{4\pi r^2}\int_{\partial B_r(0)}u\d\sigma.
+    \]
+    (提示: 考虑区域 $B_r(0)\setminus\overline{B_\epsilon(0)}$, 并应用 Green 第二恒等式.)
+  \end{enumerate}
+\end{problem}
+
+\begin{solution}
+  \paragraph{(a)} 设 $x_1=x$, $x_2=y$, $x_3=z$. 在 $r>0$ 时,
+  $\partial_{x_i}r=x_i/r$, 因此
+  \[
+    \partial_{x_i}v=-\frac{x_i}{r^3},
+    \qquad
+    \partial_{x_i}^2 v=-\frac{1}{r^3}+\frac{3x_i^2}{r^5}.
+  \]
+  对 $i=1,2,3$ 求和得
+  \[
+    \Delta v=-\frac{3}{r^3}+\frac{3(x^2+y^2+z^2)}{r^5}=0.
+  \]
+
+  \paragraph{(b)} 对任意 $0<s\le r$, 记 $S_s=\partial B_s(0)$,
+  $\nu_s$ 为 $B_s(0)$ 的外单位法向. 对 $u$ 和常数函数 $1$
+  在 $B_s(0)$ 上应用 Green 第二恒等式, 得
+  \[
+    \int_{S_s}\partial_{\nu_s}u\,\d\sigma
+    =\int_{B_s(0)}\Delta u\,\d V=0.
+  \]
+  任取 $0<\epsilon<r$, 令 $A=B_r(0)\setminus\overline{B_\epsilon(0)}$.
+  $u,v$ 在 $A$ 上均调和. 记 $\nu$ 为 $A$ 的外单位法向, 则
+  \[
+    0=\int_A(u\Delta v-v\Delta u)\,\d V
+    =\int_{\partial A}(u\partial_\nu v-v\partial_\nu u)\,\d\sigma.
+  \]
+  在 $S_r$ 上, $\nu=\nu_r$, $\partial_\nu v=-1/r^2$.
+  在 $S_\epsilon$ 上, $\nu=-\nu_\epsilon$, $\partial_\nu v=1/\epsilon^2$.
+  将 $v$ 在两个球面上的常值代入, 得
+  \begin{align*}
+    0={}&-\frac{1}{r^2}\int_{S_r}u\,\d\sigma
+          -\frac{1}{r}\int_{S_r}\partial_{\nu_r}u\,\d\sigma\\
+        &+\frac{1}{\epsilon^2}\int_{S_\epsilon}u\,\d\sigma
+          +\frac{1}{\epsilon}\int_{S_\epsilon}\partial_{\nu_\epsilon}u\,\d\sigma.
+  \end{align*}
+  两个法向导数的积分均为零, 因此
+  \[
+    \frac{1}{4\pi r^2}\int_{S_r}u\,\d\sigma
+    =\frac{1}{4\pi\epsilon^2}\int_{S_\epsilon}u\,\d\sigma.
+  \]
+  这说明球面平均值与半径无关. 又因 $S_\epsilon$ 的面积为 $4\pi\epsilon^2$,
+  \[
+    \left|\frac{1}{4\pi\epsilon^2}\int_{S_\epsilon}u\,\d\sigma-u(0)\right|
+    \le\sup_{p\in S_\epsilon}|u(p)-u(0)|\longrightarrow 0
+    \qquad(\epsilon\to 0).
+  \]
+  故任一半径的球面平均值均为 $u(0)$.
+\end{solution}
+
+
+
+\begin{problem}
+  \begin{enumerate}
+    \item[(a)] 在 $\R^2$ 中, 考虑
+    \[
+      v(x,y):=\ln r, \qquad r=\sqrt{x^2+y^2}.
+    \]
+    证明 $v$ 在 $\R^2\setminus\{0\}$ 中是调和函数.
+    \item[(b)] 设 $u$ 在开集 $U\subset\R^2$ 中调和, 且 $\overline{B_r(0)}\subset U$. 证明
+    \[
+      u(0)=\frac{1}{2\pi r}\int_{\partial B_r(0)}u\d\sigma.
+    \]
+  \end{enumerate}
+\end{problem}
+
+\begin{solution}
+  \paragraph{(a)} 设 $x_1=x$, $x_2=y$. 在 $r>0$ 时, 由 $\partial_{x_i}r=x_i/r$ 得
+  \[
+    \partial_{x_i}v=\frac{x_i}{r^2},
+    \qquad
+    \partial_{x_i}^2 v=\frac{1}{r^2}-\frac{2x_i^2}{r^4}.
+  \]
+  因此 $\Delta v=2/r^2-2(x^2+y^2)/r^4=0$.
+
+  \paragraph{(b)} 对任意 $0<s\le r$, 记 $C_s=\partial B_s(0)$,
+  $\nu_s$ 为 $B_s(0)$ 的外单位法向. 对 $u$ 和 $1$ 在 $B_s(0)$ 上应用
+  Green 第二恒等式, 得
+  \[
+    \int_{C_s}\partial_{\nu_s}u\,\d\sigma
+    =\int_{B_s(0)}\Delta u\,\d x\,\d y=0.
+  \]
+  取 $0<\epsilon<r$, 在圆环 $A=B_r(0)\setminus\overline{B_\epsilon(0)}$
+  上对 $u,v$ 应用 Green 第二恒等式. 由于二者均调和,
+  \[
+    0=\int_A(u\Delta v-v\Delta u)\,\d x\,\d y
+    =\int_{\partial A}(u\partial_\nu v-v\partial_\nu u)\,\d\sigma.
+  \]
+  圆环的外法向 $\nu$ 在 $C_r$ 上为 $\nu_r$, 在 $C_\epsilon$ 上为
+  $-\nu_\epsilon$. 由于 $v$ 沿径向的导数为半径的倒数, 上式展开为
+  \begin{align*}
+    0={}&\frac{1}{r}\int_{C_r}u\,\d\sigma
+         -(\ln r)\int_{C_r}\partial_{\nu_r}u\,\d\sigma\\
+        &-\frac{1}{\epsilon}\int_{C_\epsilon}u\,\d\sigma
+         +(\ln\epsilon)\int_{C_\epsilon}\partial_{\nu_\epsilon}u\,\d\sigma.
+  \end{align*}
+  两个法向导数的积分均为零, 故
+  \[
+    \frac{1}{2\pi r}\int_{C_r}u\,\d\sigma
+    =\frac{1}{2\pi\epsilon}\int_{C_\epsilon}u\,\d\sigma.
+  \]
+  因此圆周平均值与半径无关. 又因 $C_\epsilon$ 的周长为 $2\pi\epsilon$,
+  \[
+    \left|\frac{1}{2\pi\epsilon}\int_{C_\epsilon}u\,\d\sigma-u(0)\right|
+    \le\sup_{p\in C_\epsilon}|u(p)-u(0)|\longrightarrow 0
+    \qquad(\epsilon\to 0).
+  \]
+  故任一半径的圆周平均值均为 $u(0)$.
+\end{solution}
+
+
+
+\begin{problem}
+  在 $\R^2$ 中, 计算积分
+  \[
+    \int_\gamma f\cdot\d\gamma.
+  \]
+  \begin{enumerate}
+    \item[(a)] $\gamma$ 为逆时针定向的正方形, 顶点为 $(1,0)$, $(2,0)$, $(2,1)$, $(1,1)$, 且
+    \[
+      f=(x^2+y^2,x^2-y^2).
+    \]
+    \item[(b)] $\gamma$ 为逆时针定向的单位圆, 且
+    \[
+      f=\left(\frac{x+y}{x^2+y^2},\frac{y-x}{x^2+y^2}\right).
+    \]
+  \end{enumerate}
+\end{problem}
+
+\begin{solution}
+  \paragraph{(a)} 从 $(1,0)$ 出发逆时针绕行, 下、右、上、左四条边依次给出
+  \begin{align*}
+    \int_\gamma f\cdot\d\gamma
+    &=\int_1^2 x^2\,\d x+\int_0^1(4-y^2)\,\d y
+      -\int_1^2(x^2+1)\,\d x-\int_0^1(1-y^2)\,\d y\\
+    &=-\int_1^2 1\,\d x+\int_0^1 3\,\d y=2.
+  \end{align*}
+
+  \paragraph{(b)} 取逆时针参数 $\gamma(\theta)=(\cos\theta,\sin\theta)$,
+  $0\le\theta\le 2\pi$. 此时 $x^2+y^2=1$, 因而
+  \begin{align*}
+    \int_\gamma f\cdot\d\gamma
+    &=\int_0^{2\pi}
+      \bigl[-\sin\theta(\cos\theta+\sin\theta)
+      +\cos\theta(\sin\theta-\cos\theta)\bigr]\,\d\theta\\
+    &=-\int_0^{2\pi}(\sin^2\theta+\cos^2\theta)\,\d\theta=-2\pi.
+  \end{align*}
+\end{solution}
+
+
+
+\begin{problem}
+  在 $\R^3$ 中, 计算积分
+  \[
+    \int_\gamma f\cdot\d\gamma.
+  \]
+  其中 $\gamma$ 为 $x^2+y^2+z^2=2z$ 与 $x+z=1$ 的交线, 从 $z$ 轴正方向观察时沿逆时针定向, 且
+  \[
+    f=(y,z,x).
+  \]
+\end{problem}
+
+\begin{solution}
+  由 $z=1-x$ 和 $x^2+y^2+(z-1)^2=1$ 得 $2x^2+y^2=1$.
+  取参数
+  \[
+    \gamma(\theta)=
+    \left(\frac{\cos\theta}{\sqrt2},\sin\theta,1-\frac{\cos\theta}{\sqrt2}\right),
+    \qquad 0\le\theta\le 2\pi.
+  \]
+  它在 $xy$ 平面上的投影沿逆时针方向绕行, 符合题设定向. 求导得
+  \[
+    \gamma'(\theta)=\left(-\frac{\sin\theta}{\sqrt2},\cos\theta,
+                         \frac{\sin\theta}{\sqrt2}\right).
+  \]
+  因此
+  \begin{align*}
+    \int_\gamma f\cdot\d\gamma
+    &=\int_0^{2\pi}\left(
+      -\frac{\sin^2\theta}{\sqrt2}
+      +\left(1-\frac{\cos\theta}{\sqrt2}\right)\cos\theta
+      +\frac{\cos\theta\sin\theta}{2}\right)\d\theta\\
+    &=\left[\sin\theta-\frac{\theta}{\sqrt2}
+                         +\frac{\sin^2\theta}{4}\right]_0^{2\pi}
+      =-\sqrt2\,\pi.
+  \end{align*}
+\end{solution}
+
+
+
+\begin{problem}
+  在 $\R^2$ 中, 定义
+  \[
+    I_R:=\int_{\gamma_R}f\cdot\d\gamma_R.
+  \]
+  其中 $\gamma_R$ 为以原点为圆心、半径为 $R$ 的圆, 且
+  \[
+    f=\left(\frac{y}{(x^2+xy+y^2)^2},\frac{-x}{(x^2+xy+y^2)^2}\right).
+  \]
+  证明: 当 $R\to\infty$ 时, $I_R\to0$.
+\end{problem}
+
+\begin{solution}
+  在 $\gamma_R$ 上, $\sqrt{x^2+y^2}=R$, 且
+  \[
+    x^2+xy+y^2=\tfrac12(x^2+y^2)+\tfrac12(x+y)^2\ge \tfrac12 R^2.
+  \]
+  因此 $\lvert f\rvert\le R/(R^2/2)^2=4/R^3$. 由圆周长为 $2\pi R$,
+  \[
+    |I_R|\le\int_{\gamma_R}|f|\,\d s
+    \le\frac{4}{R^3}\cdot 2\pi R=\frac{8\pi}{R^2}\longrightarrow 0.
+  \]
+\end{solution}
+
+
+
+\begin{problem}
+  在 $\R^2$ 中, 利用 Green 定理计算积分
+  \[
+    \int_\gamma f\cdot\d\gamma.
+  \]
+  \begin{enumerate}
+    \item[(a)] $\gamma$ 为逆时针定向的三角形, 顶点为 $(1,1)$, $(3,2)$ 和 $(2,5)$, 且
+    \[
+      f=((x+y)^2,-x^2-y^2).
+    \]
+    \item[(b)] $\gamma$ 为逆时针定向的单位圆, 且
+    \[
+      f=\left(\frac{x-y}{x^2+4y^2},\frac{x+4y}{x^2+4y^2}\right).
+    \]
+  \end{enumerate}
+\end{problem}
+
+\begin{solution}
+  \paragraph{(a)} 设 $T$ 为三角形区域, $f=(P,Q)$. 由 Green 定理,
+  \[
+    \int_\gamma f\cdot\d\gamma
+    =\iint_T (\partial_x Q-\partial_y P)\,\d x\,\d y
+    =\iint_T (-4x-2y)\,\d x\,\d y.
+  \]
+  三角形的下边界是 $y=(x+1)/2$, 上边界在 $1\le x\le 2$ 时是
+  $y=4x-3$, 在 $2\le x\le 3$ 时是 $y=11-3x$.
+  若固定 $x$ 时的下、上界分别为 $l$ 和 $u$, 则
+  \[
+    \int_l^u(-4x-2y)\,\d y=[-4xy-y^2]_l^u=-(u-l)(4x+u+l).
+  \]
+  将两段的上下界代入, 得
+  \begin{align*}
+    \iint_T(-4x-2y)\,\d x\,\d y
+    &=-\frac74\left(\int_1^2(x-1)(17x-5)\,\d x
+                  +\int_2^3(3-x)(3x+23)\,\d x\right)\\
+    &=-\frac74\left(\left[\frac{17}{3}x^3-11x^2+5x\right]_1^2
+                  +\left[-x^3-7x^2+69x\right]_2^3\right)\\
+    &=-\frac74\left(\frac{35}{3}+15\right)=-\frac{140}{3}.
+  \end{align*}
+
+  \paragraph{(b)} 记 $D=x^2+4y^2$, $f=(P,Q)$. 在原点外,
+  \begin{align*}
+    \partial_x Q&=\frac{D-2x(x+4y)}{D^2}
+                 =\frac{-x^2-8xy+4y^2}{D^2},\\
+    \partial_y P&=\frac{-D-8y(x-y)}{D^2}
+                 =\frac{-x^2-8xy+4y^2}{D^2}.
+  \end{align*}
+  从单位圆盘中挖去椭圆 $D\le\varepsilon^2$ ($0<\varepsilon<1$).
+  剩余区域上 $\partial_x Q-\partial_y P=0$, 且内边界的诱导方向为顺时针.
+  由 Green 定理, 外圆的逆时针积分等于内椭圆的逆时针积分.
+  沿内椭圆有
+  \[
+    P\,\d x+Q\,\d y
+    =\frac{\tfrac12\d D+x\,\d y-y\,\d x}{D}
+    =\frac{x\,\d y-y\,\d x}{\varepsilon^2}.
+  \]
+  取逆时针参数 $x=\varepsilon\cos\theta$, $y=(\varepsilon/2)\sin\theta$, 得
+  \begin{align*}
+    \int_\gamma f\cdot\d\gamma
+    &=\int_0^{2\pi}\frac{x y'-y x'}{\varepsilon^2}\,\d\theta
+    =\int_0^{2\pi}\frac{\cos^2\theta+\sin^2\theta}{2}\,\d\theta
+    =\pi.
+  \end{align*}
+\end{solution}
+
+
+
+\begin{problem}
+  设 $f\in C(\R)$ 严格为正, 且 $\gamma$ 为 $\R^2$ 中逆时针定向的圆 $(x-a)^2+(y-a)^2=1$. 证明
+  \[
+    \int_\gamma F\cdot\d\gamma\geq 2\pi,
+  \]
+  其中
+  \[
+    F=\left(-\frac{y}{f(x)},xf(y)\right).
+  \]
+\end{problem}
+
+\begin{solution}
+  取逆时针参数 $\gamma(\theta)=(a+\cos\theta,a+\sin\theta)$,
+  $0\le\theta\le 2\pi$. 代入 $F$ 和 $\gamma'$ 得
+  \[
+    \int_\gamma F\cdot\d\gamma
+    =\int_0^{2\pi}\left(
+      \frac{(a+\sin\theta)\sin\theta}{f(a+\cos\theta)}
+      +(a+\cos\theta)\cos\theta\,f(a+\sin\theta)
+    \right)\d\theta.
+  \]
+  第二项的被积函数以 $2\pi$ 为周期, 因此可将其中的 $\theta$ 替换为
+  $\theta+\pi/2$, 得到 $-(a-\sin\theta)\sin\theta\,f(a+\cos\theta)$.
+  将两项合并后的被积函数记为 $h(\theta)$. 在后半段作换元
+  $\theta\mapsto 2\pi-\theta$, 得
+  \begin{align*}
+    \int_\gamma F\cdot\d\gamma
+    &=\int_0^\pi\bigl(h(\theta)+h(2\pi-\theta)\bigr)\,\d\theta\\
+    &=\int_0^\pi
+      \bigl((a+\sin\theta)\sin\theta-(a-\sin\theta)\sin\theta\bigr)
+      \left(\frac{1}{f(a+\cos\theta)}+f(a+\cos\theta)\right)\d\theta\\
+    &=\int_0^\pi 2\sin^2\theta
+      \left(\frac{1}{f(a+\cos\theta)}+f(a+\cos\theta)\right)\d\theta.
+  \end{align*}
+  由 $f>0$ 和 $t+t^{-1}\ge 2$ ($t>0$), 上式至少为
+  \[
+    4\int_0^\pi\sin^2\theta\,\d\theta
+    =2\left[\theta-\tfrac12\sin(2\theta)\right]_0^\pi
+    =2\pi.
+  \]
+\end{solution}
+
+
+
+\begin{problem}
+  设 $\Omega$ 为 $\R^2$ 中由直线 $y=x$, $y=4x$ 和双曲线 $xy=1$, $xy=4$ 围成的区域, 且 $g\in C^1(\R)$. 令 $f=g'$. 证明
+  \[
+    \int_\gamma F\cdot\d\gamma=\ln 2\int_1^4 f(t)\d t,
+  \]
+  其中 $\gamma$ 为逆时针定向的 $\partial\Omega$, 且
+  \[
+    F=\left(0,\frac{g(xy)}{y}\right).
+  \]
+\end{problem}
+
+\begin{solution}
+  取第一象限中由这四条曲线围成的区域 $\Omega$, 则
+  $1\le xy\le 4$ 且 $1\le y/x\le 4$. 由于 $y>0$, 由 Green 定理和链式法则,
+  \[
+    \int_\gamma F\cdot\d\gamma
+    =\iint_\Omega \partial_x\!\left(\frac{g(xy)}{y}\right)\d x\,\d y
+    =\iint_\Omega f(xy)\,\d x\,\d y.
+  \]
+  令 $u=\sqrt{xy}$, $v=\sqrt{y/x}$, 则 $x=u/v$, $y=uv$, 且
+  $1\le u\le 2$, $1\le v\le 2$. 此换元的 Jacobian 行列式为
+  \[
+    \frac{\partial(x,y)}{\partial(u,v)}
+    =\begin{vmatrix}
+        1/v & -u/v^2\\
+        v & u
+      \end{vmatrix}
+    =\frac{2u}{v}.
+  \]
+  因此
+  \begin{align*}
+    \int_\gamma F\cdot\d\gamma
+    &=\int_1^2\int_1^2 f(u^2)\frac{2u}{v}\,\d v\,\d u\\
+    &=(\ln 2)\int_1^2 f(u^2)\,2u\,\d u
+      =(\ln 2)\int_1^4 f(t)\,\d t,
+  \end{align*}
+  其中最后一步令 $t=u^2$.
+\end{solution}
+
+
+
+\begin{problem}
+  设 $S$ 为 $\R^3$ 中的曲面, 其定向由连续的单位法向量场 $\bo{n}$ 决定, $\gamma$ 为带有诱导定向的边界曲线. 设函数 $f,g\in C^2(\R^3;\R)$, 向量场 $F\in C^1(\R^3;\R^3)$.
+  \begin{enumerate}
+    \item[(a)] 验证以下恒等式:
+    \begin{gather*}
+		  \operatorname{curl}(fF)=f\operatorname{curl}F+\nabla f\times F,\\
+		  \int_\gamma(f\nabla g)\cdot\d\gamma=\int_S(\nabla f\times\nabla g)\cdot\bo{n}\d\sigma.
+		\end{gather*}
+    其中 $\times$ 表示标准的叉乘运算.
+    \item[(b)] 验证以下恒等式:
+    \[
+      \int_\gamma(f\nabla f)\cdot\d\gamma=0, \qquad
+      \int_\gamma(f\nabla g+g\nabla f)\cdot\d\gamma=0.
+    \]
+  \end{enumerate}
+\end{problem}
+
+\begin{solution}
+  \paragraph{(a)} 记 $\partial_j=\partial/\partial x_j$, $\epsilon_{ijk}$ 为
+  Levi-Civita 符号, $\delta_{i\ell}$ 为 Kronecker 符号, 下列指标均取 $1,2,3$.
+  对标准基 $\bo{e}_1,\bo{e}_2,\bo{e}_3$, 由
+  $(\bo{e}_\ell)_i=\delta_{i\ell}$ 得
+  \[
+    (\bo{e}_j\times\bo{e}_k)_i
+    =\sum_\ell\epsilon_{jk\ell}\delta_{i\ell}
+    =\epsilon_{jki}=\epsilon_{ijk}.
+  \]
+  因此 $(A\times B)_i=\sum_{j,k}\epsilon_{ijk}A_jB_k$, 旋度的分量也可按此展开.
+  由乘积法则,
+  \begin{align*}
+    \bigl(\operatorname{curl}(fF)\bigr)_i
+    &=\sum_{j,k}\epsilon_{ijk}\,\partial_j(fF_k)\\
+    &=f\sum_{j,k}\epsilon_{ijk}\,\partial_j F_k
+      +\sum_{j,k}\epsilon_{ijk}(\partial_j f)F_k\\
+    &=f(\operatorname{curl}F)_i+(\nabla f\times F)_i.
+  \end{align*}
+  对任意 $h\in C^2(\R^3)$, 交换求和指标 $j,k$ 并利用混合偏导可交换, 有
+  \begin{align*}
+    \bigl(\operatorname{curl}(\nabla h)\bigr)_i
+    &=\frac12\sum_{j,k}\left(
+      \epsilon_{ijk}\partial_j\partial_k h
+      +\epsilon_{ikj}\partial_k\partial_j h\right)\\
+    &=\frac12\sum_{j,k}\epsilon_{ijk}
+      \bigl(\partial_j\partial_k h-\partial_k\partial_j h\bigr)=0.
+  \end{align*}
+  在第一个恒等式中取 $F=\nabla g$, 即得
+  $\operatorname{curl}(f\nabla g)=\nabla f\times\nabla g$.
+  由 Stokes 定理及 $\gamma$ 的诱导定向,
+  \[
+    \int_\gamma(f\nabla g)\cdot\d\gamma
+    =\int_S\operatorname{curl}(f\nabla g)\cdot\bo{n}\,\d\sigma
+    =\int_S(\nabla f\times\nabla g)\cdot\bo{n}\,\d\sigma.
+  \]
+
+  \paragraph{(b)} 由叉乘的反对称性及 (a) 的积分恒等式,
+  \begin{align*}
+    \int_\gamma(f\nabla f)\cdot\d\gamma
+    &=\int_S(\nabla f\times\nabla f)\cdot\bo{n}\,\d\sigma=0,\\
+    \int_\gamma(f\nabla g+g\nabla f)\cdot\d\gamma
+    &=\int_S(\nabla f\times\nabla g+\nabla g\times\nabla f)
+      \cdot\bo{n}\,\d\sigma=0.
+  \end{align*}
+\end{solution}
+
+
+
+\begin{problem}
+  \begin{enumerate}
+    \item[(a)] 在 $\R^3$ 中, 利用 Stokes 定理计算积分
+    \[
+      \int_\gamma f\cdot\d\gamma.
+    \]
+    其中 $\gamma$ 为球面 $x^2+y^2+z^2=1$ 与平面 $x+y+z=0$ 的交线, 从 $x$ 轴正方向观察时沿逆时针定向, 且
+    \[
+      f=(y,z,x).
+    \]
+    \item[(b)] 在 $\R^3$ 中, 利用 Stokes 定理计算积分
+    \[
+      \int_S\operatorname{curl}f\cdot\nu\d\sigma.
+    \]
+    其中 $\nu$ 为球 $B_2(0)$ 的边界 (即球面 $x^2+y^2+z^2=4$) 上的外单位法向量, $S$ 为该球面位于圆柱 $x^2+y^2=1$ 内部且在 $xy$ 平面上方的部分, 且
+    \[
+      f=(xz,yz,xy).
+    \]
+  \end{enumerate}
+\end{problem}
+
+\begin{solution}
+  \paragraph{(a)} 写 $f=(f_1,f_2,f_3)=(y,z,x)$, 则
+  \[
+    \operatorname{curl}f
+    =(\partial_yf_3-\partial_zf_2,\,
+      \partial_zf_1-\partial_xf_3,\,
+      \partial_xf_2-\partial_yf_1)
+    =(-1,-1,-1).
+  \]
+  记 $\bo{e}=(1,1,1)/\sqrt3$, $P=\{x+y+z=0\}$.
+  取单位球的半球面
+  $H=\{p\in\R^3:\lvert p\rvert=1,\ p\cdot\bo{e}\ge 0\}$, 法向取
+  $\nu(p)=p$. 在边界上, 半球面沿切平面指向外侧的单位向量为 $-\bo{e}$,
+  因此诱导的边界切向为 $p\times(-\bo{e})=\bo{e}\times p$.
+  这对应于从 $\bo{e}$ 的正向看逆时针绕行. 因为 $\bo{e}$ 的 $x$ 分量为正,
+  从 $x$ 轴正方向观察时也为逆时针, 符合题设定向.
+
+  半球面沿 $\bo{e}$ 正交投影到 $P$ 后得到单位圆盘 $D$.
+  对每个 $q\in D$, 唯一对应的半球面上的点为
+  $q+\sqrt{1-\lvert q\rvert^2}\,\bo{e}$. 若 $\bo{a},\bo{b}$ 是半球面上
+  一对与 $\nu$ 相容的单位正交切向量, 则投影后的面积因子为
+  $\lvert(\bo{a}\times\bo{b})\cdot\bo{e}\rvert=\nu\cdot\bo{e}$,
+  因为在 $H$ 上 $\nu\cdot\bo{e}\ge 0$. 因此投影面积元为
+  $\d A=(\nu\cdot\bo{e})\,\d\sigma$. 由 Stokes 定理,
+  \[
+    \int_\gamma f\cdot\d\gamma
+    =\int_H\operatorname{curl}f\cdot\nu\,\d\sigma
+    =-\sqrt3\int_H(\nu\cdot\bo{e})\,\d\sigma
+    =-\sqrt3\int_D\d A=-\sqrt3\,\pi.
+  \]
+
+  \paragraph{(b)} 在 $\partial S$ 上, $x^2+y^2=1$ 且 $z=\sqrt3$.
+  $S$ 的外法向具有正的 $z$ 分量, 所以从 $z$ 轴正方向看,
+  边界的诱导方向为逆时针. 取
+  \[
+    \gamma(\theta)=(\cos\theta,\sin\theta,\sqrt3),\qquad
+    \gamma'(\theta)=(-\sin\theta,\cos\theta,0),
+    \qquad 0\le\theta\le 2\pi.
+  \]
+  沿边界有 $f(\gamma(\theta))=(\sqrt3\cos\theta,\sqrt3\sin\theta,
+  \cos\theta\sin\theta)$. 因此由 Stokes 定理,
+  \begin{align*}
+    \int_S\operatorname{curl}f\cdot\nu\,\d\sigma
+    &=\int_{\partial S} f\cdot\d\gamma\\
+    &=\int_0^{2\pi}\left(-\sqrt3\cos\theta\sin\theta
+                         +\sqrt3\sin\theta\cos\theta\right)\d\theta=0.
+  \end{align*}
+\end{solution}
+
+
+
+\end{document}
