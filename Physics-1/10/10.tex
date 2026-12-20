@@ -1,10 +1,476 @@
 \documentclass{article}
 \usepackage[en]{homework}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathmorphing}
 
 \config{Physics-1}{2026 Fall}{10}
 
 \begin{document}
 
+\begin{problem}
+A 12.0-kg object hangs in equilibrium from a string with a total length of $L=5.00\,\mathrm{m}$ and a linear mass density of $m=0.001\,00\,\mathrm{kg/m}$. The string is wrapped around two light, frictionless pulleys that are separated by a distance of $d=2.00\,\mathrm{m}$.
 
+\begin{center}
+  \begin{tikzpicture}[>=Stealth, x=1.24cm, y=1.38cm]
+    \draw (0,0.15) -- (3.1,0.15);
+    \begin{scope}[shift={(4.65,0)}]
+      \draw[black!55] plot[domain=0:3.1, samples=61]
+        (\x,{0.15 - 0.26*sin(540*\x/3.1)});
+      \draw plot[domain=0:3.1, samples=61]
+        (\x,{0.15 + 0.26*sin(540*\x/3.1)});
+    \end{scope}
+
+    \foreach \panel/\offset in {a/0,b/4.65} {
+      \begin{scope}[shift={(\offset,0)}]
+        \draw (-0.14,-0.15) -- (1.55,-1.82) -- (3.24,-0.15);
+        \draw[fill=gray!20] (1.25,-1.82) rectangle (1.85,-2.56);
+        \node[right] at (1.85,-2.19) {$M$};
+
+        \foreach \axle in {0,3.1} {
+          \draw[fill=gray!15] (\axle,0) circle[radius=2.7mm];
+          \draw (\axle,0) -- ++(0,0.34);
+          \fill (\axle,0) circle[radius=0.6mm];
+          \draw[thin] (\axle,0.43) -- ++(0,0.63);
+        }
+        \draw[<->,thin] (0,0.78) -- node[above] {$d$} (3.1,0.78);
+        \node at (1.55,-2.92) {(\panel)};
+      \end{scope}
+    }
+
+    \draw[->,thick] (3.88,-0.84) -- node[left] {$\vec{g}$} (3.88,-1.85);
+  \end{tikzpicture}
+\end{center}
+
+\begin{enumerate}
+  \item[(a)] Determine the tension in the string.
+  \item[(b)] At what frequency must the string between the pulleys vibrate to form the standing-wave pattern shown in Figure (b).
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} Denote the mass of the object by $M = 12 \,\mathrm{kg}$, and the angle of two strings attached on the mass by $2\theta$. Suppose the tension in the string is $T$. By the geometric relation, 
+	\[ d + \frac{d}{\sin \theta} = L, \quad 2T \cos \theta = Mg. \]
+	Here we get
+	\[
+	  T = \frac{Mg}{2\sqrt{1-\left(d/(L-d)\right)^2}}
+			= \frac{Mg(L-d)}{2\sqrt{L(L-2d)}}
+	    = \frac{3Mg}{2\sqrt{5}} \approx 78.9\,\mathrm{N}.
+	\]
+
+	\paragraph{(b)} The wave equation of the string can be written as 
+	\[ \frac{\partial^2 y}{\partial x^2} - \frac{m}{T} \frac{\partial^2 y}{\partial t^2} = 0, \]
+	where $x$ is measured from the left pulley. The distance $d$ between the pulleys spans three half-wavelengths, so the standing wave has the form
+	\[ y(x,t) = A\cos(\omega t)\sin\left(\frac{3\pi x}{d}\right). \]
+	Substituting into the wave equation gives
+	\[ -\left(\frac{3\pi}{d}\right)^2 + \frac{m}{T}\omega^2 = 0, \]
+	and hence
+	\[
+	  \omega = \frac{3\pi}{d}\sqrt{\frac{T}{m}}
+	    \approx 1.32\times 10^3\,\mathrm{rad/s}.
+	\]
+	The frequency is
+	\[
+	  f = \frac{\omega}{2\pi} = \frac{3}{2d}\sqrt{\frac{T}{m}}
+	    = \frac{3}{2(2.00\,\mathrm{m})}
+	      \sqrt{\frac{78.9\,\mathrm{N}}{0.001\,00\,\mathrm{kg/m}}}
+	    \approx 211\,\mathrm{Hz}.
+	\]
+\end{solution}
+
+
+
+\begin{problem}
+Consider a system of $N$ particles with the same mass $m$, connected to each other by identical springs with spring constant $k$. The first and the last particles are connected by springs to walls, as shown in the picture. Let $x_n(t)$ be the horizontal displacement of the $n$th particle from its equilibrium position at time $t$. (Equilibrium means the situation in which the particles are not in motion.)
+
+\begin{center}
+  \begin{tikzpicture}[
+    x=1.06cm,
+    spring/.style={decorate, decoration={coil, aspect=0.85, segment length=7pt, amplitude=5pt}},
+    mass/.style={circle, fill, inner sep=2.5pt},
+  ]
+    \fill[gray!20] (-0.23,-0.50) rectangle (0,0.50);
+    \fill[gray!20] (10,-0.50) rectangle (10.23,0.50);
+    \draw[thick] (0,-0.50) -- (0,0.50) (10,-0.50) -- (10,0.50);
+
+    \draw (0,0) -- (0.19,0) (1.78,0) -- (2.19,0)
+          (3.78,0) -- (4.19,0) (7.68,0) -- (8.19,0)
+          (9.72,0) -- (10,0);
+    \draw[spring] (0.19,0) -- (1.78,0);
+    \draw[spring] (2.19,0) -- (3.78,0);
+    \draw[spring] (4.19,0) -- (5.14,0);
+    \draw[spring] (6.92,0) -- (7.68,0);
+    \draw[spring] (8.19,0) -- (9.72,0);
+
+    \node[mass, label=below:{$x_1$}] at (2,0) {};
+    \node[mass, label=below:{$x_2$}] at (4,0) {};
+    \node[mass, label=below:{$x_N$}] at (8,0) {};
+    \node at (6,0) {$\cdots$};
+  \end{tikzpicture}
+\end{center}
+
+\begin{enumerate}
+  \item[(a)] Write down the equations of motion satisfied by $x_n(t)$, $n=1,\ldots,N$.
+  \item[(b)] Let's guess that we can write $x_n=\operatorname{Re}(Ce^{\i(pn-\omega t)})$ for some complex number $C$ and real numbers $p$ and $\omega$. Plug this into the equations of motion for $n\ne 1,N$ and find the relation between $\omega$ and $p$. This relation is called the dispersion relation.
+  \item[(c)] Solving the equations of motion for $n=1$ and $N$, find the possible values of $p$. (Try this with $x_n=B\sin(pn)\cos(\omega t)$ with $B$ real, which is a linear combination of two solutions of the form $x_n=\operatorname{Re}(Ce^{\i(pn-\omega t)})$.) Each possible value of $p$ corresponds to a collective motion of the particles, called a normal mode. Write down the most general solution for $x_n(t)$.
+  \item[(d)] Let $\Delta x$ be the length of each spring when the system is in equilibrium. Then, the equilibrium $x$-coordinate of the $n$th particle is $n\Delta x$. (We take $x=0$ on the left wall.) Define a function $A(x,t)$ at $N$ points $x=\Delta x,2\Delta x,\ldots,N\Delta x$ by $A(n\Delta x,t)=x_n(t)$. Rewrite the equations of motion for $n\ne 1,N$ in terms of $A(x,t)$.
+  \item[(e)] Let's take the limit $N\to\infty$, keeping the mass density $\mu=m/\Delta x$ and elastic modulus $E=k\Delta x$ fixed. Show that in this limit the equations of motion for $n\ne 1,N$ become the wave equation
+  \[
+    \frac{\partial^2 A}{\partial t^2}=\frac{E}{\mu}\frac{\partial^2 A}{\partial x^2}
+  \]
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} Each particle is pulled by the two springs next to it. Since the walls are fixed, the equations of motion are
+	\[
+	  \begin{cases}
+	    m\ddot{x}_1+k(2x_1-x_2)=0,\\
+	    m\ddot{x}_n+k(2x_n-x_{n-1}-x_{n+1})=0, & 2\le n\le N-1,\\
+	    m\ddot{x}_N+k(2x_N-x_{N-1})=0.
+	  \end{cases}
+	\]
+	In matrix form, $m\ddot{\mathbf{x}}+kA\mathbf{x}=0$, where $\mathbf{x}=(x_1,\ldots,x_N)^\mathsf{T}$ and $A$ has $2$ on the diagonal, $-1$ just above and below it, and zero elsewhere.
+
+	\paragraph{(b)} Substitute $Ce^{\i(pn-\omega t)}$ into the interior equation and take the real part at the end. After canceling the common factor, we get
+	\[
+	  -m\omega^2+k(2-e^{-\i p}-e^{\i p})=0,
+	  \qquad m\omega^2=2k(1-\cos p).
+	\]
+
+	\paragraph{(c)} Put $x_n=B\sin(pn)\cos(\omega t)$ into the first and last equations. Using $2k-m\omega^2=2k\cos p$ from (b), we get
+	\[
+	  2\cos p\sin p=\sin(2p),\qquad
+	  2\cos p\sin(Np)=\sin((N-1)p).
+	\]
+	The first is the double-angle identity. By the sine addition formula, the second reduces to $\sin((N+1)p)=0$. The distinct nonzero modes can be taken as
+	\[
+	  p_j=\frac{j\pi}{N+1},\qquad
+	  \omega_j=2\sqrt{\frac{k}{m}}\sin\left(\frac{p_j}{2}\right),
+	  \qquad j=1,\ldots,N.
+	\]
+	The $N$ mode vectors are independent because they have distinct eigenvalues of $A$. Each mode has both a cosine and a sine time factor, so the general solution is
+	\[
+	  x_n(t)=\sum_{j=1}^N\sin(p_jn)
+	    \bigl(C_j\cos(\omega_j t)+D_j\sin(\omega_j t)\bigr).
+	\]
+
+	\paragraph{(d)} At an interior point $x=n\Delta x$, substituting $x_n(t)=A(x,t)$ gives
+	\[
+	  m\partial_t^2 A(x,t)+k\bigl(2A(x,t)-A(x-\Delta x,t)-A(x+\Delta x,t)\bigr)=0.
+	\]
+
+	\paragraph{(e)} Using $m=\mu\Delta x$ and $k=E/\Delta x$, we can write (d) as
+	\[
+	  \partial_t^2 A(x,t)=\frac{E}{\mu}\,
+	    \frac{A(x+\Delta x,t)-2A(x,t)+A(x-\Delta x,t)}{(\Delta x)^2}.
+	\]
+	With the wall separation fixed, $\Delta x$ tends to zero as $N$ increases. A Taylor expansion in $x$ shows that the quotient tends to $\partial_x^2 A(x,t)$ for a smooth displacement. Thus $\partial_t^2 A=(E/\mu)\partial_x^2 A$.
+\end{solution}
+
+
+
+\begin{problem}
+\begin{enumerate}
+  \item[a)] Consider a string of length $L$, mass per unit length $u$ and tension $T$. Write down the wave-equation that governs the oscillation of the $y$ position as a function of $x$ and $t$.
+
+  Consider fixed boundary conditions. $y(0,t)=y(L,t)=0$.
+
+  Show that $\cos(\omega t)\sin(kx)$ satisfies the wave equation and the fixed boundary conditions for $k=n\pi/L$, with $n=1,2,\ldots$, and $\omega=kv$, where $v$ is the wave speed. Express $v$ in terms of the tension and the mass per unit length.
+
+  \item[b)] We can define an inner product between functions $f(x)$, $g(x)$ of $x$ between $x=0,L$ satisfying the boundary condition $f(0)=f(L)=0=g(0)=g(L)$ as
+  \[
+    \inprod{f}{g}\equiv\int_0^L\mathrm{d}x\,f^*(x)\,g(x)
+  \]
+  For $n=1,2,\ldots$, define $f_n(x)=N(n)\sin\bigl(\frac{n\pi x}{L}\bigr)$, where $N(n)>0$ is chosen such that $\inprod{f_n}{f_n}=1$. Obtain $N(n)$.
+
+  Show that $\inprod{f_n}{f_m}=\delta_{mn}$, where $\delta_{mn}=0$ for $m\ne n$ and $1$ for $m=n$. These modes $\{f_n\}$ form an orthonormal set.
+
+  \item[c)] Consider a function $\phi(x)$ with $\phi(0)=\phi(L)=0$. Suppose it can be written as $\phi(x)=a_0+\sum_{n=1}^{\infty} a_n f_n(x)$, with the expansion valid at the endpoints.
+
+  Express $a_n$ in terms of $\phi(x)$, $f_n(x)$. Compute also $a_0$.
+
+  \noindent\begin{minipage}{\linewidth}
+    As an example, consider $\phi(x)={}$
+
+    \begin{center}
+      \begin{tikzpicture}[>=Stealth, x=1.2cm, y=1.1cm]
+        \draw[->] (0,0) -- (2.3,0) node[right] {$x$};
+        \draw[->] (0,0) -- (0,2.3);
+        \draw (0,0) -- (1,0.9) node[above] {$(L/2,1)$} -- (2,0);
+        \node[below] at (0,0) {$(0,0)$};
+        \node[below] at (2,0) {$(L,0)$};
+      \end{tikzpicture}
+    \end{center}
+  \end{minipage}
+
+  Solve for $a_n$ up to $a_5$.
+
+  Try to plot (with the help of a graphing calculator or computer) $a_0+\sum_{n=1}^{l} a_n f_n(x)$ for $l=1,2,3,4,5$.
+
+  Observe how this approximation to $\phi(x)$ gets better as we include more modes.
+
+  \item[d)] Interpret $\sum_{n=1}^{\infty} f_n(x)f_n(y)$ as a distribution for $0<x,y<L$. Obtain an expression for this distribution and describe it away from $x=y$.
+
+  Using the expressions for $a_n$ obtained in (c), and the result of the above sum, demonstrate that $a_0+\sum_n a_n f_n(x)$ evaluates to $\phi(x)$ again indeed.
+
+  \item[e)] Given the initial displacement $\phi(x,0)$ and initial velocity $\partial_t\phi(x,0)$, give the solution to the wave equation for arbitrary $t$ with the fixed boundary conditions.
+
+  \item[f)] Consider now periodic boundary condition, so that $\phi(x+L,t)=\phi(x,t)$ instead. Then there are two independent sets of solutions to the wave equations
+  \[
+    \cos(\omega t)\cos(kx),\quad
+    \cos(\omega t)\sin(kx)
+  \]
+  What are the allowed values of $k$, $\omega$?
+
+  For $n=1,2,\ldots$, define $f_n(x)=N(n)\cos\bigl(\frac{2\pi n}{L}x\bigr)$ and $g_n(x)=N(n)\sin\bigl(\frac{2\pi n}{L}x\bigr)$. Choose $N(n)>0$ so that $f_n$ and $g_n$ have norm $1$.
+
+  Define also an inner product between two periodic functions on the ring by:
+  \[
+    \inprod{f}{g}\equiv\int_0^L\mathrm{d}x\,f^*(x)\,g(x)
+  \]
+  Show that $\{f_n,g_m\}$ form an orthonormal set.
+
+  Suppose a periodic function has the expansion $\phi(x)=\frac{a_0}{2}+\sum_{n=1}^{\infty}\bigl(a_n f_n(x)+b_n g_n(x)\bigr)$. Obtain $a_0$ and $(a_n,b_n)$.
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} The wave equation is
+	\[ \frac{\partial^2 y}{\partial x^2} - \frac{u}{T} \frac{\partial^2 y}{\partial t^2} = 0. \]
+	For $y(x,t)=\cos(\omega t)\sin(kx)$, we have
+	\[
+	  \frac{\partial^2 y}{\partial x^2}=-k^2y,
+	  \qquad \frac{\partial^2 y}{\partial t^2}=-\omega^2y.
+	\]
+	Substitution gives
+	\[
+	  \left(-k^2+\frac{u}{T}\omega^2\right)y=0,
+	  \qquad \omega^2=k^2v^2, \qquad v=\sqrt{\frac{T}{u}}.
+	\]
+	The mode vanishes at $x=0$ for all $t$. At $x=L$, the fixed-end condition requires $\sin(kL)=0$. The nonzero modes therefore have $k=n\pi/L$ for $n=1,2,\ldots$ and $\omega=kv$.
+
+	\paragraph{(b)} Since $f_n$ is real, its squared norm is
+	\[
+	  \inprod{f_n}{f_n}
+	  = N(n)^2 \int_0^L \sin^2\left(\frac{n\pi x}{L}\right)\,\mathrm{d}x
+	  = \frac{N(n)^2}{2}\int_0^L
+	      \left(1-\cos\frac{2n\pi x}{L}\right)\,\mathrm{d}x
+	  = \frac{N(n)^2L}{2}.
+	\]
+	The cosine term integrates to zero because $n$ is a positive integer. Setting the squared norm equal to $1$ gives $N(n)=\sqrt{2/L}$.
+
+	For $m\ne n$, the product-to-sum identity gives
+	\[
+	  \inprod{f_n}{f_m}
+	  = \frac{1}{L}\int_0^L
+	    \left(\cos\frac{(n-m)\pi x}{L}-\cos\frac{(n+m)\pi x}{L}\right)
+	    \,\mathrm{d}x = 0.
+	\]
+	Both cosine integrals vanish because $n-m$ and $n+m$ are nonzero integers. For $m=n$, the inner product is $1$ by the normalization above. Thus $\inprod{f_n}{f_m}=\delta_{mn}$.
+
+	\paragraph{(c)} At $x=0$, every $f_n(0)$ is zero, so $a_0=\phi(0)=0$. Taking the inner product with $f_n$ and using (b) gives
+	\[
+	  a_n=\inprod{f_n}{\phi}=\sqrt{\frac{2}{L}}\int_0^L
+	    \phi(x)\sin\left(\frac{n\pi x}{L}\right)\,\mathrm{d}x.
+	\]
+	For the triangle, $\phi(x)=2x/L$ on $[0,L/2]$ and $\phi(x)=2(L-x)/L$ on $[L/2,L]$. Write $k_n=n\pi/L$. Integrating by parts on each half gives
+	\begin{align*}
+	  a_n &= \sqrt{\frac{2}{L}}\left(
+	    \int_0^{L/2}\frac{2x}{L}\sin(k_nx)\,\mathrm{d}x
+	    + \int_{L/2}^L\frac{2(L-x)}{L}\sin(k_nx)\,\mathrm{d}x\right) \\
+	  &= \sqrt{\frac{2}{L}}\,\frac{2}{Lk_n}
+	    \left(\int_0^{L/2}\cos(k_nx)\,\mathrm{d}x
+	    - \int_{L/2}^L\cos(k_nx)\,\mathrm{d}x\right) \\
+	  &= \frac{4\sqrt{2L}}{n^2\pi^2}\sin\left(\frac{n\pi}{2}\right).
+	\end{align*}
+	The boundary terms at $L/2$ cancel, and those at $0$ and $L$ are zero. The first five coefficients are
+	\[
+	  (a_1,a_2,a_3,a_4,a_5)=\frac{4\sqrt{2L}}{\pi^2}
+	    \left(1,0,-\frac{1}{9},0,\frac{1}{25}\right).
+	\]
+	The plot shows the distinct partial sums $S_l=\sum_{n=1}^{l}a_nf_n$ together with the original triangle $\phi$.
+
+	\begin{center}
+	  \begin{tikzpicture}[>=Stealth, x=9cm, y=4cm]
+	    \draw[->] (-0.02,0) -- (1.10,0) node[right] {$x/L$};
+	    \draw[->] (0,-0.025) -- (0,1.16);
+	    \foreach \tick/\label in {0/0,0.5/0.5,1/1} {
+	      \draw (\tick,0.014) -- (\tick,-0.014) node[below] {$\label$};
+	    }
+	    \draw (0.012,1) -- (-0.012,1) node[left] {$1$};
+	    \draw[black!65,dashed] (0,0) -- (0.5,1) -- (1,0);
+	    \foreach \curvecolor/\third/\fifth/\height/\series in {
+	      blue!75!black/0/0/0.77/{S_1=S_2},
+	      orange!85!black/1/0/0.63/{S_3=S_4},
+	      teal!75!black/1/1/0.49/{S_5}} {
+	      \draw[\curvecolor,thick,domain=0:1,samples=121] plot
+	        (\x,{8/(pi*pi)*(sin(180*\x)-\third*sin(540*\x)/9+\fifth*sin(900*\x)/25)});
+	      \draw[\curvecolor,thick] (1.05,\height) -- (1.12,\height)
+	        node[right] {$\series$};
+	    }
+	    \draw[black!65,dashed] (1.05,0.91) -- (1.12,0.91) node[right] {$\phi$};
+	  \end{tikzpicture}
+	\end{center}
+	The even coefficients are zero, so $S_1=S_2$ and $S_3=S_4$. Adding the third and fifth modes brings the curve closer to the triangle near its peak.
+
+	\paragraph{(d)} By the product-to-sum identity, the first $N$ terms give
+	\[
+	  K_N(x,y)=\sum_{n=1}^N f_n(x)f_n(y)
+	  =\frac{1}{L}\bigl(C_N(\pi(x-y)/L)-C_N(\pi(x+y)/L)\bigr),
+	\]
+	where summing the finite cosine series gives
+	\[
+	  C_N(\theta)=\sum_{n=1}^N\cos(n\theta)
+	  =\frac{\sin((N+\tfrac12)\theta)}{2\sin(\theta/2)}-\frac12.
+	\]
+	At multiples of $2\pi$ we use $C_N(\theta)=N$. For $x\ne y$, the finite sums can still oscillate as $N$ grows.
+
+	To see what the limit does under an integral, take a smooth function $\psi$ that vanishes near the endpoints. Then
+	\[
+	  \int_0^L K_N(x,y)\psi(y)\,\mathrm{d}y
+	  =\sum_{n=1}^N \inprod{f_n}{\psi}f_n(x)
+	  \longrightarrow \psi(x)
+	\]
+	by the convergence theorem for Fourier sine series. This is what $K_N\to\delta(x-y)$ means here. If $\psi$ vanishes near $x$, the limit is zero, so the delta is zero away from $x=y$.
+
+	For the triangle $\phi$ in (c), the same convergence theorem applies because $\phi$ is continuous and piecewise linear and vanishes at both endpoints. Using $a_n=\inprod{f_n}{\phi}$ and $a_0=0$, we get
+	\[
+	  \lim_{N\to\infty}\sum_{n=1}^N a_nf_n(x)
+	  =\lim_{N\to\infty}\int_0^L K_N(x,y)\phi(y)\,\mathrm{d}y
+	  =\phi(x).
+	\]
+
+	\paragraph{(e)} It's not hard to verify that 
+	\[ \phi_n(x, t) := \cos \left( \frac{n \pi}{L} \sqrt{\frac{T}{u}} t \right)f_n(x), \quad 
+	\psi_n(x, t):= \sin \left( \frac{n \pi}{L} \sqrt{\frac{T}{u}} t \right)f_n(x) \]
+	are solutions to the wave equation. Note that $\partial_t \phi_n(x, t=0) = 0$ and $\psi_n(x, t=0) = 0$, we can therefore assume that the solution $\phi$ can be expanded as
+	\[ \phi(x, t) = \sum_{n \ge 1}^{}(a_n \phi_n(x, t) + b_n \psi_n(x, t)), \]
+	where the coefficients $a_n, b_n$ is determined by the coefficients of the Fourier expansion of $\phi(x, 0)$ and $\partial_t \phi(x, 0)$: 
+	\[ \phi(x, 0) = \sum_{n \ge 1}^{}a_n f_n(x), \quad 
+	\partial_t \phi(x, 0) = \sum_{n \ge 1}^{} \frac{n \pi}{L} \sqrt{\frac{T}{u}} b_n f_n(x). \]
+	
+	Using the formula of the coefficients above, we have
+	\[
+	  a_n=\inprod{f_n}{\phi(\cdot,0)},
+	  \qquad
+	  b_n=\frac{L}{n\pi}\sqrt{\frac{u}{T}}\,
+	    \inprod{f_n}{\partial_t\phi(\cdot,0)}.
+	\]
+
+	\paragraph{(f)} The sine and cosine repeat after $x$ increases by $L$ when $kL=2\pi n$ for an integer $n$. The wave equation gives $\omega^2=v^2k^2$, so the allowed values are
+	\[
+	  k=\frac{2\pi n}{L},\qquad \omega=v|k|,\qquad v=\sqrt{\frac{T}{u}}.
+	\]
+	Positive $n$ give all the distinct nonconstant spatial modes. The mode $n=0$ is constant in space.
+
+	For $n\ge 1$, the integrals of $\cos^2(k_nx)$ and $\sin^2(k_nx)$ over $[0,L]$ are both $L/2$, where $k_n=2\pi n/L$. Thus $N(n)=\sqrt{2/L}$. As in (b), the product-to-sum identities show that products of two different cosine modes or two different sine modes integrate to zero. A sine times a cosine gives only sine terms, which also integrate to zero over $[0,L]$. Therefore
+	\[
+	  \inprod{f_n}{f_m}=\delta_{nm},\qquad
+	  \inprod{g_n}{g_m}=\delta_{nm},\qquad
+	  \inprod{f_n}{g_m}=0.
+	\]
+	Every nonconstant mode has mean zero. Taking the inner product of $\phi$ with each mode gives $a_n$ and $b_n$, and integrating the whole expansion gives $a_0$:
+	\[
+	  a_n=\inprod{f_n}{\phi},\qquad
+	  b_n=\inprod{g_n}{\phi},\qquad
+	  a_0=\frac{2}{L}\int_0^L\phi(x)\,\mathrm{d}x.
+	\]
+\end{solution}
+
+
+
+\begin{problem}
+Consider the linear wave equation for a wave on a string of length $L$.
+\[
+  \frac{1}{v^2}\frac{\partial^2 y(x,t)}{\partial t^2}
+  =\frac{\partial^2 y(x,t)}{\partial x^2}
+\]
+
+\begin{enumerate}
+  \item[a)] Write down the most general solution with the Neumann boundary condition on both ends. (i.e. $\partial_x y(0,t)=0=\partial_x y(L,t)$). It is an infinite series involving trigonometric functions.
+  \item[b)] Write down the most general solution with the Dirichlet boundary condition ($y(0,t)=0$) at $x=0$ and the Neumann boundary condition ($\partial_x y(L,t)=0$) at $x=L$.
+  \item[c)] For the solutions in (a) and (b), calculate the energy divided by the linear mass density,
+  \[
+    \varepsilon=\frac{1}{2}\int_0^L\bigl((\partial_t y)^2+v^2(\partial_x y)^2\bigr)\,\mathrm{d}x.
+  \]
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} For a mode with $k>0$, the spatial part is a combination of $\cos(kx)$ and $\sin(kx)$. Its derivative must vanish at $x=0$, which leaves only $\cos(kx)$. At $x=L$, we need $\sin(kL)=0$, so $k=n\pi/L$. The wave equation gives $\omega_n=vn\pi/L$. The spatially constant mode satisfies $\partial_t^2 y=0$, so the general solution is
+	\[
+	  y(x,t)=A_0+B_0t+\sum_{n=1}^{\infty}
+	    \bigl(A_n\cos(\omega_nt)+B_n\sin(\omega_nt)\bigr)
+	    \cos\left(\frac{n\pi x}{L}\right).
+	\]
+
+	\paragraph{(b)} The condition $y(0,t)=0$ leaves only $\sin(kx)$ for the spatial part. Its derivative at $x=L$ vanishes when $\cos(kL)=0$. Thus $k_n=(2n+1)\pi/(2L)$ and $\widetilde{\omega}_n=vk_n$ for $n=0,1,\ldots$. There is no nonzero mode with $k=0$, since a linear function of $x$ satisfying both boundary conditions must vanish. The general solution is
+	\[
+	  y(x,t)=\sum_{n=0}^{\infty}
+	    \bigl(C_n\cos(\widetilde{\omega}_nt)+D_n\sin(\widetilde{\omega}_nt)\bigr)
+	    \sin(k_nx).
+	\]
+
+	\paragraph{(c)} In each integral, cross terms between distinct modes vanish by orthogonality. For a nonzero mode with time factor $q(t)$ and frequency $\omega=vk$, both the sine and cosine squares integrate to $L/2$. Its energy is therefore
+	\[
+	  \frac{L}{4}\bigl(q'(t)^2+\omega^2q(t)^2\bigr)
+	  =\frac{L\omega^2}{4}(P^2+Q^2),
+	  \qquad q(t)=P\cos(\omega t)+Q\sin(\omega t).
+	\]
+	In (a), the constant spatial mode adds $LB_0^2/2$, since its spatial derivative is zero and its time derivative is $B_0$. The two energies are
+	\[
+	  \varepsilon_{\mathrm{(a)}}=\frac{L}{2}B_0^2+
+	    \frac{L}{4}\sum_{n=1}^{\infty}\omega_n^2(A_n^2+B_n^2),
+	  \qquad
+	  \varepsilon_{\mathrm{(b)}}=\frac{L}{4}\sum_{n=0}^{\infty}
+	    \widetilde{\omega}_n^2(C_n^2+D_n^2).
+	\]
+\end{solution}
+
+
+
+\begin{problem}
+The Doppler effect
+
+The Doppler effect or the Doppler shift describes the changes in the frequency of any waves produced by a moving source with respect to an observer. Suppose a point like source can send waves with frequency $f$ and wavelength $\lambda$ when it is at rest. At $t=0$, the source is in the wood by the roadside, with a distance $d$ to the road.
+
+\begin{enumerate}
+  \item[a)] If the source stays at rest and the car is moving with speed $v$ along the road. Let the car be right in front of the source at $t=0$, and derive the frequency received by the driver at a function of time for both $t<0$ and $t>0$.
+  \item[b)] If the source moves toward the road with velocity $v_s$. Let the moving car be right in front of the source at $t=0$, and derive the frequency received by the driver as a function of time for both $t<0$ and $t>0$.
+  \item[c)] If the wave is light, this is called blue shift or red shift. Edwin Hubble noticed that the light from distant galaxies was shifted toward lower frequencies to the red end of the spectrum. What can we say about our current universe from this observation?
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} Let $c=f\lambda$ be the wave speed. Put the road on the $x$-axis, so the car is at $(vt,0)$ and the source is at $(0,d)$. The unit vector in the direction of wave travel is
+	\[
+	  \hat{\mathbf n}=\frac{(vt,-d)}{\sqrt{v^2t^2+d^2}}.
+	\]
+	The source is at rest, so the Doppler formula gives
+	\[
+	  f_{\mathrm{obs}}(t)=f\left(1-\frac{(v,0)\cdot\hat{\mathbf n}}{c}\right)
+	  =f\left(1-\frac{v^2t}{c\sqrt{v^2t^2+d^2}}\right).
+	\]
+	This is higher than $f$ for $t<0$ and lower than $f$ for $t>0$.
+
+	\paragraph{(b)} The source moves with velocity $(0,-v_s)$. If the signal received at time $t$ was emitted at time $t-q$, the source was then at $(0,d-v_s(t-q))$. Write $h=d-v_s(t-q)$. The signal travels a distance $cq$, so
+	\[
+	  c^2q^2=v^2t^2+h^2,\qquad
+	  \hat{\mathbf n}=\frac{(vt,-h)}{cq}.
+	\]
+	For $v_s<c$, the positive travel time is
+	\[
+	  q=\frac{v_s(d-v_st)+\sqrt{c^2(d-v_st)^2+(c^2-v_s^2)v^2t^2}}{c^2-v_s^2}.
+	\]
+	Substituting the two velocity components into the Doppler formula gives
+	\[
+	  f_{\mathrm{obs}}(t)
+	  =f\,\frac{c-(v,0)\cdot\hat{\mathbf n}}{c-(0,-v_s)\cdot\hat{\mathbf n}}
+	  =f\,\frac{c^2q-v^2t}{c^2q-v_sh}.
+	\]
+	The same expression applies for $t<0$ and $t>0$. The observer term changes sign at $t=0$, and the source term depends on where the source was when the signal was emitted.
+
+	\paragraph{(c)} The redshift of light from distant galaxies shows that most of them are receding from us. This is evidence that the universe is expanding.
+\end{solution}
 
 \end{document}
