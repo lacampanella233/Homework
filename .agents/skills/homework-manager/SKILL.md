@@ -31,7 +31,7 @@ Read the [CLI manual](../../../tools/homework/README.md) for arguments and busin
 - `NewCourse`, `NewHomework`, `BindAssignment`, `ImportSession`, `Sync`, `Switch`, and `Finish` default to preview. Inspect exact paths, branches, overwrite notices and remote effects; add `--apply` only when authorized. A status, audit or plan request does not authorize applying it. Re-run `Status` between state-changing actions.
 - `NewCourse` commits and pushes `main`; `NewHomework` creates, commits and pushes an assignment branch; `Sync` commits and pushes the current assignment. `BindAssignment` backs up and saves the confirmed relation without Git mutations.
 - `ImportSession --session-file <path>` previews an external local session cache; existing files also require `--overwrite`. Have the user enter real Cookie and CSRF values in their own local terminal. Never request them in chat, place them in arguments or logs, or read real session files into model context. Agent tests use fake values only. Local saving does not verify platform authentication or authorize network access.
-- `Finish --apply` pushes the assignment branch, merges into updated `main`, pushes `main`, then attempts remote and local branch cleanup. Require explicit authorization to finish/merge the named or current assignment, and especially verify the previewed branch.
+- `Finish --apply` stages only the current assignment directory, commits any actual changes as `Complete <branch>`, requires a clean worktree, pushes the assignment branch, merges into updated `main`, pushes `main`, then attempts remote and local branch cleanup. Require explicit authorization to finish/merge the named or current assignment, and especially verify the previewed branch. The program owns the fixed commit and merge messages; do not supply `--message` or run `Sync` first.
 - `Compile` immediately runs `latexmk -xelatex`, accepts no `--apply`, and returns its exit code. Preserve source, PDF and logs; compilation success does not establish content correctness.
 - `Open` is only for a user request to open VS Code, Finder, GitHub or GitHub Desktop.
 
@@ -39,7 +39,7 @@ Management requests do not authorize editing assignment questions, answers, proo
 
 ## Finish after review
 
-When the user says “完成作业” after reviewing the current assignment, treat it as explicit authorization to commit the reviewed assignment changes, merge its branch into `main`, and push. Do not ask for the same authorization again. Run `Sync`, then `Finish` once the worktree is clean, inspecting both previews and the exact branch. Handle separately authorized rule or Skill changes in a separate scoped commit; exclude unrelated changes. This does not authorize editing assignment content.
+When the user says “完成作业” after reviewing the current assignment, treat it as explicit authorization to commit the reviewed assignment changes, merge its branch into `main`, and push. Do not ask for the same authorization again. Run `Finish` in preview mode, verify the exact branch, directory, status, and commit message, then run `Finish --apply`. Do not assemble the workflow from Git commands or run `Sync` first. Use `Sync` only for intermediate synchronization: its default is `Update <branch>`, or specify an English message describing the actual change (e.g. `Transcribe <branch> problems`, `Refresh <branch> PDF`). Handle separately authorized rule or Skill changes in a separate scoped commit; exclude unrelated changes. This does not authorize editing assignment content.
 
 ## Preserve assignment sources
 
@@ -56,7 +56,7 @@ After an authorized merge and successful push of `main`, the user authorizes loc
 
 ## Stop conditions
 
-- Stop on dirty worktrees for creation, switching or finishing; report paths without discarding changes.
+- Stop on dirty worktrees for creation or switching. For `Finish`, allow only authorized, unstaged changes in the current assignment directory; pre-existing staged changes or changes outside that directory block preview and execution. The program requires a clean worktree before merging. Report blocked paths without discarding changes.
 - Stop on missing prerequisites, existing targets, invalid input, non-fast-forward pulls, conflicts or failed pushes. Do not rebase, force-push or improvise conflict resolution.
 - A failed merge attempts abort and return to the assignment branch; report any recovery failures. If only the push of merged `main` fails, preserve the local merge and both branches without cleanup.
 - For compilation failure, preserve source and logs. The program also checks MacTeX's `/Library/TeX/texbin` when `latexmk` is absent from PATH.
