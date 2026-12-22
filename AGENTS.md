@@ -47,7 +47,7 @@
 - 每次操作前运行 `git status --short --branch`，区分任务开始前已有的修改与本次修改。不得覆盖、清理、还原或顺带提交用户已有修改。
 - 禁止使用 `git reset --hard`、`git checkout -- .`、`git clean` 或其他批量丢弃改动的命令。
 - 不使用无范围的 `git add .`。新建课程只暂存对应 `.gitkeep`；新建作业和同步只暂存目标作业目录；文档或 Skill 修改只暂存用户明确指定的文件。
-- 创建课程、创建作业、切换分支和合并前要求工作区干净。若不干净，停止并报告具体路径，不自行决定如何处理。
+- 创建课程、创建作业、切换分支和合并前要求工作区干净。若不干净，停止并报告具体路径，不自行决定如何处理。用户明确要求完成当前作业时，`Finish` 可先提交该作业目录内已获授权的改动；若存在任何已有暂存改动或目录外改动，预览和执行均停止。合并前仍须确认工作区干净。
 - 用户已授权的例外（本条由 AI 辅助记录）：为执行后续仓库管理任务清理工作区时，若确认已有修改不涉及正文内容，可直接将这些非正文修改提交并推送到 `main`，然后继续任务，无需再次确认。必须先核对差异；PDF 不能仅凭扩展名判断，应确认正文与页面内容未变（例如仅编译时间或文件标识变化）。若涉及正文或无法确认，仍停止并报告，不覆盖、丢弃或顺带提交。该授权不包含擅自修改正文，也不包含合并或删除作业分支。
 - 不制造空提交。没有待提交变更时，显式同步请求只执行 push。
 - pull 使用 `--ff-only`。发生冲突或非快进时停止，不自动 rebase、强推或改写历史。
@@ -66,7 +66,8 @@ python3 tools/homework/scripts/homework.py <Action> [options]
 - `Status` 是只读操作。
 - `Compile` 在作业目录中直接运行 `latexmk -xelatex`，立即执行且不接受 `--apply`；保留源文件和日志，返回编译器退出码。macOS 中文路径无需临时盘符映射。
 - `NewCourse`、`NewHomework`、`Sync`、`Switch`、`Finish` 默认仅输出计划；确认与用户请求完全一致后才添加 `--apply`。
-- `Finish --apply` 会推送当前作业分支、在本地合并到更新后的 `main`、推送 `main`，然后尝试清理远程和本地作业分支。必须特别核对预览中的分支名。
+- `Finish --apply` 会仅暂存当前作业目录、有变化时以固定命名提交、确认工作区干净、推送作业分支、在本地合并到更新后的 `main`、推送 `main`，然后尝试清理远程和本地作业分支。必须特别核对预览中的分支名；明确要求完成作业时直接使用 `Finish`，无需先调用 `Sync`。
+- 程序自动生成的提交信息统一采用 `Add new course: <course>`、`Initialize <branch>`、`Update <branch>`、`Complete <branch>`、`Merge homework branch <branch> to main (via Homework Manager)`。普通 `Sync` 可指定描述实际变化的英文 `--message`（如 `Transcribe <branch> problems`、`Refresh <branch> PDF`）；完成作业不自定义提交信息，不重写历史提交。
 - `Open` 只在用户要求打开 VS Code、Finder、GitHub 网页或 GitHub Desktop 时使用。
 - 脚本的 `--repo-path` 仅用于隔离测试或显式指定另一个仓库；默认从脚本位置解析仓库根目录，不依赖终端当前目录。
 - 新增任务类型时，同时更新入口的 Action 白名单、分派调用、动作模块和 `SKILL.md`。公共 Git、路径和校验逻辑应放入 `common.py`，不要复制到多个动作文件。

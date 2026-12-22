@@ -63,6 +63,30 @@ class Repository:
         if changes:
             raise HomeworkError(f'Cannot {operation} because the worktree is not clean:\n{changes}')
 
+    def check_assignment_commit(self, relative, *, require_clean_outside=False):
+        staged = self.git('diff', '--cached', '--name-only')
+        if staged:
+            raise HomeworkError('Refusing to mix with already staged changes:\n' + staged)
+        if require_clean_outside:
+            outside = self.git('status', '--porcelain', '--untracked-files=all', '--no-renames',
+                               '--', '.', f':(exclude,literal){relative}')
+            if outside:
+                raise HomeworkError('Cannot finish homework with changes outside the assignment:\n' + outside)
+
+    def commit_assignment(self, relative, message, *, require_clean_outside=False):
+        self.check_assignment_commit(relative, require_clean_outside=require_clean_outside)
+        scope = f':(literal){relative}'
+        self.git('add', '--', scope)
+        outside = self.git('diff', '--cached', '--name-only', '--no-renames',
+                           '--', '.', f':(exclude,literal){relative}')
+        if outside:
+            raise HomeworkError('Refusing to commit staged changes outside the assignment:\n' + outside)
+        diff = self.git_result('diff', '--cached', '--quiet', '--', scope)
+        if diff.returncode == 1:
+            self.git('commit', '-m', message)
+        elif diff.returncode:
+            raise HomeworkError(f'git diff --cached failed with exit code {diff.returncode}')
+
     def child(self, *segments):
         target = self.root.joinpath(*segments).resolve()
         try:

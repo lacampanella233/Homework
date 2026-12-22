@@ -1599,6 +1599,7 @@ class HomeworkTests(unittest.TestCase):
         (source.parent / 'HW 3.pdf').write_bytes(b'problem source')
         (source.parent / '3-figure.pdf').write_bytes(b'figure source')
         self.ok('Sync', '--apply')
+        self.assertEqual(git(self.root, 'log', '-1', '--format=%s'), f'Update {self.course}-HW3')
         changed = git(self.root, 'diff-tree', '--no-commit-id', '--name-only', '-r', 'HEAD')
         self.assertEqual(set(changed.splitlines()), {self.course + '/3/3.tex', self.course + '/3/3.pdf'})
         self.assertEqual(git(self.remote, 'show', self.course + '-HW3:' + self.course + '/3/3.pdf'), 'generated')
@@ -1623,11 +1624,73 @@ class HomeworkTests(unittest.TestCase):
         (self.root / self.course / '3/3.tex').write_text('updated\n')
         git(self.root, 'add', '--', self.course + '/3/3.tex')
         git(self.root, 'commit', '-m', 'Update')
+        tip = git(self.root, 'rev-parse', 'HEAD')
         self.ok('Finish', '--apply')
         self.assertEqual(git(self.root, 'branch', '--show-current'), 'main')
         self.assertEqual(git(self.remote, 'rev-parse', 'main'), git(self.root, 'rev-parse', 'main'))
         self.assertEqual(git(self.root, 'branch', '--list', self.course + '-HW3'), '')
         self.assertEqual(git(self.remote, 'branch', '--list', self.course + '-HW3'), '')
+        self.assertEqual(git(self.root, 'rev-parse', 'HEAD^2'), tip)
+
+    def test_finish_commits_reviewed_assignment_and_previews_without_side_effects(self):
+        self.branch()
+        branch = self.course + '-HW3'
+        relative = self.course + '/3'
+        path = self.root / relative
+        (path / '3.tex').write_text('reviewed\n')
+        (path / '3.pdf').write_bytes(b'compiled')
+        (path / 'original.pdf').write_bytes(b'original')
+        (path / 'figure.png').write_bytes(b'figure')
+        before = git(self.root, 'show-ref')
+        status = git(self.root, 'status', '--porcelain')
+        preview = self.ok('Finish')
+        self.assertIn(f'Complete {branch}', preview.stdout)
+        self.assertEqual(git(self.root, 'show-ref'), before)
+        self.assertEqual(git(self.root, 'status', '--porcelain'), status)
+        self.assertFalse(git(self.remote, 'branch', '--list', branch))
+        self.ok('Finish', '--apply')
+        self.assertEqual(git(self.root, 'log', '-1', '--format=%s', 'HEAD^2'), f'Complete {branch}')
+        self.assertEqual(git(self.root, 'log', '-1', '--format=%s'), f'Merge homework branch {branch} to main (via Homework Manager)')
+        changed = git(self.root, 'diff-tree', '--no-commit-id', '--name-only', '-r', 'HEAD^2')
+        self.assertEqual(set(changed.splitlines()), {relative + '/3.tex', relative + '/3.pdf', relative + '/figure.png'})
+        self.assertEqual(git(self.root, 'status', '--porcelain'), '')
+        self.assertEqual(git(self.remote, 'rev-parse', 'main'), git(self.root, 'rev-parse', 'HEAD'))
+        self.assertFalse(git(self.remote, 'branch', '--list', branch))
+        self.assertTrue((path / 'original.pdf').is_file())
+
+    def test_finish_rejects_unrelated_or_staged_changes_before_mutation(self):
+        self.branch()
+        relative = self.course + '/3/3.tex'
+        (self.root / relative).write_text('reviewed\n')
+        outside = self.root / 'unrelated.txt'
+        outside.write_text('user data\n')
+        before = git(self.root, 'show-ref')
+        for options in ((), ('--apply',)):
+            result = self.cli('Finish', *options)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('unrelated.txt', result.stderr)
+        outside.unlink()
+        git(self.root, 'add', '--', relative)
+        for options in ((), ('--apply',)):
+            result = self.cli('Finish', *options)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('already staged', result.stderr)
+        self.assertEqual(git(self.root, 'diff', '--cached', '--name-only'), relative)
+        self.assertEqual(git(self.root, 'show-ref'), before)
+        self.assertFalse(git(self.remote, 'branch', '--list', self.course + '-HW3'))
+
+    def test_finish_rejects_override_arguments(self):
+        self.branch()
+        for option, value in (('--message', 'Custom'), ('--course', self.course), ('--number', '3'), ('--branch', 'main')):
+            result = self.cli('Finish', option, value, '--apply')
+            self.assertEqual(result.returncode, 2)
+            self.assertIn('fixed commit message', result.stderr)
+
+    def test_sync_keeps_explicit_message(self):
+        self.branch()
+        (self.root / self.course / '3/3.tex').write_text('updated\n')
+        self.ok('Sync', '--message', 'Transcribe problems', '--apply')
+        self.assertEqual(git(self.root, 'log', '-1', '--format=%s'), 'Transcribe problems')
 
     def test_failed_main_push_preserves_both_branches(self):
         self.branch()

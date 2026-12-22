@@ -45,8 +45,8 @@ Status 查询
 → NewHomework 创建作业分支、目录和模板
 → 录入题目、人工编写作业
 → Compile 编译并检查 PDF
-→ Sync 提交并推送当前作业
-→ Finish 合并到 main、推送并清理作业分支
+→ Sync（可选）保存并推送中途进度
+→ Finish 提交最终改动、推送、合并到 main、推送并清理作业分支
 ```
 
 新课程先通过 `NewCourse` 创建。`NewHomework` 生成作业骨架，题目转录由现有 [Problem Importer Skill](../../.agents/skills/homework-problem-importer/SKILL.md) 配合 Codex 处理；管理命令不负责解题。编译成功只表示编译器完成工作，数学内容仍需检查。
@@ -286,7 +286,7 @@ Python 将 `baseId` 转为 `assignment_id`、`deadline` 转为 `due_at`，并添
 | `Compile [--course <name>] [--number <n>]` | 在目标目录运行 `latexmk -xelatex`，生成 PDF 和日志 | 立即执行，不接受 `--apply` |
 | `Sync [--course <name>] [--number <n>] [--message <text>]` | 仅暂存目标作业目录，有变化时提交，然后推送当前分支 | 默认预览，`--apply` 执行 |
 | `Switch --branch <name>` | 切换到已有本地分支，并从对应 origin 分支 `pull --ff-only` | 默认预览，`--apply` 执行 |
-| `Finish` | 推送当前作业分支，更新 `main`，合并、推送 `main`，再尝试删除远程和本地作业分支 | 默认预览，`--apply` 执行 |
+| `Finish` | 提交当前作业目录的改动（如有），推送当前作业分支，更新 `main`，合并、推送 `main`，再尝试删除远程和本地作业分支 | 默认预览，`--apply` 执行 |
 | `Open [--course <name>] [--number <n>] [--tool <tool>]` | 打开仓库、课程或作业对应的工具 | 立即执行，不接受 `--apply` |
 
 ### 4.1 新建课程和作业
@@ -298,7 +298,7 @@ python3 tools/homework/scripts/homework.py NewHomework --course Analysis-1
 
 确认计划后，在对应命令末尾加 `--apply`。这两个操作均涉及提交和远程推送。
 
-- 创建、切换和完成作业要求工作区干净，预览也会检查；已有修改需由你决定如何处理。
+- 创建和切换要求工作区干净，预览也会检查；完成作业允许已获授权的当前作业目录内未暂存改动，合并前仍须干净。
 - `NewCourse` 只创建课程目录中的 `.gitkeep`，不自动写入课程配置。
 - 默认新编号为课程内所有纯数字目录名的最大值加一；`--number` 可显式指定目标，已有目录或分支会被拒绝。
 - `NewHomework` 执行时会更新 `main`，然后重新计算未显式指定的编号和模板默认值。因此预览不锁定自动编号；需要固定已核对的编号时显式提供 `--number`。
@@ -311,13 +311,25 @@ python3 tools/homework/scripts/homework.py NewHomework --course Analysis-1
 
 ```sh
 python3 tools/homework/scripts/homework.py Compile --course Analysis-1 --number 7
-python3 tools/homework/scripts/homework.py Sync --message "完成本次作业"
+python3 tools/homework/scripts/homework.py Sync
 python3 tools/homework/scripts/homework.py Finish
 ```
 
 `Compile` 和 `Sync` 可以从当前 `<course>-HW<number>` 分支推断省略的课程和编号；不能推断时显式提供。`Sync` 还要求当前分支与目标作业完全一致，执行时拒绝任何已有暂存改动；未变化时只推送，不制造空提交。其他目录的未暂存改动不会被顺带暂存。
 
-`Finish` 始终以当前作业分支为目标，不靠 `--course` 或 `--number` 选择另一份作业。先检查预览中的分支名，确认后才加 `--apply`。通常先用 `Sync --apply` 保存并推送作业，再在干净工作区执行 `Finish --apply`。
+`Finish` 始终以当前作业分支为目标，不接受 `--course`、`--number`、`--branch` 或 `--message`。预览与执行均拒绝已有暂存改动和作业目录外的改动（忽略文件不计）；确认预览中的分支、路径和提交信息后加 `--apply`。程序仅暂存当前作业目录，有实际改动时提交，核对工作区干净后推送作业分支并合并。无需先调用 `Sync`；已同步的作业不会制造空提交。
+
+#### 提交命名
+
+| 操作 | 提交信息 |
+|---|---|
+| 新建课程 | `Add new course: <course>` |
+| 新建作业 | `Initialize <branch>` |
+| 普通同步 | `Update <branch>` |
+| 完成作业 | `Complete <branch>` |
+| 合并作业 | `Merge homework branch <branch> to main (via Homework Manager)` |
+
+普通 `Sync --message` 可指定实际变化的英文描述，例如 `Transcribe Analysis-1-HW10 problems` 或 `Refresh Analysis-1-HW10 PDF`。`Finish` 的完成和合并提交信息固定由程序生成。历史提交无需修改。
 
 合并后的 `main` 推送失败时，保留本地合并和分支；推送成功后清理分支失败是 warning，不把已完成的合并误报为失败。本地分支使用安全删除，不强制删除。
 

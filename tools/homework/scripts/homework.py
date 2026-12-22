@@ -62,6 +62,8 @@ def main():
         parser.error('ReadHomeworks does not accept --apply or --overwrite when --output is missing')
     if args.action == 'DownloadAttachments' and (args.overwrite or args.course is not None or args.number is not None):
         parser.error('DownloadAttachments uses the confirmed binding and does not accept --course, --number or --overwrite')
+    if args.action == 'Finish' and any(value is not None for value in (args.course, args.number, args.branch, args.message)):
+        parser.error('Finish uses the current homework branch and fixed commit message; it does not accept --course, --number, --branch or --message')
     try:
         repo = Repository(args.repo_path)
         action = importlib.import_module('actions.' + ACTIONS[args.action])
