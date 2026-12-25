@@ -1,0 +1,538 @@
+\documentclass{article}
+\usepackage[zh]{homework}
+\usepackage{tikz-cd}
+
+\config{Algebra-1}{2026 秋季}{13}
+
+\begin{document}
+
+{\heiti 我承诺: 本次作业的完成没有使用大语言模型. }
+
+{\heiti 请提交第 1, 3, 4, 6, 7, 8 题.} 第 2, 5 题私下验证, 不需要提交. 第 9 题选做.
+
+\paragraph{约定.} 环均结合含幺, 未必交换. 模均满足单位律. 记 $S$-$\mathbf{Mod}$ 为左 $S$-模范畴. 对 $(R,S)$-双模 $B$, 记
+\[
+  T_B\colon S\text{-}\mathbf{Mod}\longrightarrow R\text{-}\mathbf{Mod},\qquad
+  T_B(X)=B\otimes_S X,\qquad T_B(v)=\mathrm{id}_B\otimes_S v.
+\]
+记 $\operatorname{Nat}(F,G)$ 为从函子 $F$ 到函子 $G$ 的所有自然变换组成的集合.
+
+\section*{习题}
+
+\begin{problem}
+设 $k$ 为域, $S$ 为 $k$ 上的二阶上三角矩阵环. $S$ 通过左乘作用在列向量空间 $X=k^2$ 上. 取
+\[
+  I=kE_{12},\qquad E_{12}=\begin{pmatrix}0&1\\0&0\end{pmatrix},\qquad
+  U=k\begin{pmatrix}1\\0\end{pmatrix}\subseteq X.
+\]
+\begin{enumerate}
+  \item[(a)] 验证 $I$ 是 $S$ 的双边理想, $U$ 是 $X$ 的左 $S$-子模. 对左 $S$-模 $M$, 记 $IM$ 为所有有限和 $\sum_\nu a_\nu m_\nu$ 组成的子模, 其中 $a_\nu\in I$, $m_\nu\in M$. 求 $IU$ 和 $IX$.
+  \item[(b)] 令 $B=S/I$, 左作用为商环乘法, 右 $S$-作用为 $\bar a\cdot s=\overline{as}$. 记 $j\colon U\hookrightarrow X$ 为包含映射. 利用课堂上的同构 $B\otimes_S M\cong M/IM$, 将 $T_B(j)$ 写成两个商模之间的映射. 它把 $u+IU$ 送到哪个陪集? 它是否为单射? 说明理由.
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} 对于 $A = \left( \begin{smallmatrix}
+		a_{11} & a_{12} \\ 0 & a_{22}
+	\end{smallmatrix} \right) \in S$, 有
+	\[
+		AE_{12}=a_{11}E_{12}\in I,\qquad
+		E_{12}A=a_{22}E_{12}\in I.
+	\]
+	又 $I=kE_{12}$ 是加法子群, 且 $k$ 中的标量与矩阵乘法相容, 故 $I$ 为双边理想.
+
+	$U$ 是 $X$ 的加法子群. 任取 $x\in k$, 有
+	\[
+		A\begin{pmatrix}x\\0\end{pmatrix}
+		=\begin{pmatrix}a_{11}x\\0\end{pmatrix}\in U.
+	\]
+	故 $U$ 是 $X$ 的左 $S$-子模.
+
+	按定义, $IU$ 和 $IX$ 分别由 $av$ 的有限和组成, 其中 $a\in I$, 而 $v$ 分别取自 $U$ 和 $X$. 任取 $\lambda,x,y\in k$, 有
+	\[
+		(\lambda E_{12})\begin{pmatrix}x\\y\end{pmatrix}
+		=\begin{pmatrix}\lambda y\\0\end{pmatrix}.
+	\]
+	当 $v\in U$ 时, $y=0$, 故每一项都为零, 从而 $IU=\{0\}$. 当 $v\in X$ 时, 每一项都属于 $U$, 故 $IX\subseteq U$. 反过来, 对任意 $t\in k$, 有
+	\[
+		\begin{pmatrix}t\\0\end{pmatrix}
+		=E_{12}\begin{pmatrix}0\\t\end{pmatrix}\in IX,
+	\]
+	故 $IX=U$.
+
+	\paragraph{(b)} 由函子 $T_B$ 的定义, $T_B(j)$ 定义如下:
+	\[ T_B(j): B \otimes_S U \to B \otimes_S X, \quad 
+	b \otimes u \mapsto b \otimes j(u). \]
+	而根据同构
+	\[ B \otimes_S M \xrightarrow{\sim} M/IM, \quad 
+	(s + I) \otimes m \mapsto sm + IM, \]
+	可以将 $T_B(j)$ 改写如下:
+	\[ T_B(j): U/IU \to X/IX, \quad 
+	u + IU \mapsto j(u) + IX = u + IX. \]
+	再结合 $IU = \{0\}$, $IX = U$, 知 $T_B(j)$ 还可以写为
+	\[ T_B(j): U \to X/U, \quad u \mapsto u + U = U. \]
+
+	由此不难看出 $T_B(j)$ 将 $U$ 中的所有元素都映射到 $X/U$ 的零元素, 因此不是单射.
+\end{solution}
+
+
+
+\begin{problem}
+{\heiti (私下验证, 不需要提交)} 设 $P$ 是 $(A,R)$-双模, $B$ 是 $(R,S)$-双模, $X$ 是左 $S$-模. 可使用 HW12 第 8 题中阿贝尔群的结合同构及其逆映射.
+\begin{enumerate}
+  \item[(a)] 验证 $a\cdot(p\otimes b)=(ap)\otimes b$ 和 $(p\otimes b)\cdot s=p\otimes(bs)$ 良定义, 且使 $P\otimes_R B$ 成为 $(A,S)$-双模. 证明下列映射是左 $A$-模同构
+  \[
+    \Phi_{P,B,X}\colon P\otimes_R(B\otimes_S X)
+    \xrightarrow{\sim}(P\otimes_R B)\otimes_S X,\qquad
+    p\otimes(b\otimes x)\longmapsto(p\otimes b)\otimes x.
+  \]
+  \item[(b)] 设 $u\colon P\to P'$ 为 $(A,R)$-双模同态, $v\colon B\to B'$ 为 $(R,S)$-双模同态, $w\colon X\to X'$ 为左 $S$-模同态. 写出 $\Phi_{P,B,X}$ 与 $\Phi_{P',B',X'}$ 之间由 $u,v,w$ 诱导的方图, 证明它交换. 固定 $P,B$, 由此证明 $T_P\circ T_B$ 与 $T_{P\otimes_R B}$ 自然同构.
+\end{enumerate}
+\end{problem}
+
+\begin{problem}
+设 $B$ 是 $(R,S)$-双模. 对左 $R$-模 $Y$, 记 $H_B(Y)=\operatorname{Hom}_R(B,Y)$.
+\begin{enumerate}
+  \item[(a)] 证明 $(s\cdot f)(b)=f(bs)$ 使 $H_B(Y)$ 成为左 $S$-模. 对 $R$-模同态 $v\colon Y\to Y'$, 令 $H_B(v)(f)=v\circ f$. 验证 $H_B\colon R\text{-}\mathbf{Mod}\to S\text{-}\mathbf{Mod}$ 是加性函子.
+  \item[(b)] 对左 $S$-模 $X$, 证明下列对应是阿贝尔群同构
+  \[
+    \operatorname{Hom}_R(B\otimes_S X,Y)\xrightarrow{\sim}\operatorname{Hom}_S(X,H_B(Y)),\qquad
+    h\longmapsto\widehat h,\qquad \widehat h(x)(b)=h(b\otimes x).
+  \]
+  写出逆映射并验证其良定义, 说明哪里用到了平衡关系. 对 $S$-模同态 $u\colon X'\to X$ 和 $R$-模同态 $v\colon Y\to Y'$, 验证自然性等式
+  \[
+    \widehat{v\circ h\circ(\mathrm{id}_B\otimes_S u)}=H_B(v)\circ\widehat h\circ u.
+  \]
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} 先来验证 $H_B(Y)$ 为左 $S$-模. 它在逐点加法下是阿贝尔群. 对 $s\in S$, 右乘 $b\mapsto bs$ 是左 $R$-模同态, 所以与 $f$ 复合得到的 $s\cdot f$ 仍是左 $R$-模同态.
+
+	对任意 $s,t\in S$, $f,g\in H_B(Y)$ 和 $b\in B$, 有
+	\begin{gather*}
+		((s+t)\cdot f)(b)=f(bs+bt)=f(bs)+f(bt),\\
+		(s\cdot(f+g))(b)=(f+g)(bs)=f(bs)+g(bs),\\
+		((st)\cdot f)(b)=f((bs)t)=(s\cdot(t\cdot f))(b),\\
+		(1_S\cdot f)(b)=f(b).
+	\end{gather*}
+	故该作用满足左 $S$-模的公理.
+
+	下面来证明 $H_B$ 是加性函子. 对 $v\in\operatorname{Hom}_{R\text{-}\mathbf{Mod}}(Y,Y')$, 复合 $v\circ f$ 仍是 $R$-模同态, 且后复合 $v$ 保持逐点加法. 对 $s\in S$ 和 $b\in B$, 有
+	\[
+		H_B(v)(s\cdot f)(b)=v(f(bs))=(s\cdot H_B(v)(f))(b).
+	\]
+	故 $H_B(v)$ 是 $S$-模同态. 由复合的单位律和结合律,
+	\begin{gather*}
+		H_B(\mathrm{id}_{Y}^{R\text{-}\mathbf{Mod}})
+		=\mathrm{id}_{H_B(Y)}^{S\text{-}\mathbf{Mod}},\\
+		H_B(w\circ v)=H_B(w)\circ H_B(v)
+		\qquad(w\colon Y'\to Y'' \text{ 为 } R\text{-模同态}).
+	\end{gather*}
+	最后, 对任意 $v_1,v_2\in\operatorname{Hom}_{R\text{-}\mathbf{Mod}}(Y,Y')$, 逐点有
+	\[
+		H_B(v_1+v_2)(f)=(v_1+v_2)\circ f
+		=v_1\circ f+v_2\circ f.
+	\]
+	因此 $H_B$ 在每个态射群上的映射
+	\[
+		\operatorname{Hom}_{R\text{-}\mathbf{Mod}}(Y,Y')
+		\longrightarrow\operatorname{Hom}_{S\text{-}\mathbf{Mod}}(H_B(Y),H_B(Y'))
+	\]
+	保持加法, 故 $H_B$ 是加性函子.
+
+	\paragraph{(b)} 记题中的对应为 $\Phi_{X,Y}$, 即
+	$\Phi_{X,Y}(h)(x)(b)=h(b\otimes x)$. 对固定的 $x$, 映射 $b\mapsto h(b\otimes x)$ 是左 $R$-模同态. 该对应关于 $x$ 保持加法, 且由平衡关系,
+	\[
+		\Phi_{X,Y}(h)(sx)(b)=h(bs\otimes x)
+		=(s\cdot\Phi_{X,Y}(h)(x))(b).
+	\]
+	故 $\Phi_{X,Y}(h)$ 是左 $S$-模同态.
+
+	反过来, 对 $g\in\operatorname{Hom}_{S\text{-}\mathbf{Mod}}(X,H_B(Y))$, 令 $\Psi_{X,Y}(g)(b\otimes x)=g(x)(b)$. 映射 $(b,x)\mapsto g(x)(b)$ 双加性, 在第一变量中是 $R$-线性的, 且
+	\[
+		g(x)(bs)=(s\cdot g(x))(b)=g(sx)(b).
+	\]
+	因此它是 $S$-平衡的, 由张量积的泛性质得到左 $R$-模同态 $\Psi_{X,Y}(g)$. 两个对应由公式可见都保持加法, 且逐点代入可知它们互逆, 因而 $\Phi_{X,Y}$ 是阿贝尔群同构.
+
+	\smallskip
+	\noindent\textbf{自然性.}
+	给定 $S$-模同态 $u\colon X'\to X$ 与 $R$-模同态 $v\colon Y\to Y'$, 要验证下图交换.
+	\[
+	\begin{tikzcd}[column sep=large, row sep=large]
+		\operatorname{Hom}_{R\text{-}\mathbf{Mod}}(B\otimes_S X,Y)
+		\arrow[r, "\Phi_{X,Y}"] \arrow[d, "\varphi"']
+		& \operatorname{Hom}_{S\text{-}\mathbf{Mod}}(X,H_B(Y))
+		\arrow[d, "\psi"] \\
+		\operatorname{Hom}_{R\text{-}\mathbf{Mod}}(B\otimes_S X',Y')
+		\arrow[r, "\Phi_{X',Y'}"']
+		& \operatorname{Hom}_{S\text{-}\mathbf{Mod}}(X',H_B(Y'))
+	\end{tikzcd}
+	\]
+	其中两条竖箭头定义为
+	\begin{gather*}
+		\varphi(h)=v\circ h\circ
+		(\mathrm{id}_B^{R\text{-}\mathbf{Mod}\text{-}S}\otimes_S u),\\
+		\psi(g)=H_B(v)\circ g\circ u.
+	\end{gather*}
+	对任意 $h\in\operatorname{Hom}_{R\text{-}\mathbf{Mod}}(B\otimes_S X,Y)$, $x'\in X'$ 和 $b\in B$, 有
+	\begin{align*}
+		\Phi_{X',Y'}(\varphi(h))(x')(b)
+		&=\varphi(h)(b\otimes x')
+		=(v\circ h)(b\otimes u(x')),\\
+		\psi(\Phi_{X,Y}(h))(x')(b)
+		&=H_B(v)(\Phi_{X,Y}(h)(u(x')))(b)\\
+		&=v\bigl(\Phi_{X,Y}(h)(u(x'))(b)\bigr)
+		=(v\circ h)(b\otimes u(x')).
+	\end{align*}
+	故 $\Phi_{X',Y'}\circ\varphi=\psi\circ\Phi_{X,Y}$, 即所求的自然性等式.
+\end{solution}
+
+
+
+\begin{problem}
+设 $B$ 是 $(R,S)$-双模, $(X_i)_{i\in I}$ 是任意一族左 $S$-模. 令 $X=\bigoplus_{i\in I}X_i$, 其元素为只有有限个非零坐标的族 $(x_i)_{i\in I}$. 记 $j_i\colon X_i\to X$ 和 $\iota_i\colon B\otimes_S X_i\to\bigoplus_{i\in I}(B\otimes_S X_i)$ 为第 $i$ 项的标准嵌入. 由直和的泛性质定义 $R$-模同态
+\[
+  c\colon\bigoplus_{i\in I}(B\otimes_S X_i)\longrightarrow B\otimes_S X,\qquad
+  c\circ\iota_i=\mathrm{id}_B\otimes_S j_i.
+\]
+\begin{enumerate}
+  \item[(a)] 利用张量积的泛性质证明 $\delta(b\otimes(x_i)_i)=(b\otimes x_i)_i$ 确定了从 $B\otimes_S X$ 到 $\bigoplus_i(B\otimes_S X_i)$ 的 $R$-模同态. 说明当 $I$ 无限时, 右端为何仍属于直和.
+  \item[(b)] 验证 $c$ 与 $\delta$ 互逆. 记 $M^{(I)}$ 为 $I$ 份 $M$ 的直和. 当每个 $X_i=S$ 时, 写出所得同构 $B\otimes_S S^{(I)}\to B^{(I)}$ 在 $b\otimes(s_i)_i$ 上的取值.
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} 考虑映射
+	\[
+		B\times X\longrightarrow\bigoplus_{i\in I}(B\otimes_S X_i),\qquad
+		(b,(x_i)_i)\longmapsto(b\otimes x_i)_i.
+	\]
+	即使 $I$ 无限, $(x_i)_i$ 也只有有限个非零坐标, 而 $x_i=0$ 时 $b\otimes x_i=0$, 故右端属于直和. 该映射逐坐标双加性、$S$-平衡, 且在第一变量中是 $R$-线性的. 由张量积的泛性质, 它诱导所求的 $R$-模同态 $\delta$.
+
+	\paragraph{(b)} 由 $\delta$ 的定义, 对每个 $i\in I$ 有
+	\[
+		\delta\circ(\mathrm{id}_B^{R\text{-}\mathbf{Mod}\text{-}S}\otimes_S j_i)=\iota_i.
+	\]
+	对纯张量 $b\otimes(x_i)_i$, 有
+	\begin{align*}
+		(c\circ\delta)(b\otimes(x_i)_i)
+		&=c((b\otimes x_i)_i)
+		=\sum_{i\in I}b\otimes j_i(x_i)
+		=b\otimes(x_i)_i.
+	\end{align*}
+	故 $c\circ\delta$ 是恒等态射. 另一方面, 对有限支撑的族 $(b_i\otimes x_i)_i$, 有
+	\begin{align*}
+		(\delta\circ c)((b_i\otimes x_i)_i)
+		&=\delta\Bigl(\sum_{i\in I} b_i\otimes j_i(x_i)\Bigr)\\
+		&=\sum_{i\in I}\delta(b_i\otimes j_i(x_i))
+		=\sum_{i\in I}\iota_i(b_i\otimes x_i)
+		=(b_i\otimes x_i)_i.
+	\end{align*}
+	这类族生成直和, 故 $\delta\circ c$ 也是恒等态射.
+
+	当每个 $X_i=S$ 时, 通过 $B\otimes_S S\cong B$, $b\otimes s\mapsto bs$, 得到
+	\[
+		\delta\colon B\otimes_S S^{(I)}\xrightarrow{\sim}B^{(I)},\qquad
+		b\otimes(s_i)_i\longmapsto(bs_i)_i.
+	\]
+\end{solution}
+
+
+
+\begin{problem}
+{\heiti (私下验证, 不需要提交)} 设 $F,G\colon S\text{-}\mathbf{Mod}\to R\text{-}\mathbf{Mod}$ 是加性函子, $\beta\colon F\Rightarrow G$ 是自然变换. 设 $q\colon N\to Q$ 是 $f\colon M\to N$ 的余核, 即 $q$ 满射且 $\ker q=\operatorname{im}f$.
+\begin{enumerate}
+  \item[(a)] 假设 $\beta$ 是自然同构. 若 $F(q)$ 是 $F(f)$ 的余核, 证明 $G(q)$ 是 $G(f)$ 的余核. 再证明若 $F$ 保持任意直和, 则 $G$ 也保持任意直和. 这里 $F$ 保持任意直和是指对每一族 $(X_i)_i$, 由各项嵌入诱导的映射 $\bigoplus_i F(X_i)\to F(\bigoplus_i X_i)$ 都是同构.
+  \item[(b)] 本问只假设 $\beta_M$ 和 $\beta_N$ 是同构, 且 $F$ 和 $G$ 都保持给定的余核 $q$. 先证明 $\beta_N(\operatorname{im}F(f))=\operatorname{im}G(f)$, 再证明下列映射良定义且是同构
+  \[
+    F(N)/\operatorname{im}F(f)\longrightarrow G(N)/\operatorname{im}G(f),\qquad
+    [y]\longmapsto[\beta_N(y)].
+  \]
+  用 $[y]\mapsto F(q)(y)$ 和 $[z]\mapsto G(q)(z)$ 将两边分别与 $F(Q)$ 和 $G(Q)$ 等同. 证明上述映射在这一对应下就是 $\beta_Q$, 从而 $\beta_Q$ 也是同构.
+\end{enumerate}
+\end{problem}
+
+
+
+\begin{problem}
+设 $D$ 是 $(R,S)$-双模, $F\colon S\text{-}\mathbf{Mod}\to R\text{-}\mathbf{Mod}$ 是加性函子. 记 $\rho_s\colon S\to S$ 为右乘映射 $t\mapsto ts$, 在 $F(S)$ 上定义右 $S$-作用
+\[
+  b\cdot s=F(\rho_s)(b)\qquad(b\in F(S),\ s\in S).
+\]
+记 $\operatorname{Hom}_{(R,S)}$ 为双模同态集, 即同时保持左右作用的加法群同态全体. 证明下列对应是关于 $D$ 和 $F$ 的自然双射
+\[
+  \Phi_{D,F}\colon\operatorname{Nat}(T_D,F)\xrightarrow{\sim}\operatorname{Hom}_{(R,S)}(D,F(S)),
+  \qquad\alpha\longmapsto u_\alpha,\qquad u_\alpha(d)=\alpha_S(d\otimes 1_S).
+\]
+\begin{enumerate}
+  \item[(a)] 先验证 $\rho_s$ 是左 $S$-模同态, 且上述右作用使 $F(S)$ 成为 $(R,S)$-双模. 给定 $\alpha\colon T_D\Rightarrow F$, 证明 $u_\alpha$ 是双模同态. 对左 $S$-模 $X$ 和 $x\in X$, 记 $\ell_x\colon S\to X$, $t\mapsto tx$. 验证 $\ell_x$ 是左 $S$-模同态, 并证明
+  \[
+    \alpha_X(d\otimes x)=F(\ell_x)(u_\alpha(d)).
+  \]
+  \item[(b)] 反过来, 给定双模同态 $u\colon D\to F(S)$, 证明 $d\otimes x\mapsto F(\ell_x)(u(d))$ 确定了 $R$-模同态 $D\otimes_S X\to F(X)$, 并验证这些同态组成自然变换. 证明两种构造互逆.
+  \item[(c)] 设 $a\colon D'\to D$ 为双模同态, $\xi\colon F\Rightarrow F'$ 为加性函子之间的自然变换. 记 $T(a)\colon T_{D'}\Rightarrow T_D$ 在 $X$ 处的分量为 $a\otimes_S\mathrm{id}_X$. 证明 $\xi_S$ 是双模同态, 并验证
+  \[
+    \Phi_{D',F'}(\xi\circ\alpha\circ T(a))=\xi_S\circ\Phi_{D,F}(\alpha)\circ a.
+  \]
+  \item[(d)] 另设 $G\colon S\text{-}\mathbf{Mod}\to R\text{-}\mathbf{Mod}$ 是保持任意直和与余核的加性函子, $G(S)$ 也取上述右作用. 对 $F$ 仍只假设加性. 用 Eilenberg--Watts 定理和上述双射证明下列映射是双射
+  \[
+    \operatorname{Nat}(G,F)\longrightarrow\operatorname{Hom}_{(R,S)}(G(S),F(S)),\qquad
+    \eta\longmapsto\eta_S.
+  \]
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} 对 $q,t,t'\in S$, 有 $\rho_s(t+t')=ts+t's$ 和 $\rho_s(qt)=q(ts)$, 故 $\rho_s\in\operatorname{Hom}_{S\text{-}\mathbf{Mod}}(S,S)$.
+
+	$F(S)$ 的加法群沿用其左 $R$-模的加法. 对 $b,b'\in F(S)$ 和 $s,t\in S$, 由 $F(\rho_s)$ 的加性、$F$ 的加性和函子性, 有
+	\begin{gather*}
+		(b+b')\cdot s=F(\rho_s)(b+b')=b\cdot s+b'\cdot s,\\
+		b\cdot(s+t)=F(\rho_s+\rho_t)(b)=b\cdot s+b\cdot t,\\
+		(b\cdot s)\cdot t=F(\rho_t\circ\rho_s)(b)=F(\rho_{st})(b)=b\cdot(st),\\
+		b\cdot 1_S=F(\mathrm{id}_S^{S\text{-}\mathbf{Mod}})(b)=b.
+	\end{gather*}
+	又对 $r\in R$, 有 $r(b\cdot s)=rF(\rho_s)(b)=F(\rho_s)(rb)=(rb)\cdot s$, 故 $F(S)$ 是 $R\text{-}\mathbf{Mod}\text{-}S$ 的对象.
+
+	给定 $\alpha\colon T_D\Rightarrow F$, 由 $\alpha_S$ 的 $R$-线性, 有
+	\begin{gather*}
+		u_\alpha(d_1+d_2)=\alpha_S(d_1\otimes 1_S+d_2\otimes 1_S)
+		=u_\alpha(d_1)+u_\alpha(d_2),\\
+		u_\alpha(rd)=\alpha_S(r(d\otimes 1_S))=r u_\alpha(d).
+	\end{gather*}
+	对 $\rho_s$ 使用 $\alpha$ 的自然性, 得
+	\begin{align*}
+		u_\alpha(ds)
+		&=\alpha_S(ds\otimes 1_S)=\alpha_S(d\otimes s)\\
+		&=(\alpha_S\circ T_D(\rho_s))(d\otimes 1_S)
+		=F(\rho_s)(u_\alpha(d))=u_\alpha(d)\cdot s.
+	\end{align*}
+	因此 $u_\alpha\in\operatorname{Hom}_{R\text{-}\mathbf{Mod}\text{-}S}(D,F(S))$.
+
+	由 $(t+t')x=tx+t'x$ 和 $(qt)x=q(tx)$, 知
+	$\ell_x\in\operatorname{Hom}_{S\text{-}\mathbf{Mod}}(S,X)$. 对 $\ell_x$ 使用自然性, 得
+	\begin{align*}
+		\alpha_X(d\otimes x)
+		&=(\alpha_X\circ T_D(\ell_x))(d\otimes 1_S)\\
+		&=(F(\ell_x)\circ\alpha_S)(d\otimes 1_S)=F(\ell_x)(u_\alpha(d)).
+	\end{align*}
+
+	\paragraph{(b)} 给定双模同态 $u\colon D\to F(S)$, 考虑
+	$\gamma_X(d,x)=F(\ell_x)(u(d))$. 对固定的 $x$, 这是两个左 $R$-模同态的复合, 因而关于 $d$ 是 $R$-线性的. 由 $\ell_{x+x'}=\ell_x+\ell_{x'}$ 及 $F$ 的加性, 它关于 $x$ 也保持加法. 又因 $\ell_{sx}=\ell_x\circ\rho_s$, 有
+	\begin{align*}
+		\gamma_X(d,sx)
+		&=F(\ell_x)(F(\rho_s)(u(d)))
+		=F(\ell_x)(u(d)\cdot s)\\
+		&=F(\ell_x)(u(ds))=\gamma_X(ds,x).
+	\end{align*}
+	由张量积的泛性质, 得到左 $R$-模同态
+	$\beta_X\colon D\otimes_S X\to F(X)$, $\beta_X(d\otimes x)=F(\ell_x)(u(d))$.
+
+	对 $f\in\operatorname{Hom}_{S\text{-}\mathbf{Mod}}(X,X')$, 由 $f(tx)=tf(x)$ 知 $f\circ\ell_x=\ell_{f(x)}$. 因此
+	\begin{align*}
+		(F(f)\circ\beta_X)(d\otimes x)
+		&=F(f\circ\ell_x)(u(d))=F(\ell_{f(x)})(u(d))\\
+		&=\beta_{X'}(d\otimes f(x))=(\beta_{X'}\circ T_D(f))(d\otimes x).
+	\end{align*}
+	纯张量生成 $D\otimes_S X$, 故这些 $\beta_X$ 组成自然变换 $\beta$.
+
+	若从 $\alpha$ 出发取 $u=u_\alpha$, 则由 (a) 知 $\beta_X=\alpha_X$. 反过来, 由于 $\ell_{1_S}=\mathrm{id}_S^{S\text{-}\mathbf{Mod}}$, 有
+	\[
+		u_\beta(d)=\beta_S(d\otimes 1_S)=F(\ell_{1_S})(u(d))=u(d).
+	\]
+	故两种构造互逆.
+
+	\paragraph{(c)} $\xi_S$ 是左 $R$-模同态. 对 $\rho_s$ 使用 $\xi$ 的自然性, 得
+	\[
+		\xi_S(b\cdot s)=\xi_S(F(\rho_s)(b))
+		=F'(\rho_s)(\xi_S(b))=\xi_S(b)\cdot s.
+	\]
+	故 $\xi_S$ 是双模同态. 令 $\varphi(\alpha)=\xi\circ\alpha\circ T(a)$, $\psi(f)=\xi_S\circ f\circ a$. 要验证下图交换.
+	\[
+	\begin{tikzcd}[column sep=large]
+		\operatorname{Nat}(T_D,F) \arrow[r,"\Phi_{D,F}"] \arrow[d,"\varphi"']
+		& \operatorname{Hom}_{R\text{-}\mathbf{Mod}\text{-}S}(D,F(S)) \arrow[d,"\psi"] \\
+		\operatorname{Nat}(T_{D'},F') \arrow[r,"\Phi_{D',F'}"']
+		& \operatorname{Hom}_{R\text{-}\mathbf{Mod}\text{-}S}(D',F'(S))
+	\end{tikzcd}
+	\]
+	对 $d'\in D'$, 有
+	\begin{align*}
+		\Phi_{D',F'}(\xi\circ\alpha\circ T(a))(d')
+		&=(\xi_S\circ\alpha_S\circ T(a)_S)(d'\otimes 1_S)\\
+		&=\xi_S(\alpha_S(a(d')\otimes 1_S))
+		=(\xi_S\circ\Phi_{D,F}(\alpha)\circ a)(d').
+	\end{align*}
+	因此 $\Phi_{D',F'}\circ\varphi=\psi\circ\Phi_{D,F}$.
+
+	\paragraph{(d)} 由 Eilenberg--Watts 定理, 存在双模 $D$ 和自然同构 $\alpha\colon T_D\Rightarrow G$. 因此
+	\[
+		\operatorname{Nat}(G,F)\longrightarrow\operatorname{Nat}(T_D,F),
+		\qquad\eta\longmapsto\eta\circ\alpha
+	\]
+	是双射, 其逆为 $\theta\mapsto\theta\circ\alpha^{-1}$. 由前面的结论, 再用双射
+	\[
+		\Phi_{D,F}\colon\operatorname{Nat}(T_D,F)
+		\longrightarrow\operatorname{Hom}_{R\text{-}\mathbf{Mod}\text{-}S}(D,F(S)),
+		\qquad\theta\longmapsto u_\theta.
+	\]
+	另一方面, $D\xrightarrow{\sim}T_D(S)$, $d\mapsto d\otimes 1_S$ 是双模同构, 其逆为 $d\otimes s\mapsto ds$. 而 $\alpha_S\colon T_D(S)\to G(S)$ 也是双模同构. 其右 $S$-线性由 (c) 对自然变换 $\alpha$ 的结论得到, 因为 $T_D(\rho_s)$ 在 $T_D(S)$ 上正是右乘 $s$. 记这两个同构的复合的逆为 $\varphi\colon G(S)\xrightarrow{\sim}D$, 则
+	$\varphi^{-1}(d)=\alpha_S(d\otimes 1_S)$.
+
+	最后, 与 $\varphi$ 前复合也给出双射, 因而得到
+	\[
+		\operatorname{Nat}(G,F)
+		\longrightarrow\operatorname{Hom}_{R\text{-}\mathbf{Mod}\text{-}S}(G(S),F(S)),
+		\qquad\eta\longmapsto u_{\eta\circ\alpha}\circ\varphi.
+	\]
+	由定义, $u_{\eta\circ\alpha}(d)=\eta_S(\alpha_S(d\otimes 1_S))=\eta_S(\varphi^{-1}(d))$. 所以上式中的 $u_{\eta\circ\alpha}\circ\varphi$ 正是 $\eta_S$.
+\end{solution}
+
+
+
+\begin{problem}
+用 Eilenberg--Watts 定理分别判断下列两个加性函子能否与某个张量函子自然同构. 在 (a) 中考虑所有阿贝尔群, 在 (b) 中考虑所有 $\mathbb Q$-向量空间, 包括无限维空间.
+\begin{enumerate}
+  \item[(a)] 令 $H(M)=\{m\in M:2m=0\}$. 对群同态 $f\colon M\to M'$, 令 $H(f)\colon H(M)\to H(M')$ 为 $f$ 的限制. 证明 $H$ 保持任意直和. 设 $d\colon\mathbb Z\to\mathbb Z$ 为乘 2 的映射, $q\colon\mathbb Z\to\mathbb Z/2\mathbb Z$ 为商映射. 求 $H(d)$ 与 $H(q)$, 判断 $H(q)$ 是否为 $H(d)$ 的余核.
+  \item[(b)] 令 $G(V)=\prod_{n\ge1}V$ 为 $V$ 中所有序列组成的向量空间, $G$ 对线性映射逐坐标作用. 证明 $G$ 保持余核. 取 $V=\bigoplus_{i\ge1}\mathbb Q e_i$, 其中 $e_i$ 为第 $i$ 个标准基向量. 各项嵌入 $\mathbb Q e_i\hookrightarrow V$ 诱导映射
+  \[
+    \bigoplus_{i\ge1}G(\mathbb Q e_i)\longrightarrow G(V).
+  \]
+  写出这个映射的公式. 判断序列 $(e_1,e_2,\ldots)$ 是否属于它的像, 据此判断 $G$ 是否保持任意直和.
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} 对任意一族阿贝尔群 $(M_i)_{i\in I}$, 将两个直和中的元素都写成有限支撑的族. 对 $(m_i)_i\in\bigoplus_{i\in I}M_i$, 有
+	\[
+		(m_i)_i\in\bigoplus_{i\in I}H(M_i)
+		\iff 2m_i=0\text{ 对每个 }i\text{ 成立}
+		\iff (m_i)_i\in H\Bigl(\bigoplus_{i\in I}M_i\Bigr).
+	\]
+	各项嵌入诱导的映射将 $(m_i)_i$ 送到同一个族, 故是同构, 即 $H$ 保持任意直和.
+
+	因为 $H(\mathbb Z)=\{0\}$ 且 $H(\mathbb Z/2\mathbb Z)=\mathbb Z/2\mathbb Z$, 所以
+	\[
+		H(d)\colon\{0\}\to\{0\},\qquad
+		H(q)\colon\{0\}\to\mathbb Z/2\mathbb Z
+	\]
+	都是零映射. $H(q)$ 不是满射, 因而不是 $H(d)$ 的余核. 由于 $q$ 是 $d$ 的余核, $H$ 不保持余核. 由 Eilenberg--Watts 定理, $H$ 不能与张量函子自然同构.
+
+	\paragraph{(b)} 对任意线性映射 $f\colon V\to W$, 令 $q\colon W\to W/\operatorname{im}f$ 为其余核. 考虑序列
+	\[
+		G(V)\xrightarrow{G(f)}G(W)\xrightarrow{G(q)}G(W/\operatorname{im}f)\longrightarrow 0.
+	\]
+	因为 $q$ 满射, 逐坐标选取原像可知 $G(q)$ 满射. 又
+	\[
+		\ker G(q)=\prod_{n\ge 1}\ker q
+		=\prod_{n\ge 1}\operatorname{im}f=\operatorname{im}G(f),
+	\]
+	最后一个等号也由逐坐标选取原像得到. 故该序列正合, $G(q)$ 是 $G(f)$ 的余核.
+
+	现在取 $V=\bigoplus_{i\ge 1}\mathbb Q e_i$. 将直和中第 $i$ 项写成序列 $(a_{i,n}e_i)_{n\ge 1}$, 则各项嵌入诱导的映射为
+	\[
+		\bigl((a_{i,n}e_i)_{n\ge 1}\bigr)_{i\ge 1}
+		\longmapsto
+		\Bigl(\sum_{i\ge 1}a_{i,n}e_i\Bigr)_{n\ge 1}.
+	\]
+	左边只有有限个非零项, 故右边所有坐标都落在同一个由有限多个 $e_i$ 张成的子空间. 序列 $(e_1,e_2,\ldots)$ 不满足这一条件, 因此不在像中. 所以 $G$ 不保持任意直和. 由 Eilenberg--Watts 定理, $G$ 也不能与张量函子自然同构.
+\end{solution}
+
+
+
+\begin{problem}
+令 $A=\mathbb Q[t]/(t^2)$, $\varepsilon=\bar t$. 取环自同构 $\sigma\colon A\to A$, $\sigma(a+b\varepsilon)=a-b\varepsilon$, 其中 $a,b\in\mathbb Q$. 对左 $A$-模 $M$, 令 $F(M)$ 与 $M$ 有相同的底层加法群, 把左作用改为
+\[
+  r\star m=\sigma(r)m\qquad(r\in A,\ m\in M).
+\]
+对 $A$-模同态 $f\colon M\to M'$, 令 $F(f)\colon F(M)\to F(M')$ 在元素上仍为 $m\mapsto f(m)$.
+\begin{enumerate}
+  \item[(a)] 验证 $F$ 是加性函子. 令 $D=F(A)$, 右作用为 $A$ 中通常的右乘. 证明 $D$ 是 $(A,A)$-双模, 且 $d\otimes m\mapsto dm$ 给出自然同构 $D\otimes_A M\cong F(M)$. 这里 $dm$ 用 $M$ 原来的作用计算.
+  \item[(b)] 设 $M$ 在 $\mathbb Q$ 上有限维, 记 $N(m)=\varepsilon m$. 证明存在可逆的 $\mathbb Q$-线性映射 $P\colon M\to M$ 使 $PN=-NP$, 并说明为什么这样的 $P$ 给出 $A$-模同构 $M\to F(M)$.
+  \item[(c)] 在全体左 $A$-模组成的范畴中, 求出从恒等函子到 $F$ 的所有自然变换. 写出每个自然变换在任意 $M$ 上的分量, 并证明没有遗漏.
+  \item[(d)] 现在只考虑在 $\mathbb Q$ 上有限维的左 $A$-模. 能否为每个这样的 $M$ 选取一个 $A$-模同构 $P_M\colon M\to F(M)$, 使每个 $A$-模同态 $f\colon M\to M'$ 都满足 $F(f)\circ P_M=P_{M'}\circ f$? 说明理由.
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} 因为 $\sigma$ 是含幺环自同构, $r\star m=\sigma(r)m$ 满足左 $A$-模公理. 对 $h\in\operatorname{Hom}_{A\text{-}\mathbf{Mod}}(M,M')$, 有
+	\[
+		F(h)(r\star m)=h(\sigma(r)m)=\sigma(r)h(m)=r\star F(h)(m).
+	\]
+	$F(h)$ 保持加法, 故是左 $A$-模同态. $F$ 在底层映射上保持恒等态射、复合与逐点加法, 故是加性函子.
+
+	$D=F(A)$ 的右作用是通常的右乘, 且
+	\[
+		(r\star d)s=(\sigma(r)d)s=\sigma(r)(ds)=r\star(ds).
+	\]
+	因此 $D$ 是 $A\text{-}\mathbf{Mod}\text{-}A$ 的对象.
+
+	映射 $(d,m)\mapsto dm$ 双加性, 且 $(ds)m=d(sm)$, 故由张量积的泛性质得到加法群同态
+	\[
+		f_M\colon D\otimes_A M\to F(M),\quad d\otimes m\mapsto dm.
+	\]
+	记 $g_M\colon F(M)\to D\otimes_A M$ 为 $m\mapsto 1_A\otimes m$, 它也保持加法. 对 $r\in A$, 有
+	\begin{gather*}
+		r\star f_M(d\otimes m)=\sigma(r)dm=f_M(r\star(d\otimes m)),\\
+		r\star g_M(m)=\sigma(r)\otimes m=1_A\otimes\sigma(r)m=g_M(r\star m).
+	\end{gather*}
+	故 $f_M,g_M$ 都是左 $A$-模同态. 又
+	\[
+		(f_M\circ g_M)(m)=m,\qquad
+		(g_M\circ f_M)(d\otimes m)=1_A\otimes dm=d\otimes m,
+	\]
+	所以两者互逆. 对 $h\in\operatorname{Hom}_{A\text{-}\mathbf{Mod}}(M,M')$, 有
+	\begin{align*}
+		(F(h)\circ f_M)(d\otimes m)
+		&=h(dm)=d h(m)\\
+		&=\bigl(f_{M'}\circ(\mathrm{id}_D^{A\text{-}\mathbf{Mod}\text{-}A}\otimes_A h)\bigr)(d\otimes m).
+	\end{align*}
+	故 $f_M$ 组成自然同构.
+
+	\paragraph{(b)} 由 $N^2=0$, 在 $\mathbb Q$ 上可取 $N$ 的 Jordan 标准型, 其块只有零块 $(0)$ 和 $J=\begin{pmatrix}0&1\\0&0\end{pmatrix}$. 在前者上取 $P$ 的对应块为 $(1)$, 在后者上取 $P_J=\operatorname{diag}(1,-1)$. 直接相乘得 $P_JJ=J=-JP_J$. 因而这些块组成的 $P$ 可逆, 且 $PN=-NP$.
+
+	对 $a,b\in\mathbb Q$ 和 $m\in M$, 有
+	\begin{align*}
+		P((a+b\varepsilon)m)
+		&=aP(m)+bPN(m)=aP(m)-bNP(m)\\
+		&=\sigma(a+b\varepsilon)P(m)=(a+b\varepsilon)\star P(m).
+	\end{align*}
+	因此 $P\colon M\to F(M)$ 是左 $A$-模同构.
+
+	\paragraph{(c)} 设 $\eta\colon\mathrm{Id}_{A\text{-}\mathbf{Mod}}\Rightarrow F$ 是自然变换, 记 $c=\eta_A(1_A)$. 对任意 $m\in M$, 映射 $\ell_m\colon A\to M$, $r\mapsto rm$ 是左 $A$-模同态. 由自然性,
+	\[
+		\eta_M(m)=F(\ell_m)(\eta_A(1_A))=cm.
+	\]
+	另一方面, $\eta_A$ 的 $A$-线性给出 $\eta_A(r)=\sigma(r)c$, 因而 $cr=\sigma(r)c$. 取 $r=\varepsilon$, 得 $2\varepsilon c=0$. 写 $c=a+b\varepsilon$, 即得 $a=0$.
+
+	反过来, 对每个 $b\in\mathbb Q$, 令 $\eta_M(m)=b\varepsilon m$. 因为 $r-\sigma(r)\in\mathbb Q\varepsilon$ 且 $\varepsilon^2=0$, 有
+	\[
+		\eta_M(rm)=b\varepsilon rm=\sigma(r)b\varepsilon m=r\star\eta_M(m).
+	\]
+	各分量保持加法, 并且任意左 $A$-模同态都保持乘以 $b\varepsilon$, 所以这些分量组成自然变换. 由 $b\varepsilon=\eta_A(1_A)$ 可知参数唯一, 且上述自然变换已穷尽所有可能.
+
+	\paragraph{(d)} 不能. 正则模 $A$ 和所有映射 $\ell_m\colon A\to M$ 都在有限维子范畴内, 故 (c) 的论证仍给出 $P_M(m)=b\varepsilon m$. 特别地, $P_A(\varepsilon)=b\varepsilon^2=0$, 而 $\varepsilon\ne 0$, 与 $P_A$ 是同构矛盾.
+\end{solution}
+
+
+
+\begin{problem}
+{\heiti (选做)} 固定 $(R,S)$-双模 $B$. 设 $\mathcal I$ 是任意小范畴, $X\colon\mathcal I\to S\text{-}\mathbf{Mod}$ 是图表, 记 $X_i=X(i)$.
+\begin{enumerate}
+  \item[(a)] 令 $L_0=\bigoplus_{i\in\operatorname{Ob}\mathcal I}X_i$, $L_1=\bigoplus_{u:i\to j}X_i$. 在 $L_1$ 中, 每个态射 $u\colon i\to j$ 对应一份 $X_i$, 平行箭头分别计入. 记标准嵌入为 $\iota_i\colon X_i\to L_0$ 和 $\kappa_u\colon X_i\to L_1$. 令 $d\colon L_1\to L_0$ 为满足下式的同态
+  \[
+    d\circ\kappa_u=\iota_i-\iota_j\circ X(u)\qquad(u\colon i\to j).
+  \]
+  记 $L=L_0/\operatorname{im}d$, $q\colon L_0\to L$ 为商映射, $\lambda_i=q\circ\iota_i$. 证明 $(L,(\lambda_i)_i)$ 是 $X$ 的余极限. 先验证对每个 $u\colon i\to j$ 都有 $\lambda_j\circ X(u)=\lambda_i$. 若一族左 $S$-模同态 $h_i\colon X_i\to Y$ 对每个 $u\colon i\to j$ 都满足 $h_j\circ X(u)=h_i$, 证明存在唯一同态 $h\colon L\to Y$ 使得对每个 $i$ 都有 $h\circ\lambda_i=h_i$.
+  \item[(b)] 在第 4 题的直和同构下, 写出 $T_B(d)$ 在箭头 $u\colon i\to j$ 对应的直和项上的限制. 利用 (a) 和张量函子保持余核的性质, 证明由各个 $\mathrm{id}_B\otimes_S\lambda_i$ 诱导的典范映射是左 $R$-模同构
+  \[
+    \operatorname{colim}_{i\in\mathcal I}(B\otimes_S X_i)
+    \longrightarrow B\otimes_S(\operatorname{colim}_{i\in\mathcal I}X_i).
+  \]
+\end{enumerate}
+\end{problem}
+
+\noindent 参考阅读. The Stacks Project, Tag 002P (一般余极限的构造) 和 Tag 00DD (交换环上以预序集为指标的张量积公式).
+
+\end{document}
