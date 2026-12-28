@@ -1,10 +1,198 @@
 \documentclass{article}
 \usepackage[en]{homework}
+\usepackage{tikz}
+\usetikzlibrary{decorations.markings}
 
 \config{Physics-1}{2026 Fall}{11}
 
 \begin{document}
 
+\begin{problem}
+Prove that if one can violate the Clausius statement of the second law, it implies that one violates the Kelvin statement of the second law as well.
+\end{problem}
 
+\begin{solution}
+Suppose we can transfer heat from a cold reservoir to a hot one without doing any work. Let a heat engine absorb $Q_1$ from the hot reservoir and give $Q_2$ to the cold one. The work done by the engine is $Q_1-Q_2$.
+
+Now transfer $Q_2$ back to the hot reservoir in the above way. The cold reservoir has no net change. Thus the only effect of the whole cycle is to take $Q_1-Q_2$ from one reservoir and convert it entirely into work, which violates the Kelvin statement.
+\end{solution}
+
+\begin{problem}
+Imagine some helium in a cylinder with an initial volume of 1 liter and an initial pressure of $1\,\mathrm{atm}$. Somehow the helium is made to expand to a final volume of 3 liters, in such a way that its pressure rises in direct proportion to its volume.
+\begin{enumerate}
+  \item[(a)] Sketch a graph of pressure vs. volume for this process.
+  \item[(b)] Calculate the work done on the gas during this process, assuming that there are no “other” types of work being done.
+  \item[(c)] Calculate the change in the helium's energy content during this process.
+  \item[(d)] Calculate the amount of heat added to or removed from the helium during this process.
+  \item[(e)] Describe what you might do to cause the pressure to rise as the helium expands.
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+\paragraph{(a)} Since $p$ is proportional to $V$, the final pressure is $3\,\mathrm{atm}$. The graph is a straight line segment.
+\begin{center}
+  \begin{tikzpicture}[x=1.25cm,y=0.8cm,>=stealth]
+    \draw[->] (0,0) -- (3.8,0) node[right] {$V\,(\mathrm{L})$};
+    \draw[->] (0,0) -- (0,3.7) node[above] {$p\,(\mathrm{atm})$};
+    \foreach \a in {1,3} {
+      \draw[dashed,gray] (\a,0) node[below,black] {$\a$} -- (\a,\a) -- (0,\a) node[left,black] {$\a$};
+      \fill (\a,\a) circle (1.5pt);
+    }
+    \draw[thick] (1,1) -- (3,3);
+    \draw[thick,->] (1,1) -- (2.15,2.15);
+  \end{tikzpicture}
+\end{center}
+
+\paragraph{(b)} The work done on the gas is the negative of the area under the line. Thus
+\[
+  W=-\frac{p_1+p_2}{2}(V_2-V_1)=-4\,\mathrm{L\cdot atm}\simeq -405\,\mathrm{J}.
+\]
+
+\paragraph{(c)} Helium is a monatomic gas, so $U=\frac32 nRT=\frac32 pV$. Hence
+\[
+  \Delta U=\frac32(p_2V_2-p_1V_1)=12\,\mathrm{L\cdot atm}\simeq 1.22\times10^3\,\mathrm{J}.
+\]
+
+\paragraph{(d)} By the first law, $Q=\Delta U-W=16\,\mathrm{L\cdot atm}\simeq 1.62\times10^3\,\mathrm{J}$ of heat is added to the gas.
+
+\paragraph{(e)} Heat the gas slowly and add small weights to the piston as it rises, so that the pressure increases in proportion to the volume.
+\end{solution}
+
+\begin{problem}
+The (ideal) Otto cycle is designed for car engines.
+\begin{center}
+  \begin{tikzpicture}[x=0.85cm,y=0.85cm,font=\small,
+    process/.style={cyan!70!blue,thick,postaction={decorate},
+      decoration={markings,mark=at position 0.56 with {\arrow{latex}}}}]
+    \draw[gray] (0,4.2) node[left,black] {$p$} -- (0,0) -- (3.12,0) node[below,black] {$v$};
+    \foreach \x in {0.48,2.57} \draw[gray] (\x,0) -- ++(0,0.2);
+    \coordinate (A) at (2.57,0.62);
+    \coordinate (B) at (0.48,2.3);
+    \coordinate (C) at (0.48,3.8);
+    \coordinate (D) at (2.57,1.22);
+    \draw[process] (A) .. controls (1.72,0.94) and (0.92,1.65) .. (B)
+      node[pos=0.73,above,sloped,black] {$s=c$};
+    \draw[process] (B) -- (C);
+    \draw[process] (C) .. controls (0.92,2.83) and (1.83,1.79) .. (D)
+      node[pos=0.78,above,sloped,black] {$s=c$};
+    \draw[cyan!70!blue,thick] (D) -- (A);
+    \foreach \point/\side/\num in {A/right/1,B/left/2,C/left/3,D/right/4}
+      \fill (\point) circle (1.4pt) node[\side] {$\num$};
+  \end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item In $1\to 2$ Adiabatic compression that keeps entropy constant.
+  \item In $2\to 3$ Fuel is combusted in the constant volume container. There is thus heat input at constant volume
+  \item In $3\to 4$ Adiabatic expansion.
+  \item In $4\to 1$ Constant volume heat rejection.
+\end{itemize}
+\begin{enumerate}
+  \item[a)] Obtain the $PV$ relation along the adiabatic curve, expressed in terms of the parameter $\gamma=c_p/c_v$, where $c_p$ is the molar heat capacity at constant pressure, and $c_v$ is the molar heat capacity at constant volume.
+  \item[b)] Obtain the total heat input and the total heat lost. Obtain the total work done over each cycle.
+  \item[c)] Obtain the efficiency = Work done / heat input in terms of the compression ratio $r:=v_1/v_2$, where $v_i$ labels the volume at point $i$.
+  \item[d)] Point 3 attains the highest temperature, which we denote by $T_3$ and the lowest temperature $T_1$ is attained at point 1. Denote the temperatures at point 2 and point 4 to be $T_2$ and $T_4$ respectively. Comparing with an engine that goes through the Carnot cycle that runs between the temperatures $T_3$ and $T_1$. Which cycle has a higher efficiency? Is that dependent on the temperatures $T_i$?
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+\paragraph{(a)} Since no heat enters the gas along an adiabatic path,
+\[
+  nc_v\d T=-p\d V.
+\]
+Differentiating $pV=nRT$, we get
+\[
+  V\d p+p\d V=nR\d T=-\frac{R}{c_v}p\d V.
+\]
+Since $R=c_p-c_v$, we have $\d p/p=-\gamma\d V/V$. Integrating gives
+\[
+  pV^\gamma=\text{constant},\qquad TV^{\gamma-1}=\text{constant}.
+\]
+
+\paragraph{(b)} No work is done at constant volume. Thus the heat absorbed and the heat lost are respectively
+\[
+  Q_{\rm in}=nc_v(T_3-T_2),\qquad Q_{\rm out}=nc_v(T_4-T_1).
+\]
+The internal energy returns to its initial value after one cycle, so the work done by the gas is
+\[
+  W=Q_{\rm in}-Q_{\rm out}=nc_v(T_3-T_2-T_4+T_1).
+\]
+
+\paragraph{(c)} Since $v_2=v_3$ and $v_1=v_4$, by (a) we have
+\[
+  \frac{T_2}{T_1}=\frac{T_3}{T_4}=r^{\gamma-1}.
+\]
+Thus $T_3-T_2=r^{\gamma-1}(T_4-T_1)$, and
+\[
+  \eta=\frac{W}{Q_{\rm in}}=1-\frac{T_4-T_1}{T_3-T_2}=1-\frac{1}{r^{\gamma-1}}.
+\]
+
+\paragraph{(d)} Since $T_3>T_2$, we have
+\[
+  \eta=1-\frac{T_1}{T_2}<1-\frac{T_1}{T_3}=\eta_{\rm Carnot}.
+\]
+Thus the Carnot cycle always has a higher efficiency, regardless of the particular values of $T_i$.
+\end{solution}
+
+\begin{problem}
+A Human Engine. You decide to use your body as a Carnot heat engine. The operating gas is in a tube with one end in your mouth (where the temperature is $37.0^\circ\mathrm{C}$) and the other end at the surface of your skin, at $30.0^\circ\mathrm{C}$.
+\begin{enumerate}
+  \item[a)] What is the maximum efficiency of such a heat engine? Would it be a very useful engine?
+  \item[b)] Suppose you want to use this human engine to lift a $2.50\,\mathrm{kg}$ box from the floor to a tabletop $1.20\,\mathrm{m}$ above the floor. How much must you increase the gravitational potential energy, and how much heat input is needed to accomplish this?
+  \item[c)] If your favourite candy bar has 350 food calories (1 food calorie = $4186\,\mathrm{J}$) and $80\%$ of the food energy goes into heat, how many of these candy bars must you eat to lift the box in this way?
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+\paragraph{(a)} The maximum efficiency is
+\[
+  \eta=1-\frac{303.15}{310.15}\simeq 2.26\%.
+\]
+The efficiency is too low for the engine to be very useful.
+
+\paragraph{(b)} The increase in potential energy is $\Delta U=mgh=2.50\times9.80\times1.20\,\mathrm{J}=29.4\,\mathrm{J}$. Thus the heat needed is
+\[
+  Q=\frac{mgh}{\eta}\simeq 1.30\times10^3\,\mathrm{J}.
+\]
+
+\paragraph{(c)} The number of candy bars needed is
+\[
+  N=\frac{Q}{0.80\times350\times4186\,\mathrm{J}}\simeq 1.11\times10^{-3}.
+\]
+\end{solution}
+
+\begin{problem}
+\begin{enumerate}
+  \item[a)] Consider a Carnot cycle consisting of two heat reservoirs $R_1$, $R_2$ and a system of an ideal gas $C$. The temperatures of $R_1$ and $R_2$ are $T_1$, $T_2$, respectively, and $T_1>T_2$. (These are the temperatures measured by a gas thermometer, so $pV=nRT$ for ideal gases.) Let $Q_1$ and $Q_2$ be the heat entering $C$ from $R_1$ and $R_2$ after one cycle is completed. Show that we have the relation
+  \[
+    \frac{Q_1}{T_1}+\frac{Q_2}{T_2}=0
+  \]
+  Optional: What does this relation imply about the entropy of the system?
+  \item[b)] Compute the work done along the adiabatic paths in the Carnot cycle.
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+\paragraph{(a)} Let $A,B,C,D$ be the four states in order, with $A\to B$ the isothermal expansion at $T_1$ and $C\to D$ the isothermal compression at $T_2$. Since the internal energy does not change at constant temperature,
+\[
+  Q_1=\int_{V_A}^{V_B}\frac{nRT_1}{V}\d V=nRT_1\ln\frac{V_B}{V_A},
+  \qquad Q_2=nRT_2\ln\frac{V_D}{V_C}.
+\]
+For the two adiabatic paths, we have
+\[
+  T_1V_B^{\gamma-1}=T_2V_C^{\gamma-1},\qquad
+  T_1V_A^{\gamma-1}=T_2V_D^{\gamma-1}.
+\]
+Dividing gives $V_B/V_A=V_C/V_D$. Hence
+\[
+  \frac{Q_1}{T_1}+\frac{Q_2}{T_2}=nR\ln\frac{V_BV_D}{V_AV_C}=0.
+\]
+This sum is the change in entropy of the gas over one reversible cycle. Thus the entropy returns to its initial value.
+
+\paragraph{(b)} Since $Q=0$, the work done by the gas is $-\Delta U$. Thus
+\[
+  W_{BC}=nc_v(T_1-T_2),\qquad W_{DA}=nc_v(T_2-T_1).
+\]
+The total work along the two adiabatic paths is zero.
+\end{solution}
 
 \end{document}
