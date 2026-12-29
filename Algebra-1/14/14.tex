@@ -1,0 +1,255 @@
+\documentclass{article}
+\usepackage[zh]{homework}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\config{Algebra-1}{2026 秋季}{14}
+
+\begin{document}
+
+{\heiti 我承诺: 本次作业的完成没有使用大语言模型}
+
+{\heiti 截止时间:} \textbf{2026} 年 \textbf{12} 月 \textbf{31} 日 (星期四) \textbf{23:59}.
+
+\paragraph{约定.} 环均结合含幺, 未必交换. 环同态保持幺元, 模均满足单位律. 记 $R$-$\mathbf{Mod}$ 为左 $R$-模范畴. 若 $R$-$\mathbf{Mod}$ 与 $S$-$\mathbf{Mod}$ 等价, 则称 $R$ 与 $S$ \textit{Morita} 等价. 以下 $n$ 为正整数.
+
+\section*{习题}
+
+\begin{problem}
+设 $F\colon S\text{-}\mathbf{Mod}\to R\text{-}\mathbf{Mod}$ 是全忠实函子, 即对任意左 $S$-模 $X,Y$, 映射
+\[
+  \operatorname{Hom}_S(X,Y)\longrightarrow\operatorname{Hom}_R(F(X),F(Y)),\qquad u\longmapsto F(u)
+\]
+是集合之间的双射. 本题不假设 $F$ 本质满, 也不预先假设 $F$ 具有加性.
+\begin{enumerate}
+  \item[(a)] 证明 $F(0)\cong 0$, 并证明 $F$ 将零同态送到零同态.
+  \item[(b)] 对任意左 $S$-模 $X$, 记
+  \[
+    i_j\colon X\longrightarrow X\oplus X,\qquad p_j\colon X\oplus X\longrightarrow X\qquad (j=1,2)
+  \]
+  分别为第 $j$ 个直和项的标准嵌入和投影. 在不使用 $F$ 的加性的前提下, 证明
+  \[
+    F(i_1)\circ F(p_1)+F(i_2)\circ F(p_2)=\mathrm{id}_{F(X\oplus X)}.
+  \]
+  \item[(c)] 对任意 $S$-模同态 $u,v\colon X\to Y$, 证明
+  \[
+    F(u+v)=F(u)+F(v).
+  \]
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} 由全忠实性, $\operatorname{End}(F(0))$ 与 $\operatorname{End}(0)$ 均只有一个元素, 故 $\mathrm{id}_{F(0)}=0$, 即 $F(0)\cong 0$. 零同态可分解为 $M\to 0\to N$, 故其像经 $F(0)$ 分解, 仍为零同态.
+
+	\paragraph{(b)} 由满性, 可取 $h\in\operatorname{End}(X\oplus X)$ 使
+	\[
+		F(h)=F(i_1)\circ F(p_1)+F(i_2)\circ F(p_2).
+	\]
+	由 (a) 及标准嵌入和投影的性质, 对 $j=1,2$ 有
+	\[
+		F(h\circ i_j)=F(h)\circ F(i_j)=F(i_1\circ p_1\circ i_j)+F(i_2\circ p_2\circ i_j)=F(i_j).
+	\]
+	由忠实性, $h\circ i_j=i_j$. 由直和的泛性质, $h=\mathrm{id}_{X\oplus X}$, 故 $F(h)=\mathrm{id}_{F(X\oplus X)}$.
+
+	\paragraph{(c)} 由直和的泛性质, 取 $f\colon X\oplus X\to Y$ 使 $f\circ i_1=u$, $f\circ i_2=v$. 令 $\Delta(x)=(x,x)$, 则 $p_j\circ \Delta=\mathrm{id}_X$, $f\circ \Delta=u+v$. 由 (b),
+	\begin{align*}
+		F(u+v)&=F(f)\circ \bigl(F(i_1)\circ F(p_1)+F(i_2)\circ F(p_2)\bigr)\circ F(\Delta)\\
+		&=F(f\circ i_1\circ p_1\circ \Delta)+F(f\circ i_2\circ p_2\circ \Delta)=F(u)+F(v).
+	\end{align*}
+\end{solution}
+
+\begin{problem}
+设 $R$ 为环, 令
+\[
+  A=M_n(R),\qquad B=M_{n\times 1}(R),\qquad P=M_{1\times n}(R).
+\]
+通过矩阵乘法, 列向量组成的 $B$ 是 $(A,R)$-双模, 行向量组成的 $P$ 是 $(R,A)$-双模. 证明矩阵乘法诱导下列两个双模同构.
+\begin{gather*}
+  B\otimes_R P\xrightarrow{\sim} A,\quad b\otimes p\longmapsto bp\quad \text{作为 $(A,A)$-双模},\\
+  P\otimes_A B\xrightarrow{\sim} R,\quad p\otimes b\longmapsto pb\quad \text{作为 $(R,R)$-双模}.
+\end{gather*}
+对每个同构, 写出逆映射, 并验证两个方向的复合都是恒等映射.
+\end{problem}
+
+\begin{solution}
+	依次记题中两映射为 $\varphi_1,\varphi_2$. 矩阵乘法双加性, 且 $(br)p=b(rp)$, $(pa)b=p(ab)$, 故由张量积的泛性质, 两映射良定义. 又由乘法结合律, 它们均为相应的双模同态.
+
+	记 $b_i,p_i$ 分别为第 $i$ 个标准列向量和行向量, 则 $b_ip_j=E_{ij}$, $p_ib_j=\delta_{ij}1_R$. 定义加法群同态
+	\[
+		\psi_1\colon A\to B\otimes_R P,\quad (a_{ij})\mapsto\sum_{i,j}b_i a_{ij}\otimes p_j.
+	\]
+	显然 $(\varphi_1\circ \psi_1)((a_{ij}))=\sum_{i,j}b_i a_{ij}p_j=(a_{ij})$. 对 $b=\sum_i b_i x_i$, $p=\sum_j y_jp_j$, 有
+	\[
+		(\psi_1\circ \varphi_1)(b\otimes p)=\sum_{i,j}b_i x_i y_j\otimes p_j
+		=\sum_{i,j}b_i x_i\otimes y_jp_j=b\otimes p.
+	\]
+
+	再定义加法群同态 $\psi_2\colon R\to P\otimes_A B$, $r\mapsto rp_1\otimes b_1$. 则 $(\varphi_2\circ \psi_2)(r)=rp_1b_1=r$. 又 $bp_1\in A$, 故
+	\[
+		(\psi_2\circ \varphi_2)(p\otimes b)=(pb)p_1\otimes b_1
+		=p\otimes(bp_1)b_1=p\otimes b.
+	\]
+	纯张量生成相应的加法群, 故 $\psi_i=\varphi_i^{-1}$, 两个 $\varphi_i$ 均为双模同构.
+\end{solution}
+
+\begin{problem}
+设 $k$ 为域, $u_1,\ldots,u_n$ 是 $k$-向量空间 $U$ 的一组基. 对任意 $k$-向量空间 $W$, 记 $W^{\oplus n}$ 为 $n$ 个 $W$ 的直和. 证明下列映射是 $k$-线性同构, 并用张量积的泛性质构造其逆映射.
+\[
+  W^{\oplus n}\longrightarrow U\otimes_k W,\qquad (w_1,\ldots,w_n)\longmapsto\sum_{i=1}^n u_i\otimes w_i.
+\]
+\end{problem}
+
+\begin{solution}
+	记题中映射为 $\varphi$, 由张量积的双线性知 $\varphi$ 是 $k$-线性的. 考虑双线性映射
+	\[
+		U\times W\longrightarrow W^{\oplus n},\qquad
+		\left(\sum_i a_i u_i,w\right)\longmapsto(a_1w,\ldots,a_nw).
+	\]
+	由张量积的泛性质, 它诱导 $k$-线性映射 $\psi\colon U\otimes_k W\to W^{\oplus n}$, 满足 $\psi(u_i\otimes w)=\iota_i(w)$, 其中 $\iota_i$ 为第 $i$ 个标准嵌入. 于是
+	\begin{gather*}
+		(\psi\circ \varphi)((w_i)_i)=\sum_i\iota_i(w_i)=(w_i)_i,\\
+		(\varphi\circ \psi)(u_i\otimes w)=\varphi(\iota_i(w))=u_i\otimes w.
+	\end{gather*}
+	因所有 $u_i\otimes w$ 张成 $U\otimes_k W$, 故 $\psi=\varphi^{-1}$.
+\end{solution}
+
+\begin{problem}
+设 $F\colon\mathcal C\to\mathcal D$ 是全忠实函子, $\mathcal E$ 是任意范畴. 对源和目标相同的函子 $G,H$, 记 $\operatorname{Nat}(G,H)$ 为从 $G$ 到 $H$ 的全体自然变换, $\operatorname{End}(G)=\operatorname{Nat}(G,G)$. 本题略去集合大小问题.
+\begin{enumerate}
+  \item[(a)] 设 $G,H\colon\mathcal E\to\mathcal C$. 证明在 $G,H$ 之后复合 $F$ 所诱导的映射是双射.
+  \[
+    \operatorname{Nat}(G,H)\longrightarrow\operatorname{Nat}(F\circ G,F\circ H),\qquad
+    \alpha\longmapsto\bigl(F(\alpha_X)\bigr)_{X\in\mathcal E}.
+  \]
+  \item[(b)] 现在假设 $F$ 全忠实且本质满. 这里本质满指每个 $Y\in\mathcal D$ 都同构于某个 $F(X)$.
+
+  设 $U,V\colon\mathcal D\to\mathcal E$. 证明在 $U,V$ 之前复合 $F$ 所诱导的映射是双射.
+  \[
+    \operatorname{Nat}(U,V)\longrightarrow\operatorname{Nat}(U\circ F,V\circ F),\qquad
+    \beta\longmapsto\bigl(\beta_{F(X)}\bigr)_{X\in\mathcal C}.
+  \]
+  具体地, 给定 $\gamma\colon U\circ F\Rightarrow V\circ F$, 证明存在唯一的自然变换 $\beta\colon U\Rightarrow V$ 使得
+  \[
+    \beta_{F(X)}=\gamma_X\qquad (X\in\mathcal C).
+  \]
+  对每个 $Y\in\mathcal D$, 选取同构 $u\colon F(X)\xrightarrow{\sim}Y$. 用 $\gamma_X$ 和 $u$ 写出 $\beta_Y\colon U(Y)\to V(Y)$, 证明该分量与 $X,u$ 的选取无关, 并验证自然性.
+  \item[(c)] 设 $F\colon\mathcal C\to\mathcal D$ 是范畴等价. 在 (a), (b) 中分别选取适当的范畴 $\mathcal E$ 和恒等函子, 写出下列两个双射, 并证明它们保持恒等自然变换和逐分量复合.
+  \[
+    \operatorname{End}(\mathrm{Id}_{\mathcal C})\xrightarrow{\sim}\operatorname{End}(F)
+    \xleftarrow{\sim}\operatorname{End}(\mathrm{Id}_{\mathcal D}).
+  \]
+  现在取 $\mathcal C=S\text{-}\mathbf{Mod}$, $\mathcal D=R\text{-}\mathbf{Mod}$. 对上式中的每个函子 $T$, 在 $\operatorname{End}(T)$ 上定义
+  \[
+    (\alpha+\beta)_X=\alpha_X+\beta_X,\qquad (\alpha\circ \beta)_X=\alpha_X\circ\beta_X.
+  \]
+  证明这两个双射都是环同构, 并指出哪一个映射的加性用到了第 1 题.
+  \item[(d)] 记 $Z(S)=\{z\in S:zs=sz\text{ 对所有 }s\in S\text{ 成立}\}$ 为环 $S$ 的中心. 将 $S$ 视为左正则模, 证明下列映射是环同构.
+  \[
+    \operatorname{End}(\mathrm{Id}_{S\text{-}\mathbf{Mod}})\longrightarrow Z(S),\qquad
+    \alpha\longmapsto\alpha_S(1_S).
+  \]
+  对每个 $z\in Z(S)$, 写出它所对应的自然变换在任意左 $S$-模 $M$ 上的分量. 最后结合 (c) 证明, 若 $R$ 与 $S$ Morita 等价, 则 $Z(R)\cong Z(S)$.
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+	\paragraph{(a)} 对 $\beta\colon F\circ G\Rightarrow F\circ H$, 由全忠实性, 对每个 $X\in\mathcal E$ 存在唯一的 $\alpha_X\colon G(X)\to H(X)$ 使 $F(\alpha_X)=\beta_X$. 对任意 $f\colon X\to Y$, 有
+	\[
+		F(\alpha_Y\circ G(f))=\beta_Y\circ F(G(f))=F(H(f))\circ \beta_X=F(H(f)\circ \alpha_X).
+	\]
+	由忠实性, $\alpha_Y\circ G(f)=H(f)\circ \alpha_X$. 故 $\alpha\colon G\Rightarrow H$ 是 $\beta$ 的唯一原像.
+
+	\paragraph{(b)} 给定 $\gamma\colon U\circ F\Rightarrow V\circ F$. 由本质满性, 对每个 $Y\in\mathcal D$ 取同构 $u\colon F(X)\xrightarrow{\sim}Y$, 令
+	\[
+		\beta_Y=V(u)\circ \gamma_X\circ U(u^{-1}).
+	\]
+	对 $f\colon Y\to Y'$ 及任意同构 $u'\colon F(X')\xrightarrow{\sim}Y'$, 由满性取 $g\colon X\to X'$ 使 $F(g)=(u')^{-1}\circ f\circ u$. 由 $\gamma$ 对 $g$ 的自然性,
+	\begin{align*}
+		V(f)\circ V(u)\circ \gamma_X\circ U(u^{-1})
+		&=V(u')\circ V(F(g))\circ \gamma_X\circ U(u^{-1})\\
+		&=V(u')\circ \gamma_{X'}\circ U(F(g))\circ U(u^{-1})\\
+		&=V(u')\circ \gamma_{X'}\circ U((u')^{-1})\circ U(f).
+	\end{align*}
+	取 $Y'=Y$, $f=\mathrm{id}_Y$, 记此时的 $g$ 为 $v$. 因 $F(v)=(u')^{-1}\circ u$ 为同构且 $F$ 全忠实, $v$ 亦为同构. 此时有交换图
+	\[
+	\begin{tikzpicture}[->,>=Stealth, every node/.style={font=\small}, auto]
+		\node (a) at (0,1.35) {$U(F(X))$};
+		\node (b) at (4.5,1.35) {$V(F(X))$};
+		\node (c) at (0,0) {$U(Y)$};
+		\node (d) at (4.5,0) {$V(Y)$};
+		\node (e) at (0,-1.35) {$U(F(X'))$};
+		\node (h) at (4.5,-1.35) {$V(F(X'))$};
+		\draw (a) -- node {$\gamma_X$} (b);
+		\draw (c) -- node {$\beta_Y$} (d);
+		\draw (e) -- node[below] {$\gamma_{X'}$} (h);
+		\draw (c) -- node[right] {$U(u^{-1})$} (a);
+		\draw (b) -- node[left] {$V(u)$} (d);
+		\draw (c) -- node[right] {$U((u')^{-1})$} (e);
+		\draw (h) -- node[left] {$V(u')$} (d);
+		\draw (a.west) to[out=205,in=155,looseness=1.3] node[left] {$U(F(v))$} (e.west);
+		\draw (h.east) to[out=25,in=-25,looseness=1.3] node[right] {$V(F(v^{-1}))$} (b.east);
+	\end{tikzpicture}
+	\]
+	故 $\beta_Y$ 与 $X,u$ 的选取无关. 对一般的 $f$, 上式给出下图前面的方块交换, 即 $V(f)\circ\beta_Y=\beta_{Y'}\circ U(f)$.
+	\[
+	\begin{tikzpicture}[->,>=Stealth, every node/.style={font=\small}]
+		\node (a) at (2.4,1.35) {$U(F(X))$};
+		\node (b) at (7.4,1.35) {$V(F(X))$};
+		\node (c) at (0,0) {$U(Y)$};
+		\node (d) at (5,0) {$V(Y)$};
+		\node (e) at (2.4,-1.45) {$U(F(X'))$};
+		\node (h) at (7.4,-1.45) {$V(F(X'))$};
+		\node (i) at (0,-2.8) {$U(Y')$};
+		\node (j) at (5,-2.8) {$V(Y')$};
+		\draw (a) -- node[above] {$\gamma_X$} (b);
+		\draw (a) -- node[pos=.76,right] {$U(F(g))$} (e);
+		\draw (b) -- node[right] {$V(F(g))$} (h);
+		\draw (e) -- node[pos=.3,below] {$\gamma_{X'}$} (h);
+		\draw (a) -- node[above left] {$U(u)$} (c);
+		\draw (b) -- node[above left] {$V(u)$} (d);
+		\draw (e) -- node[above left] {$U(u')$} (i);
+		\draw (h) -- node[below right] {$V(u')$} (j);
+		\draw (c) -- node[left] {$U(f)$} (i);
+		\draw (i) -- node[below] {$\beta_{Y'}$} (j);
+		\draw[preaction={draw=white,line width=3pt,-}] (c) -- node[pos=.72,above] {$\beta_Y$} (d);
+		\draw[preaction={draw=white,line width=3pt,-}] (d) -- node[pos=.25,right] {$V(f)$} (j);
+	\end{tikzpicture}
+	\]
+	故 $\beta$ 为自然变换. 取 $u=\mathrm{id}_{F(X)}$ 得 $\beta_{F(X)}=\gamma_X$. 反之, 由此条件及对 $u$ 的自然性必有 $\beta_Y=V(u)\circ \gamma_X\circ U(u^{-1})$, 故唯一.
+
+	\paragraph{(c)} $F$ 为范畴等价, 故全忠实且本质满. 在 (a) 中取 $\mathcal E=\mathcal C$, $G=H=\mathrm{Id}_{\mathcal C}$, 在 (b) 中取 $\mathcal E=\mathcal D$, $U=V=\mathrm{Id}_{\mathcal D}$, 得双射
+	\[
+		\operatorname{End}(\mathrm{Id}_{\mathcal C})\xrightarrow{\Phi}
+		\operatorname{End}(F)\xleftarrow{\Psi}\operatorname{End}(\mathrm{Id}_{\mathcal D}),
+		\qquad \Phi(\alpha)_X=F(\alpha_X),\quad \Psi(\beta)_X=\beta_{F(X)}.
+	\]
+	对任意 $X\in\mathcal C$, 有 $\Phi(1)_X=F(\mathrm{id}_X)=\mathrm{id}_{F(X)}=\Psi(1)_X$, 且
+	\begin{align*}
+		\Phi(\alpha\circ \alpha')_X&=F(\alpha_X\circ\alpha'_X)=\Phi(\alpha)_X\circ\Phi(\alpha')_X,\\
+		\Psi(\beta\circ \beta')_X&=\beta_{F(X)}\circ\beta'_{F(X)}=\Psi(\beta)_X\circ\Psi(\beta')_X.
+	\end{align*}
+	现取 $\mathcal C=S\text{-}\mathbf{Mod}$, $\mathcal D=R\text{-}\mathbf{Mod}$. 由第 1 题,
+	\[
+		\Phi(\alpha+\alpha')_X=F(\alpha_X+\alpha'_X)=F(\alpha_X)+F(\alpha'_X).
+	\]
+	而 $\Psi(\beta+\beta')_X=\beta_{F(X)}+\beta'_{F(X)}$ 由逐分量加法的定义即得. 故两者均为环同构, 仅 $\Phi$ 的加性用到了第 1 题.
+
+	\paragraph{(d)} 设 $\alpha\in\operatorname{End}(\mathrm{Id}_{S\text{-}\mathbf{Mod}})$, 记 $z=\alpha_S(1_S)$. 对任意左 $S$-模 $M$ 和 $m\in M$, 考虑左 $S$-模同态 $f_m\colon S\to M$, $s\mapsto sm$. 由自然性,
+	\[
+		\alpha_M(m)=(\alpha_M\circ f_m)(1_S)=(f_m\circ\alpha_S)(1_S)=zm.
+	\]
+	特别地, 对任意 $s\in S$, 由 $\alpha_S$ 的左 $S$-线性有 $zs=\alpha_S(s)=s\alpha_S(1_S)=sz$, 故 $z\in Z(S)$.
+
+	反之, 对 $z\in Z(S)$, 令 $\alpha^z_M(m)=zm$. 由 $z(sm)=s(zm)$ 知各分量均为左 $S$-模同态, 又对任意左 $S$-模同态 $f\colon M\to N$ 有 $f(zm)=zf(m)$, 故 $\alpha^z$ 为自然变换. 由上式及 $\alpha^z_S(1_S)=z$, 知 $z\mapsto\alpha^z$ 为题中映射的逆. 逐分量有
+	\[
+		\alpha^{z+z'}=\alpha^z+\alpha^{z'},\qquad
+		\alpha^{zz'}=\alpha^z\circ \alpha^{z'},\qquad \alpha^{1_S}=1,
+	\]
+	故题中映射为环同构. 若 $R$ 与 $S$ Morita 等价, 则由 (c) 得
+	\[
+		Z(R)\cong\operatorname{End}(\mathrm{Id}_{R\text{-}\mathbf{Mod}})
+		\cong\operatorname{End}(\mathrm{Id}_{S\text{-}\mathbf{Mod}})\cong Z(S).
+	\]
+\end{solution}
+
+\end{document}
