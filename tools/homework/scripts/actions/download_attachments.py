@@ -16,15 +16,7 @@ def _bound_target(repo: Repository, args: Namespace) -> Path:
     target = load_binding_index(args.bindings).get((args.course_id, args.assignment_id))
     if target is None:
         raise HomeworkError("Assignment is not bound; confirm its local target with BindAssignment first.")
-    course, number = target
-    repo.course_path(course)
-    if (repo.root / course).is_symlink() or (repo.root / course / str(number)).is_symlink():
-        raise HomeworkError("Bound assignment directories must not be symbolic links.")
-    path = repo.assignment(course, number)[2]
-    source = path / f"{number}.tex"
-    if source.is_symlink() or not source.is_file():
-        raise HomeworkError("Bound assignment must have an existing regular main .tex file.")
-    return path
+    return repo.attachment_target(*target)
 
 
 def run(repo: Repository, args: Namespace) -> None:
@@ -48,6 +40,11 @@ def run(repo: Repository, args: Namespace) -> None:
     ])
     if preview(args):
         return
+    archive_teacher_files(repo, args, target, branch, session)
+
+
+def archive_teacher_files(repo, args, target, branch, session):
+    saved_paths = []
     with TemporaryDirectory(prefix="homework-attachments-") as directory:
         stage = Path(directory)
         if session:
@@ -61,4 +58,6 @@ def run(repo: Repository, args: Namespace) -> None:
             print("No teacher attachment was returned by the SDK; verify the platform page if one was expected.")
         for file in files:
             saved = archive_attachment(Path(file["path"]), target)
+            saved_paths.append(saved)
             print(f"Attachment available: {saved} ({file['size']} bytes)")
+    return saved_paths

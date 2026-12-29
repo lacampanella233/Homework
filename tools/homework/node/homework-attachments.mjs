@@ -1,5 +1,5 @@
 // AI-assisted SDK attachment adapter; no CLI, credential storage or assignment writes.
-import { open, readFile, lstat } from "node:fs/promises";
+import { open, readFile, lstat, rename } from "node:fs/promises";
 import { unlinkSync } from "node:fs";
 import { join } from "node:path";
 import { FailReason } from "@robertying/thu-learn-lib";
@@ -14,10 +14,14 @@ function failure(message, error) {
   return result;
 }
 
+export function safeAttachmentName(name) {
+  return typeof name === "string" && Boolean(name.trim()) && name !== "." && name !== ".." &&
+    !/[<>:"/\\|?*\u0000-\u001f\u007f]/u.test(name) && !/[. ]$/u.test(name);
+}
+
 function validateAttachment(attachment) {
   const { id, name, downloadUrl } = attachment ?? {};
-  if (typeof id !== "string" || typeof name !== "string" || !name.trim() ||
-      name === "." || name === ".." || /[<>:"/\\|?*\u0000-\u001f\u007f]/u.test(name) || /[. ]$/u.test(name)) {
+  if (typeof id !== "string" || !safeAttachmentName(name)) {
     throw new Error("Attachment must have a string ID and a safe, non-empty filename.");
   }
   if (typeof downloadUrl !== "string" || !downloadUrl.startsWith("https://learn.tsinghua.edu.cn/")) {
@@ -61,12 +65,12 @@ export async function downloadHomeworkAttachments(helper, courseId, assignmentId
 }
 
 /** Download one attachment into an existing private temporary directory without overwriting. */
-export async function downloadAttachment(helper, attachment, temporaryDir, { requestTimeout = 10_000 } = {}) {
+export async function downloadAttachment(helper, attachment, temporaryDir, { requestTimeout = 10_000, responseName } = {}) {
   validateAttachment(attachment);
   if (!Number.isInteger(requestTimeout) || requestTimeout <= 0) throw new Error("Invalid download timeout.");
   const directory = await lstat(temporaryDir);
   if (!directory.isDirectory() || directory.isSymbolicLink()) throw new Error("Temporary directory must be a real directory.");
-  const path = join(temporaryDir, attachment.name);
+  let path = join(temporaryDir, attachment.name);
   let owned = false;
   const discard = () => {
     if (owned) {
@@ -111,11 +115,19 @@ export async function downloadAttachment(helper, attachment, temporaryDir, { req
     const head = prefix.subarray(0, bytesRead);
     const html = /html/iu.test(result.headers.get("content-type") ?? "") ||
       /^\s*(?:<!doctype\s+html|<html\b)/iu.test(head.toString("utf8"));
-    if ((!/\.html?$/iu.test(attachment.name) && html) ||
-        (/\.pdf$/iu.test(attachment.name) && !head.includes(Buffer.from("%PDF-")))) {
+    const suggested = responseName?.(result.headers);
+    const filename = safeAttachmentName(suggested) ? suggested : attachment.name;
+    if ((!/\.html?$/iu.test(attachment.name) && !/\.html?$/iu.test(filename) && html) ||
+        ([attachment.name, filename].some(name => /\.pdf$/iu.test(name)) && !head.includes(Buffer.from("%PDF-")))) {
       throw new Error("Attachment response is not the expected file.");
     }
-    return { attachment_id: attachment.id, filename: attachment.name, path, size: result.size };
+    if (filename !== attachment.name) {
+      // Course file downloads have one file and an exclusive staging directory.
+      const destination = join(temporaryDir, filename);
+      await rename(path, destination);
+      path = destination;
+    }
+    return { attachment_id: attachment.id, filename, path, size: result.size };
   } catch (error) {
     discard();
     throw failure("Cannot download a complete attachment; no file was kept.", error);

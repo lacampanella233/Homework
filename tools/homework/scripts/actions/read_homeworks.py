@@ -30,12 +30,7 @@ def run(repo: Repository, args: Namespace) -> None:
         if preview(args):
             return
 
-    if args.session_file:
-        session_path = validate_session_path(args.session_file, repo.root)
-        script_path = Path(__file__).resolve().parents[2] / "node" / "read-homeworks.mjs"
-        assignments = read_node_homeworks(args.course_id, session_path, script_path)
-    else:
-        assignments = read_saved("homeworks", args.course_id)
+    assignments = read_assignments(repo, args)
     if output_path is not None:
         save_assignments(output_path, assignments, overwrite=args.overwrite)
 
@@ -51,3 +46,13 @@ def run(repo: Repository, args: Namespace) -> None:
             print(f"    due_at: (not given)")
     if output_path is not None:
         print(f"Saved {len(assignments)} assignments to {output_path}")
+
+
+def read_assignments(repo, args):
+    if args.session_file:
+        session_path = validate_session_path(args.session_file, repo.root)
+        script_path = Path(__file__).resolve().parents[2] / "node" / "read-homeworks.mjs"
+        assignments = read_node_homeworks(args.course_id, session_path, script_path)
+    else:
+        assignments = read_saved("homeworks", args.course_id)
+    return assignments

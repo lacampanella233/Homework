@@ -5,8 +5,10 @@
       "defaultLanguage": "zh"
     },
     "Analysis-1": {
+      "homeworkFileSource": "course_files",
       "semester": "2026 秋季",
-      "defaultLanguage": "zh"
+      "defaultLanguage": "zh",
+      "homeworkFilePattern": "^作业\\s*[0-9]+$"
     },
     "Physics-1": {
       "semester": "2026 Fall",

@@ -1,6 +1,6 @@
 # Homework Manager：业务逻辑与 CLI 手册
 
-Homework Manager 提供本地作业管理命令：查询仓库、创建课程和作业、编译、同步与完成作业，以及读取网络学堂课程和作业、保存与比较快照、登记平台与本地作业的对应关系、下载题目附件、管理本机登录和浏览器会话缓存。
+Homework Manager 提供本地作业管理命令：查询仓库、创建课程和作业、编译、同步与完成作业，以及读取网络学堂课程、课程文件和作业、保存与比较快照、登记平台与本地作业的对应关系、下载题目附件、管理本机登录和浏览器会话缓存。
 
 程序位于 `tools/homework/`，可从终端、VS Code Task 或 AI 调用；Skill 指导 AI 使用同一个 CLI。
 
@@ -52,6 +52,30 @@ Status 查询
 新课程先通过 `NewCourse` 创建。`NewHomework` 生成作业骨架，题目转录由现有 [Problem Importer Skill](../../.agents/skills/homework-problem-importer/SKILL.md) 配合 Codex 处理；管理命令不负责解题。编译成功只表示编译器完成工作，数学内容仍需检查。
 
 作业位于 `<course>/<number>/<number>.tex`，分支名为 `<course>-HW<number>`。新作业复制根目录当前版本的 `homework.sty`，保留旧作业中的历史副本。同名编译 PDF 可追踪，其他题目和图形 PDF 保持本地、被 Git 忽略；原件不能只依靠 Git 恢复。
+
+### 2.1.1 从网络学堂准备作业
+
+`PrepareHomework` 将选题、初始化、绑定和归档串起来。课程配置 `homeworkFileSource` 缺省为 `homework`。Analysis-1 已设为 `course_files`，沿用 `homeworkFilePattern` 推荐。以下 ID 和编号均为示例。
+
+先列出候选。命令会使用保存登录，也可传 `--session-file`。普通作业可用 `--current` 指定已有快照进行离线预览。课程文件会列出完整列表和可用的推荐。
+
+```sh
+python3 tools/homework/scripts/homework.py PrepareHomework --course Physics-1 --course-id course_a
+python3 tools/homework/scripts/homework.py PrepareHomework --course Analysis-1 --course-id course_b
+```
+
+选定后用对应命令预览。普通作业需要已有的仓库外绑定文件，首次使用时准备内容为 `[]` 的文件。课程文件需同时提供两个 ID。
+
+```sh
+python3 tools/homework/scripts/homework.py PrepareHomework --course Physics-1 --course-id course_a \
+  --assignment-id hw_a --bindings "$HOME/Library/Application Support/Homework/bindings.json"
+python3 tools/homework/scripts/homework.py PrepareHomework --course Analysis-1 --course-id course_b \
+  --entry-id entry_b --file-id file_b
+```
+
+核对来源、目标和推送计划，在所选命令末尾加预览提示的 `--number 9 --apply`（用实际编号）。新目标会更新 main、创建并推送初始化分支。普通作业再备份并写入绑定、下载教师附件。课程文件复核文件身份后直接归档。已绑定的目标须在对应作业分支上执行，可先用 `Switch`。成功时最后一行 `homework-problem-importer:` 后的 JSON 给出分支、原件实际路径及目标主文件。请求 Codex 录入时可同时指定题号范围和前缀，由 Skill 完成转录与编译。
+
+**重试**　保留相同的来源 ID、编号和绑定路径，先预览再执行。初始化提交生成后，程序在本机 Git 公共目录保存 `homework-<摘要>.json`，记录来源身份、目标、提交和推送结果。推送失败时复核本地提交与远程分支后补推，绑定或下载失败可接着处理。重复下载会复用相同原件。无附件时停止交接。初始化提交前中断、记录缺失或分支冲突时用 `Status` 核对现场。记录随本机 Git 目录保存，其他克隆需另行核实。管理命令通过同仓库文件锁协调创建、切换、绑定、归档、同步和完成操作。
 
 ### 2.2 作业识别与绑定
 
@@ -131,6 +155,8 @@ flowchart TD
 ```mermaid
 flowchart TD
     H[ReadCourses 获取平台课程 ID] --> A[选择一门课程与登录方式]
+    A --> K[ReadCourseFiles 列出文件并推荐]
+    K --> J[选中文件并确认后归档到已有作业]
     A --> P[ReadHomeworks --output 预览保存路径]
     P --> F[确认后重新运行并加 --apply]
     F --> N[读取作业列表]
@@ -146,9 +172,15 @@ flowchart TD
     O --> R[下次将本次快照传给 --previous]
 ```
 
-图中是保存与比较流程：预览不请求平台，添加 `--apply` 后才读取和保存。不指定 `--output` 则立即读取并显示列表。每门课程单独保留快照，下次直接选择本次文件作为 `--previous`。提供 `--bindings` 后，未绑定查询始终检查完整当前快照，包括没有变化的作业。
+作业快照分支中，预览不请求平台，添加 `--apply` 后才读取和保存。不指定 `--output` 则立即读取并显示列表。每门课程单独保留快照，下次直接选择本次文件作为 `--previous`。提供 `--bindings` 后，未绑定查询始终检查完整当前快照，包括没有变化的作业。
 
-**读取范围与完整性**
+**课程文件与作业条目**
+
+老师直接将题目上传到“课程文件”时，即使作业列表为空，也可以用 `ReadCourseFiles` 找到题目。程序查询文件和分类，按平台返回的顺序展示完整列表。指定本地课程后，程序可以根据该课程的正则规则推荐文件。指定已有作业目录并加 `--apply` 后，可以在同一次命令中选中并确认下载。流程无需平台作业 ID 或绑定文件。
+
+分类查询失败时仍展示文件。主列表缺失、格式异常或同一课程内的条目 ID 重复时，整次查询报错，不显示部分结果。只有平台明确返回空列表时才显示零条。课程文件没有作业截止时间，上传时间仅用于辨认文件。
+
+**普通作业的读取范围与完整性**
 
 - SDK 合并未交、已交未批、已批三类普通作业列表，额外查询优秀作业元数据；优秀作业不会作为额外普通记录输出，其查询失败不影响普通列表。
 - 三类普通列表任一失败，整次读取失败，不返回部分作业。明确的空列表是合法结果，错误不会被当成空列表。
@@ -179,7 +211,7 @@ archive_attachment(source, assignment_dir) -> Path
 
 ### 2.5 附件读取与临时下载
 
-[homework-attachments.mjs](node/homework-attachments.mjs) 提供由 `DownloadAttachments` 调用的底层 Node 接口。`ReadCourses`、`ReadHomeworks` 仍只读取列表。
+[homework-attachments.mjs](node/homework-attachments.mjs) 提供下载和暂存的底层 Node 接口，由 `DownloadAttachments` 和 `ReadCourseFiles` 的下载模式复用。
 
 ```text
 readHomeworkAttachments(helper, courseId, assignmentId) -> Promise<attachments>
@@ -272,12 +304,15 @@ Python 将 `baseId` 转为 `assignment_id`、`deadline` 转为 `due_at`，并添
 | Action 与参数 | 行为 | 执行方式 |
 |---|---|---|
 | `Status` | 显示仓库、分支、origin、课程及下一编号、配置和 Git 状态 | 只读，不接受 `--apply` |
+| `PrepareHomework --course <name> --course-id <id>` | 列出候选，指定来源 ID 后预览初始化和归档，见 2.1.1 | 带确认编号和 `--apply` 后创建或续跑并交接原件 |
 | `CompareAssignments --previous <path> --current <path> [--course-mapping <path>] [--bindings <path>]` | 比较快照并展示默认课程、具体绑定；所有提供的文件都会校验 | 只读，不接受 `--apply` |
 | `BindAssignment --current <path> --course-id <id> --assignment-id <id> --course <name> --number <n> --bindings <path>` | 确认一项平台作业到现有本地作业的绑定，六项参数均必填 | 默认预览，`--apply` 备份并保存 JSON；无 Git 写操作 |
 | `ImportSession --session-file <path> [--overwrite]` | 将隐藏输入的 Cookie 和 CSRF token 保存到仓库外的本地 JSON；不验证平台认证 | 默认预览，`--apply` 保存；已有文件另需 `--overwrite`；无网络或 Git 写操作 |
 | `Login [--overwrite]` | 隐藏输入凭据，验证后存入 macOS 钥匙串 | 默认预览；`--apply` 登录并保存，替换已有登录另需 `--overwrite` |
 | `ForgetLogin` | 只移除本程序的钥匙串项目，不退出浏览器或删除 JSON | 默认预览，`--apply` 移除 |
 | `ReadCourses [--session-file <path>]` | 默认使用钥匙串登录读取课程，也可指定会话文件 | 立即执行，不接受 `--apply`；钥匙串模式可自动登录并更新会话，不写映射、快照或 Git |
+| `ReadCourseFiles --course-id <id> [--course <name>] [--session-file <path>]` | 列出课程文件，指定本地课程时按配置推荐 | 立即查询，显示完整列表 |
+| `ReadCourseFiles --course-id <id> --course <name> --number <n> --apply [--session-file <path>]` | 选择课程文件并归档到已有作业 | 交互确认后下载，保留已有文件 |
 | `ReadHomeworks --course-id <id> [--session-file <path>]` | 读取一个平台课程的作业 ID、标题和截止时间 | 立即执行，不接受 `--apply` 或 `--overwrite`；不保存快照，不改绑定或 Git |
 | `ReadHomeworks --course-id <id> --output <path> [--session-file <path>] [--overwrite]` | 读取并保存单课程快照 | 默认预览；`--apply` 才读取和保存，已有目标另需 `--overwrite` |
 | `DownloadAttachments --course-id <id> --assignment-id <id> --bindings <path> [--session-file <path>]` | 将指定平台作业的教师附件保存到已绑定的作业目录 | 默认预览；`--apply` 下载和保存，不覆盖已有文件，无 Git 写操作 |
@@ -296,12 +331,12 @@ python3 tools/homework/scripts/homework.py NewCourse --course "新课程名称"
 python3 tools/homework/scripts/homework.py NewHomework --course Analysis-1
 ```
 
-确认计划后，在对应命令末尾加 `--apply`。这两个操作均涉及提交和远程推送。
+确认计划后，`NewCourse` 加 `--apply` 执行。`NewHomework` 请把预览中的编号显式传给 `--number`，再加 `--apply`。这两个操作均涉及提交和远程推送。
 
 - 创建和切换要求工作区干净，预览也会检查；完成作业允许已获授权的当前作业目录内未暂存改动，合并前仍须干净。
 - `NewCourse` 只创建课程目录中的 `.gitkeep`，不自动写入课程配置。
 - 默认新编号为课程内所有纯数字目录名的最大值加一；`--number` 可显式指定目标，已有目录或分支会被拒绝。
-- `NewHomework` 执行时会更新 `main`，然后重新计算未显式指定的编号和模板默认值。因此预览不锁定自动编号；需要固定已核对的编号时显式提供 `--number`。
+- `NewHomework` 会在更新 `main` 前后校验计划。若自动编号或显示的模板默认值发生变化，程序展示新计划并以非零状态停止，届时 `main` 已更新，尚未创建作业分支。若目标目录或分支已被占用，直接报错。省略 `--number` 的执行以该次运行开始时的计划为准。要让另一次预览的编号在执行时保持固定，使用预览提示的 `--number`。
 - 学期来自 `homework.config.json` 的 `courses.<name>.semester`，可用 `--semester` 覆盖。
 - 语言在 `auto` 下优先从最近数字作业中的主 `.tex` 继承，再使用配置的 `defaultLanguage`；`--language zh` 或 `en` 可显式覆盖。
 - 显示名优先使用 `--display-course`，否则尝试继承最近作业的 `\config` 第一项，默认使用目录名。未配置且无法继承语言时，需要显式提供语言；未配置学期时需要 `--semester`。
@@ -393,6 +428,58 @@ python3 tools/homework/scripts/homework.py ReadCourses
 此命令会发起网络请求，没有预览模式；不接受 `--apply`。成功显示学期 ID、课程数量、课程 ID 和英文名，空英文名显示 `(not given)`，同时保留 ID；空列表显示零条。所有数据取得且校验通过后才输出，失败不显示部分课程。
 
 也可显式传 `--session-file "/path/to/private/session.json"` 使用会话文件模式：仓库内路径、目标符号链接、非普通文件或文件缺失均报错。该模式不启用自动密码登录，会话过期后需重新导入。异常由入口转换为错误输出和退出码，不打印会话内容。命令不创建课程、不保存映射或快照，也不要求干净的 Git 工作区。
+
+#### 4.6.1 查找与下载课程作业文件
+
+从 `ReadCourses` 的结果中复制目标课程的 `course_id`，替换下方的 `platform_course_id`。默认使用钥匙串中的保存登录，必要时自动重新登录，校验成功后更新会话缓存。
+
+```sh
+python3 tools/homework/scripts/homework.py ReadCourseFiles --course-id "platform_course_id"
+```
+
+已有仓库外的手动会话文件时，可以改用以下命令。会话失效时需要重新导入。
+
+```sh
+python3 tools/homework/scripts/homework.py ReadCourseFiles --course-id "platform_course_id" \
+  --session-file "$HOME/Library/Application Support/Homework/session.json"
+```
+
+以下为模拟输出。
+
+```text
+course_id: platform_course_id
+files: 1 in total
+
+[1] 第九次作业
+category: 习题
+uploaded_at: 2026-12-10T12:30:00+08:00
+type: pdf | size: 195008 bytes
+entry_id: entry_9 | file_id: file_9
+```
+
+- `[1]` 是本次列表序号。标题是网页显示名，可能没有扩展名。缺少分类、上传时间或类型时显示 `(not given)`。
+- `entry_id` 标识这门课中的文件条目，`file_id` 标识实际存储的文件。多个条目可能指向同一个文件。两者都不能用作 `DownloadAttachments` 的 `--assignment-id`。
+
+要让程序推荐文件，在 `homework.config.json` 的 `courses` 中为对应课程添加 `homeworkFilePattern`，与现有的 `semester`、`defaultLanguage` 并列。例如可添加以下字段。
+
+```json
+{
+  "homeworkFilePattern": "(?i)(作业|homework|problem[ _-]*set)"
+}
+```
+
+程序用 Python 正则搜索网页标题，按实际上传时间推荐匹配项中最新的一项。未配置规则时可以直接手选。没有匹配、最新时间并列或某个匹配项的时间无法解析时，由你从完整列表选。无效的正则会在查询前报错。
+
+已有作业目录时，可以用同一条命令查询、选择并下载。将例子里的平台课程 ID、本地课程名和作业编号换成实际值。
+
+```sh
+python3 tools/homework/scripts/homework.py ReadCourseFiles --course-id "platform_course_id" \
+  --course Algebra-1 --number 7 --apply
+```
+
+有推荐时按回车选中它，或者输入任意文件的列表序号，也可以输入 `q` 退出。核对选中的标题和目标路径后输入 `y` 才下载。只想查看推荐时，传 `--course` 即可。下载模式要求目标目录及主 `.tex` 已存在，下载前重新核对条目 ID 和存储文件 ID。
+
+归档优先保留平台下载响应提供的安全文件名，缺失时使用列表标题及可用的类型后缀。同名同内容复用，同名不同内容另存。平台可能把下载文件标为已读。该命令不接受 `--overwrite` 或 `--output`。
 
 ### 4.7 读取一门课程的作业
 

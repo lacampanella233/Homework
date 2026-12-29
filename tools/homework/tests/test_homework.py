@@ -1527,14 +1527,168 @@ class HomeworkTests(unittest.TestCase):
             with self.assertRaises(HomeworkError):
                 repo.course_path(name, must_exist=False)
 
+    def prepare(self, *options, code=0):
+        argv = [str(ENTRY), 'PrepareHomework', '--repo-path', str(self.root),
+                '--course', self.course, '--course-id', 'c', *options]
+        output = io.StringIO()
+        with patch.object(sys, 'argv', argv), contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+            self.assertEqual(homework_main(), code, output.getvalue())
+        return output.getvalue()
+
+    def staged_file(self, *args):
+        path = args[-1] / '4.pdf'
+        path.write_bytes(b'original')
+        return [dict(path=str(path), filename=path.name, size=8, attachment_id='f')]
+
+    def test_prepare_homework_resume_after_push_and_empty_attachment(self):
+        snapshot = self.write_json('current.json', [
+            dict(course_id='c', assignment_id='a', title='Set', due_at='')])
+        bindings = self.write_json('bindings.json', [])
+        options = ['--current', str(snapshot), '--assignment-id', 'a', '--bindings', str(bindings)]
+        refs = git(self.root, 'show-ref')
+        self.assertIn('--number 4', self.prepare(*options))
+        self.assertEqual(refs, git(self.root, 'show-ref'))
+        self.assertEqual(list((self.root / '.git').glob('homework-*.json')), [])
+        hook = self.remote / 'hooks/pre-receive'
+        hook.write_text('#!/bin/sh\nexit 1\n')
+        hook.chmod(0o755)
+        options.extend(['--number', '4', '--apply'])
+        with patch('actions.download_attachments.download_saved_attachments', return_value=[]) as download:
+            self.assertIn('git push', self.prepare(*options, code=1))
+            download.assert_not_called()
+            self.assertEqual(json.loads(bindings.read_text()), [])
+            commit = git(self.root, 'rev-parse', 'HEAD')
+            hook.unlink()
+            result = self.prepare(*options, code=1)
+            self.assertIn('Retry push', result)
+            self.assertNotIn('homework-problem-importer:', result)
+            self.assertEqual(git(self.remote, 'rev-parse', self.course + '-HW4'), commit)
+            self.assertEqual(json.loads(bindings.read_text())[0]['local_number'], 4)
+            download.side_effect = self.staged_file
+            for _ in range(2):
+                result = self.prepare(*options)
+                self.assertIn('homework-problem-importer:', result)
+                self.assertIn('source-4.pdf', result)
+                self.assertIn('4/4.tex', result)
+            self.assertEqual(git(self.root, 'rev-parse', 'HEAD'), commit)
+            self.assertEqual(json.loads((self.base / 'bindings.json.bak').read_text()), [])
+            self.assertFalse((self.root / self.course / '5').exists())
+
+    def test_prepare_existing_binding_conflict_and_lock(self):
+        bindings = self.write_json('bindings.json', [
+            dict(course_id='c', assignment_id='a', local_course=self.course, local_number=3)])
+        options = ['--assignment-id', 'a', '--bindings', str(bindings)]
+        self.branch()
+        before = git(self.root, 'show-ref')
+        rows = [dict(course_id='c', assignment_id='a', title='Test', due_at='')]
+        with patch('actions.read_homeworks.read_saved', return_value=rows), patch(
+            'actions.download_attachments.download_saved_attachments', side_effect=self.staged_file
+        ) as download:
+            self.assertIn('Existing target', self.prepare(*options, '--number', '4', '--apply', code=1))
+            with Repository(self.root).write_lock():
+                result = self.prepare(*options, '--number', '3', '--apply', code=1)
+                self.assertIn('Another homework operation', result)
+            download.assert_not_called()
+            self.assertIn('3/3.tex', self.prepare(*options, '--number', '3', '--apply'))
+        self.assertEqual(before, git(self.root, 'show-ref'))
+        self.assertFalse((self.base / 'bindings.json.bak').exists())
+
+    def test_prepare_course_file_selection_and_repeat(self):
+        config = self.root / 'homework.config.json'
+        data = json.loads(config.read_text())
+        data['courses'][self.course].update(homeworkFileSource='course_files', homeworkFilePattern='Set')
+        config.write_text(json.dumps(data))
+        git(self.root, 'commit', '-m', 'Configure course files', '--', config.name)
+        row = dict(entry_id='e', file_id='f', title='Set', uploaded_at='2026-12-20T00:00:00Z',
+                   category=None, size_bytes=8, file_type='pdf')
+        options = ['--entry-id', 'e', '--file-id', 'f', '--number', '4', '--apply']
+        with patch('actions.read_course_files.read_saved', return_value=[row]), patch(
+            'actions.read_course_files.download_saved_course_file', side_effect=self.staged_file
+        ) as download:
+            self.assertIn('Recommended:', self.prepare())
+            self.assertIn('missing or replaced', self.prepare('--entry-id', 'e', '--file-id', 'bad', code=1))
+            download.assert_not_called()
+            self.assertIn('source-4.pdf', self.prepare(*options))
+            commit = git(self.root, 'rev-parse', 'HEAD')
+            self.assertIn('source-4.pdf', self.prepare(*options))
+            self.assertEqual(git(self.root, 'rev-parse', 'HEAD'), commit)
+            row['file_id'] = 'changed'
+            self.assertIn('missing or replaced', self.prepare(*options, code=1))
+            self.assertEqual(download.call_count, 2)
+
     def test_new_homework_preview_has_no_side_effects(self):
         before = git(self.root, 'show-ref')
         result = self.ok('NewHomework', '--course', self.course)
         self.assertIn(self.course + '-HW4', result.stdout)
         self.assertIn('language=en', result.stdout)
+        self.assertIn('--number 4 with --apply', result.stdout)
         self.assertEqual(git(self.root, 'show-ref'), before)
         self.assertEqual(git(self.root, 'status', '--porcelain'), '')
         self.assertFalse((self.root / self.course / '4').exists())
+
+    def publish_homework_on_main(self, number):
+        publisher = self.base / 'publisher'
+        git(self.base, 'clone', str(self.remote), str(publisher))
+        directory = publisher / self.course / str(number)
+        directory.mkdir()
+        (directory / f'{number}.tex').write_text('Upstream assignment\n', encoding='utf-8')
+        git(publisher, 'add', '--', str(directory))
+        git(publisher, '-c', 'user.name=Homework Test', '-c', 'user.email=test@example.invalid',
+            'commit', '-m', 'Add upstream assignment')
+        git(publisher, 'push', 'origin', 'main')
+
+    def test_new_homework_stops_when_pull_changes_automatic_number(self):
+        self.ok('NewHomework', '--course', self.course)
+        self.publish_homework_on_main(5)
+
+        result = self.cli('NewHomework', '--course', self.course, '--apply')
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(f'PLAN: create {self.course} homework 4', result.stdout)
+        self.assertIn(f'PLAN: create {self.course} homework 6', result.stdout)
+        self.assertIn('Homework plan changed after updating main', result.stderr)
+        self.assertEqual(git(self.root, 'branch', '--show-current'), 'main')
+        self.assertEqual(git(self.root, 'rev-parse', 'main'), git(self.remote, 'rev-parse', 'main'))
+        self.assertEqual(git(self.root, 'branch', '--list', f'{self.course}-HW*'), '')
+        self.assertEqual(git(self.remote, 'branch', '--list', f'{self.course}-HW*'), '')
+        for number in (4, 6):
+            self.assertFalse((self.root / self.course / str(number)).exists())
+        self.assertEqual(git(self.root, 'status', '--porcelain'), '')
+
+        self.ok('NewHomework', '--course', self.course, '--number', '6', '--apply')
+        self.assertTrue((self.root / self.course / '6/6.tex').is_file())
+        self.assertEqual(git(self.root, 'rev-parse', 'HEAD'),
+                         git(self.remote, 'rev-parse', f'{self.course}-HW6'))
+
+    def test_new_homework_stops_when_pull_occupies_confirmed_number(self):
+        self.ok('NewHomework', '--course', self.course)
+        self.publish_homework_on_main(4)
+
+        result = self.cli('NewHomework', '--course', self.course, '--number', '4', '--apply')
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('Assignment path or branch already exists', result.stderr)
+        self.assertEqual((self.root / self.course / '4/4.tex').read_text(), 'Upstream assignment\n')
+        self.assertEqual(git(self.root, 'branch', '--list', f'{self.course}-HW*'), '')
+        self.assertEqual(git(self.remote, 'branch', '--list', f'{self.course}-HW*'), '')
+        self.assertFalse((self.root / self.course / '5').exists())
+        self.assertEqual(git(self.root, 'status', '--porcelain'), '')
+
+    def test_new_homework_keeps_initialization_when_push_fails(self):
+        branch = f'{self.course}-HW4'
+        hook = self.remote / 'hooks/pre-receive'
+        hook.write_text('#!/bin/sh\nexit 1\n')
+        hook.chmod(0o755)
+
+        result = self.cli('NewHomework', '--course', self.course, '--number', '4', '--apply')
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('git push --set-upstream origin', result.stderr)
+        self.assertEqual(git(self.root, 'branch', '--show-current'), branch)
+        self.assertEqual(git(self.root, 'log', '-1', '--format=%s'), f'Initialize {branch}')
+        self.assertTrue((self.root / self.course / '4/4.tex').is_file())
+        self.assertEqual(git(self.remote, 'branch', '--list', branch), '')
+        self.assertEqual(git(self.root, 'status', '--porcelain'), '')
 
     def test_other_previews_have_no_side_effects(self):
         self.ok('NewCourse', '--course', 'New Course')

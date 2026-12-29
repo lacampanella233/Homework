@@ -51,3 +51,24 @@ def validate_course_list(data: object) -> None:
         if course_id in course_ids:
             raise ValueError(f"Repeated course_id at course index {index}.")
         course_ids.add(course_id)
+
+
+def validate_course_files(data: object) -> None:
+    """Check the complete file list before display or a saved session update."""
+    if not isinstance(data, list):
+        raise ValueError("Expected a course file list.")
+    entries = set()
+    for index, row in enumerate(data, start=1):
+        if not isinstance(row, dict):
+            raise ValueError(f"Course file {index} must be an object.")
+        for field in ("entry_id", "file_id", "title", "uploaded_at", "file_type"):
+            value = row.get(field)
+            if not isinstance(value, str) or (field in ("entry_id", "file_id", "title") and not value.strip()):
+                raise ValueError(f"Course file {index} has invalid {field}.")
+        if "category" not in row or (row["category"] is not None and not isinstance(row["category"], str)):
+            raise ValueError(f"Course file {index} has invalid category.")
+        if type(row.get("size_bytes")) is not int or row["size_bytes"] < 0:
+            raise ValueError(f"Course file {index} has invalid size_bytes.")
+        if row["entry_id"] in entries:
+            raise ValueError(f"Duplicate entry_id at course file {index}.")
+        entries.add(row["entry_id"])

@@ -1,4 +1,6 @@
 import json
+import fcntl
+from contextlib import contextmanager
 from pathlib import Path
 import re
 import shutil
@@ -39,6 +41,18 @@ class Repository:
         self.root = Path(command(['git', '-C', Path(path).expanduser().resolve(), 'rev-parse', '--show-toplevel']).stdout.strip()).resolve()
         if not self.ref_exists('refs/heads/main'):
             raise HomeworkError(f'Required local main branch is missing in {self.root}')
+
+    def common_dir(self):
+        return (self.root / self.git('rev-parse', '--git-common-dir')).resolve()
+
+    @contextmanager
+    def write_lock(self):
+        with (self.common_dir() / 'homework-manager.lock').open('a') as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise HomeworkError('Another homework operation is running.') from None
+            yield
 
     def git_result(self, *arguments):
         return command(['git', '-c', 'core.quotepath=false', '-C', self.root, *arguments], check=False)
@@ -185,6 +199,17 @@ class Repository:
         print(f'PLAN: {title}\nRepository: {self.root}\nCurrent branch: {self.branch()}')
         for step in steps:
             print('  ' + step)
+
+    def attachment_target(self, course, number):
+        """Return an initialized homework directory suitable for archiving files."""
+        self.course_path(course)
+        if (self.root / course).is_symlink() or (self.root / course / str(number)).is_symlink():
+            raise HomeworkError("Assignment directories must not be symbolic links.")
+        path = self.assignment(course, number)[2]
+        source = path / f"{number}.tex"
+        if source.is_symlink() or not source.is_file():
+            raise HomeworkError("Assignment must have an existing regular main .tex file.")
+        return path
 
 
 def preview(args):

@@ -53,7 +53,11 @@ def run(repo: Repository, args: Namespace) -> None:
 
     if preview(args):
         return
+    save_if_changed(args.bindings, bindings, new_bindings)
+
+
+def save_if_changed(path, bindings, new_bindings):
     if new_bindings != bindings:
-        backup_bindings(args.bindings)
-        save_bindings(args.bindings, new_bindings)
+        backup_bindings(path)
+        save_bindings(path, new_bindings)
         print("Backed up and saved bindings successfully.")

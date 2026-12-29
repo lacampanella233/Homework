@@ -9,12 +9,14 @@ sys.dont_write_bytecode = True
 from common import HomeworkError, Repository
 
 ACTIONS = {
+    'PrepareHomework': 'prepare_homework',
     'Status': 'status', 'NewCourse': 'new_course', 'NewHomework': 'new_homework',
     'Compile': 'compile', 'Sync': 'sync', 'Switch': 'switch',
     'Finish': 'finish', 'Open': 'open',
     'CompareAssignments': 'compare_assignments',
     'BindAssignment': 'bind_assignment',
     'ImportSession': 'import_session',
+    'ReadCourseFiles': 'read_course_files',
     'ReadCourses': 'read_courses',
     'ReadHomeworks': 'read_homeworks',
     'DownloadAttachments': 'download_attachments',
@@ -50,6 +52,8 @@ def main():
     parser.add_argument('--bindings', type=Path)
     parser.add_argument('--course-id')
     parser.add_argument('--assignment-id')
+    parser.add_argument('--entry-id')
+    parser.add_argument('--file-id')
     parser.add_argument('--session-file', type=Path)
     parser.add_argument('--overwrite', action='store_true')
     parser.add_argument('--output', type=Path)
@@ -58,6 +62,17 @@ def main():
         parser.error(f'{args.action} does not accept --apply')
     if args.action != 'ReadHomeworks' and args.output:
         parser.error(f'{args.action} does not accept --output')
+    if args.action != 'PrepareHomework' and (args.entry_id is not None or args.file_id is not None):
+        parser.error('--entry-id and --file-id require PrepareHomework')
+    if args.action == 'ReadCourseFiles':
+        if not args.course_id or not args.course_id.strip():
+            parser.error('ReadCourseFiles requires --course-id')
+        if args.overwrite:
+            parser.error('ReadCourseFiles does not accept --overwrite')
+        if args.apply and (not args.course or args.number is None):
+            parser.error('ReadCourseFiles --apply requires --course and --number')
+        if args.number is not None and not args.course:
+            parser.error('ReadCourseFiles --number requires --course')
     if args.action == 'ReadHomeworks' and not args.output and (args.apply or args.overwrite):
         parser.error('ReadHomeworks does not accept --apply or --overwrite when --output is missing')
     if args.action == 'DownloadAttachments' and (args.overwrite or args.course is not None or args.number is not None):
@@ -67,6 +82,12 @@ def main():
     try:
         repo = Repository(args.repo_path)
         action = importlib.import_module('actions.' + ACTIONS[args.action])
+        if args.apply and args.action in {
+            'NewCourse', 'NewHomework', 'PrepareHomework', 'BindAssignment',
+            'DownloadAttachments', 'ReadCourseFiles', 'Switch', 'Sync', 'Finish',
+        }:
+            with repo.write_lock():
+                return action.run(repo, args) or 0
         return action.run(repo, args) or 0
     except (HomeworkError, OSError, ValueError) as error:
         print(f'ERROR: {error}', file=sys.stderr)

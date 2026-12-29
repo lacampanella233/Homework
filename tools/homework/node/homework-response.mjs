@@ -1,5 +1,6 @@
 // AI-assisted check of required homework-list responses before the SDK's empty-list fallback.
 export const INCOMPLETE_HOMEWORK_LIST = "INCOMPLETE_HOMEWORK_LIST";
+const courseFilesPath = "/b/wlxt/kj/wlkc_kjxxb/student/kjxxbByWlkcidAndSizeForStudent";
 const requiredPaths = new Set(["zyListWj", "zyListYjwg", "zyListYpg"]
   .map((name) => `/b/wlxt/kczy/zy/student/${name}`));
 
@@ -8,12 +9,14 @@ function nonnegativeInteger(value) {
   return Number.isSafeInteger(value) && value >= 0 ? value : null;
 }
 
-/** Check successful ordinary homework lists without consuming the SDK's response body. */
+/** Check student homework and course file lists before the SDK can substitute []. */
 export function checkedHomeworkFetch(fetch) {
   return async (input, init) => {
     const response = await fetch(input, init);
     const url = new URL(typeof input === "string" ? input : input.url ?? input.href);
-    if (url.origin !== "https://learn.tsinghua.edu.cn" || !requiredPaths.has(url.pathname) || response.status !== 200) {
+    const courseFiles = url.pathname === courseFilesPath;
+    if (url.origin !== "https://learn.tsinghua.edu.cn" || response.status !== 200 ||
+        (!courseFiles && !requiredPaths.has(url.pathname))) {
       return response;
     }
     let data;
@@ -25,6 +28,14 @@ export function checkedHomeworkFetch(fetch) {
     }
     if (data?.result === "success") {
       const list = data.object;
+      if (courseFiles) {
+        if (!Array.isArray(list)) {
+          const error = new Error("Missing or invalid course file list.");
+          error.reason = "INVALID_COURSE_FILE_LIST";
+          throw error;
+        }
+        return response;
+      }
       // DataTables' filtered total, not its unfiltered iTotalRecords or page size.
       const total = nonnegativeInteger(list?.iTotalDisplayRecords);
       // iDisplayStart/iDisplayLength are request parameters, not required response fields.

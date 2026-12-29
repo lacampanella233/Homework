@@ -1,17 +1,42 @@
 import shutil
-from common import latex_text, open_target, preview
+from common import HomeworkError, latex_text, open_target
+
+
+def show_plan(repo, args, plan):
+    _, branch, number, _, semester, language, display = plan
+    steps = [
+        'switch to main and pull origin/main with --ff-only',
+        f'create and switch to branch {branch}',
+        f'create {args.course}/{number}/{number}.tex and copy root homework.sty',
+        f'semester={semester}; language={language}; course label={display}',
+        'allow only the compiled homework PDF via the assignment .gitignore',
+        f'commit and push {branch} with upstream',
+    ]
+    if args.open:
+        steps.append('open the assignment in VS Code after push')
+    repo.plan(f'create {args.course} homework {number}', steps)
 
 
 def run(repo, args):
     repo.clean('create homework')
-    path, branch, number, style, semester, language, display = repo.new_assignment(args)
-    repo.plan(f'create {args.course} homework {number}', ['switch to main and pull origin/main with --ff-only', f'create and switch to branch {branch}', f'create {args.course}/{number}/{number}.tex and copy root homework.sty', f'semester={semester}; language={language}; course label={display}', 'allow only the compiled homework PDF via the assignment .gitignore', f'commit and push {branch} with upstream'] + (['open the assignment in VS Code after push'] if args.open else []))
-    if preview(args):
+    plan = repo.new_assignment(args)
+    number = plan[2]
+    show_plan(repo, args, plan)
+    if not args.apply:
+        print(f'Preview only; pass --number {number} with --apply to use this assignment number.')
         return
+    initialize(repo, args, plan)
+
+
+def initialize(repo, args, plan, *, on_commit=None):
+    path, branch, number, style, semester, language, display = plan
     repo.git('switch', 'main')
     repo.git('pull', '--ff-only', 'origin', 'main')
     repo.clean('create homework')
-    path, branch, number, style, semester, language, display = repo.new_assignment(args)
+    refreshed_plan = repo.new_assignment(args)
+    if refreshed_plan != plan:
+        show_plan(repo, args, refreshed_plan)
+        raise HomeworkError('Homework plan changed after updating main; review the new plan before applying.')
     repo.git('switch', '-c', branch)
     path.mkdir()
     shutil.copyfile(style, path / 'homework.sty')
@@ -20,6 +45,8 @@ def run(repo, args):
     (path / '.gitignore').write_text(f'# Allow the compiled homework PDF; other PDFs remain ignored.\n!/{number}.pdf\n', encoding='utf-8')
     repo.git('add', '--', repo.git_path(path))
     repo.git('commit', '-m', f'Initialize {branch}')
+    if on_commit:
+        on_commit(repo.git('rev-parse', 'HEAD'))
     repo.git('push', '--set-upstream', 'origin', branch)
     print(f'Created and pushed {branch}.')
     if args.open:

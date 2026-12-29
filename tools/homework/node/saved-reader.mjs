@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import { Learn2018Helper, FailReason } from "@robertying/thu-learn-lib";
 import { CookieJar, cookieJarConfig } from "@robertying/thu-learn-lib/cookies";
 import { checkedHomeworkFetch, INCOMPLETE_HOMEWORK_LIST } from "./homework-response.mjs";
+import { COURSE_FILE_CHANGED, downloadCourseFile, readCourseFiles } from "./course-files.mjs";
 import { downloadHomeworkAttachments } from "./homework-attachments.mjs";
 
 /** Construct a saved-session client whose provider can renew an expired session. */
@@ -41,7 +42,7 @@ export function savedClient(auth) {
 }
 
 /** Perform one operation and return its data together with the updated private session. */
-export async function readSaved(operation, auth, courseId, assignmentId, temporaryDir) {
+export async function readSaved(operation, auth, courseId, ...selection) {
   const { helper, jar } = savedClient(auth);
   let data;
   if (operation === "login") {
@@ -53,11 +54,16 @@ export async function readSaved(operation, auth, courseId, assignmentId, tempora
     if (typeof semester.id !== "string" || !semester.id.trim()) throw new Error("Missing semester ID.");
     const courses = await helper.getCourseList(semester.id);
     data = { semester_id: semester.id, courses: courses.map((c) => ({ course_id: c.id, english_name: c.englishName })) };
+  } else if (operation === "course-files") {
+    data = await readCourseFiles(helper, courseId);
+  } else if (operation === "download-course-file") {
+    data = await downloadCourseFile(helper, courseId, ...selection);
   } else if (operation === "homeworks" && typeof courseId === "string" && courseId.trim()) {
     data = (await helper.getHomeworkList(courseId, { details: "none" }))
       .map(({ baseId, title, deadline }) => ({ baseId, title, deadline }));
-  } else if (operation === "attachments" && courseId?.trim() && assignmentId?.trim() && temporaryDir?.trim()) {
-    data = await downloadHomeworkAttachments(helper, courseId, assignmentId, temporaryDir);
+  } else if (operation === "attachments" && courseId?.trim() && selection.length === 2 &&
+             selection.every(value => value?.trim())) {
+    data = await downloadHomeworkAttachments(helper, courseId, ...selection);
   } else {
     throw new Error("Invalid operation.");
   }
@@ -66,21 +72,24 @@ export async function readSaved(operation, auth, courseId, assignmentId, tempora
 
 /** Run the private stdin/stdout protocol, returning only allowlisted failure reasons. */
 export async function main(args = process.argv.slice(2), readInput = () => readFileSync(0, "utf8")) {
-  const [operation, courseId, assignmentId, temporaryDir] = args;
+  const [operation, courseId, ...selection] = args;
   if (!(["login", "courses"].includes(operation) && args.length === 1) &&
-      !(operation === "homeworks" && args.length === 2 && courseId.trim()) &&
+      !(["homeworks", "course-files"].includes(operation) && args.length === 2 && courseId.trim()) &&
+      !(operation === "download-course-file" && args.length === 5 && args.slice(1).every(value => value.trim())) &&
       !(operation === "attachments" && args.length === 4 && args.slice(1).every((value) => value.trim()))) {
     console.log(JSON.stringify({ error: "Invalid arguments." }));
     return 2;
   }
   try {
-    const result = await readSaved(operation, JSON.parse(readInput()), courseId, assignmentId, temporaryDir);
+    const result = await readSaved(operation, JSON.parse(readInput()), courseId, ...selection);
     console.log(JSON.stringify(result));
     return 0;
   } catch (error) {
     const allowed = ["BAD_CREDENTIAL", "DEVICE_NOT_TRUSTED", "REQUEST_TIMEOUT", "NETWORK_ERROR",
       "NOT_LOGGED_IN", "ERROR_FETCH_FROM_ID", "ERROR_ROAMING", "INVALID_RESPONSE", "UNEXPECTED_STATUS"];
-    const reason = error?.reason === INCOMPLETE_HOMEWORK_LIST ? INCOMPLETE_HOMEWORK_LIST
+    const reason = error?.reason === COURSE_FILE_CHANGED ? COURSE_FILE_CHANGED
+      : error?.reason === "INVALID_COURSE_FILE_LIST" ? "INVALID_COURSE_FILE_LIST"
+      : error?.reason === INCOMPLETE_HOMEWORK_LIST ? INCOMPLETE_HOMEWORK_LIST
       : allowed.find((name) => FailReason[name] === error?.reason) ?? "LOGIN_FAILED";
     const failure = { error: "Saved-login request failed.", reason };
     if (reason === "ERROR_ROAMING" && Number.isInteger(error.http_status) &&
